@@ -24,7 +24,7 @@ class HomeAppbar extends StatelessWidget {
               // Display a shimer loader while user profile is being loaded
               return const ShimmerEffect(width: 80, height: 15);
             }else{
-              return Text(controller.user.value.fullName, style: Theme.of(context).textTheme.headlineSmall!.apply(color: UColors.white));
+              return Text(controller.user.value.fullName.toUpperCase(), style: Theme.of(context).textTheme.headlineSmall!.apply(color: UColors.white));
             }
             }
           ),

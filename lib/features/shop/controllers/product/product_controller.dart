@@ -66,7 +66,7 @@ class ProductController extends GetxController{
         try {
           // Show loader while loading categories
           isLoading.value = true;
-          print(DummyData.products[0].id);
+          // print(DummyData.products[0].id);
           featuredProducts.assignAll(DummyData.products.take(6).toList());
           // await Future.delayed(const Duration(seconds: 3));
           isLoading.value = false;

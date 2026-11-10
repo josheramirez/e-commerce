@@ -88,7 +88,7 @@ class OrderController extends GetxController {
         // [SHOW ORDER WAS PORCESSED AND PAY INFO]
         Get.off(() => SuccessScreen(
 
-            order: order,
+            // order: order,
             image: Images.orderCreatedIcon,
             title: 'Orden Realizada',
             subtitle: 'Envia tu comprobante de Pago por Wassap o Mail, para poder enviar tu Producto',
@@ -97,7 +97,7 @@ class OrderController extends GetxController {
 
       } catch (e) {
          Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
-         print(e.toString());
+        //  print(e.toString());
       }
     }else{
       try {
@@ -130,7 +130,7 @@ class OrderController extends GetxController {
 
         // Show Success screen
         Get.off(() => SuccessScreen(
-            order: order,
+            // order: order,
             image: Images.successfulPaymentIcon,
             title: 'Pago Exitoso',
             subtitle: 'Tu Pedido sera enviado pronto.',

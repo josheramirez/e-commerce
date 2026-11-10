@@ -61,13 +61,14 @@ class AuthenticationRepository extends GetxController {
         print(deviceStorage.read('isFirstTime'));
       }
       deviceStorage.writeIfNull('isFirstTime', true);
+
       deviceStorage.read('isFirstTime') != true
           ? Get.offAll(() => LoginScreen())
           : Get.offAll(OnboardingScreen());
+
+      Get.offAll(() => LoginScreen());
     }
   }
-
-  // ----------------------------Email & Password sign in--------------------------//
 
   // EmailAuthentication - LOGIN
   Future<UserCredential> loginWithEmailAndPassword(
@@ -111,6 +112,7 @@ class AuthenticationRepository extends GetxController {
     } on PlatformException catch (e) {
       throw UPlatformException(e.code).message;
     } catch (e) {
+      print(e);
       throw 'Something went wrong, Please try again';
     }
   }

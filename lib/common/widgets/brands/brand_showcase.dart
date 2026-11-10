@@ -53,7 +53,7 @@ class BrandShowcase extends StatelessWidget {
       child: URoundedContainer(
         height: 100,
         backgroundColor: HelperFunctions.isDarkMode(context)
-            ? UColors.darkGrey
+            ? UColors.dark
             : UColors.white,
         margin: const EdgeInsets.only(right: USizes.sm),
         padding: const EdgeInsets.all(5),
@@ -66,7 +66,7 @@ class BrandShowcase extends StatelessWidget {
                     const ShimmerEffect(width: 100, height: 100),
                 errorWidget: (context, url, error) => const Icon(Icons.error),
               )
-            : Image.asset(image),
+            : Image.asset(image, fit: BoxFit.fitHeight,),
       ),
     );
   }

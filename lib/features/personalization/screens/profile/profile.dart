@@ -4,8 +4,10 @@ import 'package:e_commerce/common/widgets/shimmer/shimmer_effect.dart';
 import 'package:e_commerce/features/personalization/controllers/user_controller.dart';
 import 'package:e_commerce/features/personalization/screens/profile/change_name.dart';
 import 'package:e_commerce/features/shop/screens/home/home.dart';
+import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
+import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -16,13 +18,14 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = UserController.instance;
-    
+    final dark = HelperFunctions.isDarkMode(context);
+
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: UAppBar(showBackArrow: true, title: Text('Profile')),
+      backgroundColor: dark?UColors.dark:Colors.transparent,
+      appBar: UAppBar(showBackArrow: true, title: Text('Perfil')),
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.all(USizes.defaultSpace),
+          padding: EdgeInsets.only(bottom:USizes.defaultSpace, left:USizes.defaultSpace, right: USizes.defaultSpace ),
           child: Column(
             children: [
               SizedBox(
@@ -33,11 +36,11 @@ class ProfileScreen extends StatelessWidget {
                       final networkImage = controller.user.value.profilePicture;
                       final image = networkImage.isNotEmpty ? networkImage : Images.user;
                       return controller.imageUploading.value
-                        ? ShimmerEffect(width: 80, height: 80, radius: 80)
-                        : CircularImage(image: image, width: 80, height: 80, isNetworkImage: networkImage.isNotEmpty);
+                        ? ShimmerEffect(width: 120, height: 120, radius: 120)
+                        : CircularImage(image: image, width: 110, height: 110, fit: BoxFit.cover, isNetworkImage: networkImage.isNotEmpty);
 
                     }),
-                    TextButton(onPressed: () => controller.uploadUserProfilePicture(), child: Text('Change profile Picture'))
+                    TextButton(onPressed: () => controller.uploadUserProfilePicture(), child: Text('Cambiar Foto Perfil'))
                   ],
                 ),
               ),

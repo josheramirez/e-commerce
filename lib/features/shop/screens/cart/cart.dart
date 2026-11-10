@@ -25,7 +25,7 @@ class CartScreen extends StatelessWidget {
     final formatter = NumberFormat('#.###');
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      // backgroundColor: Colors.white,
 
       appBar: UAppBar(
         showBackArrow: true,
@@ -46,7 +46,12 @@ class CartScreen extends StatelessWidget {
             : SingleChildScrollView(
                 // physics: const AlwaysScrollableScrollPhysics(),
                 child: Padding(
-                  padding: EdgeInsets.all(USizes.defaultSpace),
+                  padding: EdgeInsets.only(
+                    top: 0,
+                    left: USizes.defaultSpace,
+                    right: USizes.defaultSpace,
+                    bottom: USizes.defaultSpace
+                  ),
                   child: CartItems(),
                 ),
               );
@@ -56,7 +61,12 @@ class CartScreen extends StatelessWidget {
       bottomNavigationBar: controller.cartItems.isEmpty
           ? const SizedBox()
           : Padding(
-              padding: const EdgeInsets.all(USizes.defaultSpace),
+              padding: const EdgeInsets.only(
+                top: USizes.defaultSpace / 2,
+                left: USizes.defaultSpace,
+                right: USizes.defaultSpace,
+                bottom: 50
+              ),
               child: ElevatedButton(
                 onPressed: () => Get.to(() => CheckoutScreen()),
                 style: ElevatedButton.styleFrom(

@@ -36,7 +36,7 @@ class LoginController extends GetxController {
       // Start Loading
       FullScreenLoader.openLoadingDialog(
         "Logging you in...",
-        Images.loadingAnimation,
+        Images.login_animation,
       );
 
       // Check Internet Connection
@@ -80,8 +80,8 @@ class LoginController extends GetxController {
     try {
       // Start Loading
       FullScreenLoader.openLoadingDialog(
-        "Logging you in...",
-        Images.loadingAnimation,
+        "Loggeando...",
+        Images.login_animation,
       );
 
       // Check Internet Connection
@@ -92,8 +92,10 @@ class LoginController extends GetxController {
       }
 
       // Google Authentication
-      final userCredentials = await AuthenticationRepository.instance
-          .signInWithGoogle();
+      final userCredentials = await AuthenticationRepository.instance.signInWithGoogle();
+
+print('serCredentials?.user: ${userCredentials!.user?.uid}');
+
 
       // Save User Record
       await userController.saveUserRecord(userCredentials);

@@ -20,7 +20,15 @@ class BottomAddToCard extends StatelessWidget {
     final dark = HelperFunctions.isDarkMode(context);
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal:  USizes.defaultSpace, vertical: USizes.defaultSpace / 2),
+       padding: EdgeInsets.symmetric(horizontal:  USizes.defaultSpace, vertical: USizes.defaultSpace / 2),
+      // padding: EdgeInsets.only(
+      //   top: USizes.defaultSpace / 2,
+      //   left:  USizes.defaultSpace,
+      //   right:  USizes.defaultSpace,
+      //   bottom: 50+USizes.defaultSpace / 2,
+      //   // horizontal:  USizes.defaultSpace, 
+      //   // vertical: USizes.defaultSpace / 2
+      // ),
       decoration: BoxDecoration(
         color : UColors.grey,
         borderRadius: BorderRadius.only(
@@ -46,7 +54,12 @@ class BottomAddToCard extends StatelessWidget {
                 ),
                 
                 SizedBox(width: USizes.spaceBtwItems),
-                Text(controller.productQuantityInCart.value.toString(), style: Theme.of(context).textTheme.titleSmall),
+                Text(
+                  controller.productQuantityInCart.value.toString(), 
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: Colors.black
+                  )
+                ),
         
                 SizedBox(width: USizes.spaceBtwItems),
                 UCircularIcon(
@@ -68,8 +81,16 @@ class BottomAddToCard extends StatelessWidget {
                 padding: const EdgeInsets.all(USizes.md),
                 backgroundColor: Colors.black,     // Button background color
                 foregroundColor: Colors.white,    // Text and icon color
+                
+                disabledBackgroundColor: Colors.grey.shade300,
+                disabledForegroundColor: Colors.grey.shade600,
+
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.0), // Adjust radius here
+                  side: const BorderSide(
+                    color: Colors.white,
+                    width: 1,
+                  ),
                 ),
                 fixedSize: const Size.fromHeight(50),
               ), 

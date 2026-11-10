@@ -1,4 +1,5 @@
-import 'package:e_commerce/utils/constants/sizes.dart';
+import 'package:e_commerce/utils/constants/colors.dart';
+import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -21,9 +22,10 @@ class UAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = HelperFunctions.isDarkMode(context);
     return Padding(
       padding: const EdgeInsets.only(
-        top: 10,
+        top: 5,
         bottom: 10,
         left: 8,
         right: 15,
@@ -34,14 +36,33 @@ class UAppBar extends StatelessWidget implements PreferredSizeWidget {
         automaticallyImplyLeading: false,
 
         // Leading
-        leading: showBackArrow
-            ? IconButton(
+        leading: 
+            showBackArrow?
+              dark?
+              Padding(
+                padding: const EdgeInsets.all(7.0), // Keeps the circle perfectly bounded
+                child: Container(
+
+                  decoration: BoxDecoration(
+                    color: UColors.dark, // Background color
+                    shape: BoxShape.circle,  // Makes the container circular
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Iconsax.arrow_left_copy),
+                    onPressed: () => Get.back(),
+                  ),
+                ),
+              )
+              :
+              IconButton(
                 onPressed: () => Get.back(),
                 icon: Icon(Iconsax.arrow_left_copy),
               )
-            : leadingIcon != null
-            ? IconButton(onPressed: leadingOnPressed, icon: Icon(leadingIcon))
-            : null,
+            : 
+            leadingIcon != null? 
+              IconButton(onPressed: leadingOnPressed, icon: Icon(leadingIcon))
+              : 
+              null,
 
         title: title,
         actions: actions,

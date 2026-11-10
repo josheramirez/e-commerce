@@ -32,7 +32,7 @@ class UElevatedButtonTheme {
       backgroundColor: UColors.primary,
       disabledForegroundColor: UColors.darkGrey,
       disabledBackgroundColor: UColors.darkerGrey,
-      side: const BorderSide(color: UColors.primary),
+      side: const BorderSide(color: UColors.light),
       padding: const EdgeInsets.symmetric(vertical: USizes.buttonHeight),
       textStyle: const TextStyle(
         fontSize: 16,

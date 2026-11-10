@@ -39,30 +39,38 @@ class LoginScreen extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    SizedBox(height: 10),
+
                     // Logo
-                    Image(
-                      height: 150,
-                      image: AssetImage(
-                        dark ? Images.logoAppWhite : Images.logoAppBlack,
+                    Center(
+                      child: Image(
+                        height: 170,
+                        image: AssetImage(
+                          dark ? Images.logoAppWhite : Images.logoAppBlack,
+                        ),
                       ),
                     ),
-                    SizedBox(height: 15),
+                    SizedBox(height: 20),
 
                     // Text
-                    Text(
-                      TextsSpanish.loginTitle,
-                      style: Theme.of(context).textTheme.headlineMedium,
+                    Center(
+                      child: Text(
+                        TextsSpanish.loginTitle,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
                     ),
-                    SizedBox(height: 0),
-                    Text(
-                      TextsSpanish.loginSubTitle,
-                      style: Theme.of(context).textTheme.bodyMedium,
+                    SizedBox(height: 10),
+                    Center(
+                      child: Text(
+                        TextsSpanish.loginSubTitle,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
                     ),
                   ],
                 ),
-                SizedBox(height: 15),
+                SizedBox(height: 20),
 
-                // Form
+                // [EMAIL PASSWORD LOGIN]
                 Form(
                   key: controller.loginFormKey,
                   child: Column(
@@ -209,10 +217,11 @@ class LoginScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-
+                
+                SizedBox(height: 20),
                 // Divider
                 FormDivider(dividerText: TextsSpanish.orSignInWith.capitalize!),
-                SizedBox(height: 15),
+                SizedBox(height: 30),
 
                 // [GOOGLE - FACEBOOK]
                 SocialButtons(),

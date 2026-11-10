@@ -43,7 +43,15 @@ class SortableProducts extends StatelessWidget {
         ),
         SizedBox(height: USizes.spaceBtwSections),
         // Products
-        Obx(() => GridLayout(itemCount: controller.products.length,  itemBuilder: (_, index) => ProductCardVertical(product: controller.products[index])))
+        Obx(
+          () => 
+          GridLayout(
+            itemCount: controller.products.length,  
+            itemBuilder: (_, index) => 
+              ProductCardVertical(product: controller.products[index])
+          )
+        ),
+        SizedBox(height: 30),
       ],
     );
   }

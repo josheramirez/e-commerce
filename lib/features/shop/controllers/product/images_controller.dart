@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
 import 'package:e_commerce/global_config.dart';
+import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
+import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -34,11 +36,12 @@ class ImagesController  extends GetxController{
   }
 
   // Show Image Popup
-  void showEnlargeInage(String image){
+  void showEnlargeInage(BuildContext context, String image){
+    final dark = HelperFunctions.isDarkMode(context);
     Get.to(
       fullscreenDialog: true,
       () => Dialog.fullscreen(
-        backgroundColor: Colors.white,
+        backgroundColor: dark?UColors.dark:Colors.transparent,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,

@@ -64,6 +64,31 @@ class UTexts{
   static const String searchBarTitle = 'Search in Store';
   static const String popularCategories = 'Popular Categories';
 
+// 'Account'
+// 'Account Settings'
+// 'My Address'
+// 'Set Shopping delivery address'
+// 'My Cart'
+// 'Add, remove products and move to checkout'
+// 'My Orders'
+// 'In progress and Completed Orders'
+// 'My Coupons',
+// 'List of all the discounted coupons',
+// 'Notifications'
+// 'Set any kind of notification message',
+// 'Account Privacy',
+// 'Manage data usage and connected accounts',
+// 'App Settings',
+// 'Load Data',
+// 'Upload Data to your Cloud Firebase',
+// 'Geolocation',
+// 'Set recommendation based on location',
+// 'Safe Mode',
+// 'Search result is safe for all ages',
+// 'HD Image Quality',
+// 'Set image quality to be seen',
+
+
 
 
 }

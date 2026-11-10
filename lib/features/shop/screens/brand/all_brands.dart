@@ -47,7 +47,8 @@ class AllBrandsScreen extends StatelessWidget {
                     );
 
                 }
-              )
+              ),
+              SizedBox(height: 30)
              
             ],
           ),

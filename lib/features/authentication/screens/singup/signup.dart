@@ -3,12 +3,11 @@ import 'package:e_commerce/common/widgets/login_signup/social_buttons.dart';
 import 'package:e_commerce/features/authentication/controllers/signup/signup_controller.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
-import 'package:e_commerce/utils/constants/texts.dart';
+import 'package:e_commerce/utils/constants/texts_spanish.dart';
 import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:e_commerce/utils/validators/validator.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_utils/src/extensions/string_extensions.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 class SignupScreen extends StatelessWidget {
@@ -26,7 +25,7 @@ class SignupScreen extends StatelessWidget {
             children: [
               // Text
               Text(
-                UTexts.signupTitle,
+                TextsSpanish.signupTitle,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               SizedBox(height: USizes.spaceBtwSections),
@@ -64,7 +63,7 @@ class SignupForm extends StatelessWidget {
                       Validator.validateEmptyText('First name', value),
                   expands: false,
                   decoration: InputDecoration(
-                    labelText: UTexts.firstName,
+                    labelText: TextsSpanish.firstName,
                     prefixIcon: Icon(Iconsax.user_copy),
                   ),
                 ),
@@ -77,7 +76,7 @@ class SignupForm extends StatelessWidget {
                       Validator.validateEmptyText('Last name', value),
                   expands: false,
                   decoration: InputDecoration(
-                    labelText: UTexts.lastName,
+                    labelText: TextsSpanish.lastName,
                     prefixIcon: Icon(Iconsax.user_copy),
                   ),
                 ),
@@ -93,7 +92,7 @@ class SignupForm extends StatelessWidget {
                 Validator.validateEmptyText('Username', value),
             expands: false,
             decoration: InputDecoration(
-              labelText: "Username",
+              labelText: TextsSpanish.username,
               prefixIcon: Icon(Iconsax.user_edit_copy),
             ),
           ),
@@ -117,7 +116,7 @@ class SignupForm extends StatelessWidget {
             validator: (value) => Validator.validatePhoneNumber(value),
             expands: false,
             decoration: InputDecoration(
-              labelText: UTexts.phoneNumber,
+              labelText: TextsSpanish.phoneNumber,
               prefixIcon: Icon(Iconsax.call_copy),
             ),
           ),
@@ -131,7 +130,7 @@ class SignupForm extends StatelessWidget {
               obscureText: controller.hidePassword.value,
               expands: false,
               decoration: InputDecoration(
-                labelText: UTexts.password,
+                labelText: TextsSpanish.password,
                 prefixIcon: Icon(Iconsax.password_check_copy),
                 suffixIcon: IconButton(
                   onPressed: () => controller.hidePassword.value = !controller.hidePassword.value, 
@@ -160,11 +159,11 @@ class SignupForm extends StatelessWidget {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: '${UTexts.iAgreeTo} ',
+                      text: '${TextsSpanish.iAgreeTo} ',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     TextSpan(
-                      text: UTexts.privacyPolicy,
+                      text: TextsSpanish.privacyPolicy,
                       style: Theme.of(context).textTheme.bodyMedium!.apply(
                         color: dark ? UColors.white : UColors.primary,
                         decoration: TextDecoration.underline,
@@ -172,11 +171,11 @@ class SignupForm extends StatelessWidget {
                       ),
                     ),
                     TextSpan(
-                      text: ' ${UTexts.and} ',
+                      text: ' ${TextsSpanish.and} ',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     TextSpan(
-                      text: UTexts.termsOfUse,
+                      text: TextsSpanish.termsOfUse,
                       style: Theme.of(context).textTheme.bodyMedium!.apply(
                         color: dark ? UColors.white : UColors.primary,
                         decoration: TextDecoration.underline,
@@ -195,13 +194,13 @@ class SignupForm extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () => controller.signup(),
-              child: Text(UTexts.createAccount),
+              child: Text(TextsSpanish.createAccount),
             ),
           ),
           SizedBox(height: USizes.spaceBtwSections),
 
           // Divider
-          FormDivider(dividerText: UTexts.orSignInWith.capitalize!),
+          FormDivider(dividerText: TextsSpanish.orSignInWith.capitalize!),
           SizedBox(height: USizes.spaceBtwSections),
 
           // Social Buttons

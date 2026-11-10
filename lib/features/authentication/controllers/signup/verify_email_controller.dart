@@ -4,6 +4,7 @@ import 'package:e_commerce/data/repositories/authentication/authentication_repos
 import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/constants/texts.dart';
+import 'package:e_commerce/utils/constants/texts_spanish.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 
@@ -22,7 +23,7 @@ class VerifyEmailController extends GetxController {
   sendEmailVerification() async{
     try {
       await AuthenticationRepository.instance.sendEmailVerification();
-      Loaders.successSnackBar(title: 'Email Sent', message: 'Please Check your inbox and verify your mail.');
+      Loaders.successSnackBar(title: 'Te Enviamos un Correo!', message: 'Por Favor revisa tu inbox y verifica tu Email.');
     } catch (e) {
       Loaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
     }
@@ -39,8 +40,8 @@ class VerifyEmailController extends GetxController {
         Get.off(
           () => SuccessScreen(
             image: Images.logoAppWhite, 
-            title: UTexts.accountCreatedTitle, 
-            subtitle: UTexts.accountCreatedSubTitle, 
+            title: TextsSpanish.accountCreatedTitle, 
+            subtitle: TextsSpanish.accountCreatedSubTitle, 
             onPress: ()=> AuthenticationRepository.instance.screenRedirect()
           ),
         );

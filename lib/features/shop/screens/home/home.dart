@@ -17,6 +17,7 @@ import 'package:e_commerce/global_config.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
+import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -26,12 +27,13 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = HelperFunctions.isDarkMode(context);
     final controller = Get.put(ProductController());
     RxString searchText = ''.obs;
     // RxBool searchResponse = false.obs;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      // backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -53,7 +55,7 @@ class HomeScreen extends StatelessWidget {
                     child: Container(
                       // color: Colors.white,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: dark? UColors.dark : UColors.white,
                         borderRadius: BorderRadius.circular(
                           USizes.cardRadiusLg,
                         ),

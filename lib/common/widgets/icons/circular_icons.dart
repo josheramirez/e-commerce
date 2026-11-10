@@ -1,3 +1,4 @@
+import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 
 import '../../../utils/constants/colors.dart';
@@ -22,12 +23,13 @@ class UCircularIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = HelperFunctions.isDarkMode(context);
     return Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: backgroundColor != null ? backgroundColor! : UColors.white,
-        // color: color,
+        // color: dark? UColors.dark:Colors.transparent,
+        color: backgroundColor != null ? backgroundColor! : dark? UColors.dark:Colors.white,
         borderRadius: BorderRadius.circular(100),
       ),
       child: IconButton(

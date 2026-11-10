@@ -20,9 +20,9 @@ class WishlistScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: UAppBar(
-        title: Text('Wishlist', style: Theme.of(context).textTheme.headlineMedium),
+        title: Text('Favoritos', style: Theme.of(context).textTheme.headlineMedium),
         actions: [
-          UCircularIcon(icon: Iconsax.add_copy, onPressed: () => Get.to(HomeScreen())),
+          // UCircularIcon(icon: Iconsax.add_copy, onPressed: () => Get.to(HomeScreen())),
         ],
       ),
       body: SingleChildScrollView(

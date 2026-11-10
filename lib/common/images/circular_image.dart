@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:e_commerce/common/widgets/shimmer/shimmer_effect.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
+import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 
 class CircularImage extends StatelessWidget {
@@ -25,6 +26,7 @@ class CircularImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+     final dark = HelperFunctions.isDarkMode(context);
     return Container(
       width: width,
       height: height,
@@ -36,20 +38,31 @@ class CircularImage extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(100),
         child: Center(
-          child: isNetworkImage ?
-            CachedNetworkImage(
-              fit: fit,
-              color: overlayColor,
-              imageUrl: image,
-              progressIndicatorBuilder: (context, url, downloadProgress) => ShimmerEffect(width: 55, height: 55),
-              errorWidget: (context, url, error) => Icon(Icons.error),
-            )
-            :
-            Image(
-              fit: fit,
-              image: AssetImage(image),
-              color: overlayColor,
+          child: 
+          Container(
+            width: 200,
+            height: 100,
+            decoration: BoxDecoration(
+              color: dark?Colors.white:Colors.transparent,
+              borderRadius: BorderRadius.circular(16.0), // Add your radius here
             ),
+            child: 
+              isNetworkImage ?
+              CachedNetworkImage(
+                fit: fit,
+                color: overlayColor,
+                imageUrl: image,
+                progressIndicatorBuilder: (context, url, downloadProgress) => ShimmerEffect(width: 55, height: 55),
+                errorWidget: (context, url, error) => Icon(Icons.error),
+              )
+              :
+              Image(
+                fit: fit,
+                image: AssetImage(image),
+                color: overlayColor,
+              ),
+          )
+
         ),
       ),
     );

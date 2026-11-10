@@ -30,7 +30,7 @@ class SocialButtons extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(width: USizes.spaceBtwItems),
+        // SizedBox(width: USizes.spaceBtwItems),
 
         // [FACEBOOK]
         // Container(

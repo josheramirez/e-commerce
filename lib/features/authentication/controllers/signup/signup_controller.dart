@@ -30,7 +30,7 @@ class SignupController extends GetxController {
   Future<void> signup() async {
     try {
       // Start Loading
-      FullScreenLoader.openLoadingDialog("We are processing your information....", Images.loadingAnimation);
+      FullScreenLoader.openLoadingDialog("Estamos procesando...", Images.login_animation);
       
       // Check Internet Connectivity
       final isConnected = await NetworkManager.instance.isConnected();
@@ -47,18 +47,16 @@ class SignupController extends GetxController {
         return;
       }
       
-      
       // // Privicy Policy Check
       if (!privacyPolicy.value) {
         Loaders.warningSnackBar(
-          title: 'Accept Privicy Policy',
-          message: 'In Order to create a account, you must have to read and accept the Privacy Policy & Terms of Use.'
+          title: 'Acepta las Politicas de Privacidad',
+          message: 'Para crear una cuenta, debes leer y aceptar las Politicas de seguridad.'
         );
         //Remove Loader
         FullScreenLoader.stopLoading(); 
         return;
       }
-
 
       // Register user in the Firebase Authentication & save user data in the Firebase
       final userCredential = await AuthenticationRepository.instance.registerWithEmailAndPassword(email.text.trim(), password.text.trim());
@@ -73,15 +71,18 @@ class SignupController extends GetxController {
         phoneNumber: phoneNumber.text.trim(), 
         profilePicture: ''
       );
+
+      print('newUser : ${newUser.toJson()}');
         
       final userRepository = Get.put(UserRepository());
       await userRepository.saveUserRecord(newUser);
+
 
       //Remove Loader
       FullScreenLoader.stopLoading(); 
 
       // Show Success Message
-      Loaders.successSnackBar(title: 'Congratulations', message: 'Your account has been created! Verify email to continue.');
+      Loaders.successSnackBar(title: 'Felicitaciones', message: 'Tu Cuenta a sido creada! Revisa tu correo para continuar.');
       
       // Move to Verify Email Screen 
       Get.to(()=> VerifyEmailScreen(email: email.text.trim()));
@@ -90,6 +91,7 @@ class SignupController extends GetxController {
     } catch (e) {
       //Remove Loader
       FullScreenLoader.stopLoading(); 
+
       Loaders.errorSnackBar(title: 'Oh Snap' , message: e.toString());
     }
   }

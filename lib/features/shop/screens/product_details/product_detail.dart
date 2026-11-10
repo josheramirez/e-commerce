@@ -45,194 +45,199 @@ class ProductDetailScreen extends StatelessWidget {
     return Scaffold(
       // backgroundColor: Colors.red ,
       bottomNavigationBar: BottomAddToCard(product: product),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Product Image Slider
-            ProductImageSlider(product: product),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
 
-            // Product Details
-            Padding(
-              padding: const EdgeInsets.only(
-                right: USizes.defaultSpace,
-                left: USizes.defaultSpace,
-                bottom: USizes.defaultSpace,
-              ),
-              child: Column(
-                children: [
-                  // Ratting and Share Button
-                  RatingAndShare(),
-
-                  // Product Meta Data
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          // Sale Tag
-                          if (product.salePrice != 0)
-                            URoundedContainer(
-                              radius: USizes.sm,
-                              backgroundColor:  UColors.yellow.withValues(
-                              alpha: 0.9,
-                            ),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: USizes.sm,
-                                vertical: USizes.xs,
+              // Product Image Slider
+              ProductImageSlider(product: product),
+        
+              // Product Details
+              Padding(
+                padding: const EdgeInsets.only(
+                  right: USizes.defaultSpace,
+                  left: USizes.defaultSpace,
+                  bottom: USizes.defaultSpace,
+                ),
+                child: Column(
+                  children: [
+                    // Ratting and Share Button
+                    RatingAndShare(),
+        
+                    // Product Meta Data
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            // Sale Tag
+                            if (product.salePrice != 0)
+                              URoundedContainer(
+                                radius: USizes.sm,
+                                backgroundColor:  UColors.yellow.withValues(
+                                alpha: 0.9,
                               ),
-                              child: Text(
-                                '$salePercentage%',
-                                style: Theme.of(context).textTheme.labelLarge!
-                                    .apply(color: UColors.black),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: USizes.sm,
+                                  vertical: USizes.xs,
+                                ),
+                                child: Text(
+                                  '$salePercentage%',
+                                  style: Theme.of(context).textTheme.labelLarge!
+                                      .apply(color: UColors.black),
+                                ),
                               ),
+                            if (product.salePrice != 0)
+                              const SizedBox(width: USizes.spaceBtwItems),
+        
+                            // Price
+                            if (product.productType ==
+                                    ProductType.single.toString() &&
+                                product.salePrice > 0)
+                              Text(
+                                '\$${(toThousandString(product.price.toString()))}',
+                                // '\$${product.price}',
+                                style: Theme.of(context).textTheme.titleSmall!
+                                    .apply(
+                                      decoration: TextDecoration.lineThrough,
+                                    ),
+                              ),
+        
+                            if (product.productType ==
+                                    ProductType.single.toString() &&
+                                product.salePrice > 0)
+                              const SizedBox(width: USizes.spaceBtwItems),
+        
+                            ProductPriceText(
+                              // price: controller.getProductPrice(product),
+                              price: (toThousandString(controller.getProductPrice(product))),
+                              isLarge: true,
                             ),
-                          if (product.salePrice != 0)
-                            const SizedBox(width: USizes.spaceBtwItems),
-
-                          // Price
-                          if (product.productType ==
-                                  ProductType.single.toString() &&
-                              product.salePrice > 0)
-                            Text(
-                              '\$${(toThousandString(product.price.toString()))}',
-                              // '\$${product.price}',
-                              style: Theme.of(context).textTheme.titleSmall!
-                                  .apply(
-                                    decoration: TextDecoration.lineThrough,
-                                  ),
-                            ),
-
-                          if (product.productType ==
-                                  ProductType.single.toString() &&
-                              product.salePrice > 0)
-                            const SizedBox(width: USizes.spaceBtwItems),
-
-                          ProductPriceText(
-                            // price: controller.getProductPrice(product),
-                            price: (toThousandString(controller.getProductPrice(product))),
-                            isLarge: true,
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: USizes.spaceBtwItems / 1.5),
-
-                      //  Title
-                      ProductTitleText(title: product.title),
-                      SizedBox(height: USizes.spaceBtwItems / 1.5),
-
-                      // Stock Status
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        // mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const ProductTitleText(title: "Status: "),
-                          const SizedBox(width: 5),
-                          Text(
-                            controller.getProductStockStatus(product.stock),
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: USizes.spaceBtwItems / 2),
-
-                      // Brand
-                      Row(
-                        children: [
-                          CircularImage(
-                            // backgroundColor: Colors.red,
-                            image: product.brand != null
-                                ? product.brand!.image
-                                : '',
-                            isNetworkImage:
-                                GlobalConfig.instance.isNetworkImage,
-                            padding: 0,
-                            width: 40,
-                            height: 40,
-                            overlayColor: dark ? UColors.white : UColors.black,
-                          ),
-                          BrandTitleWithVerifiedIcon(
-                            title: product.brand != null
-                                ? product.brand!.name
-                                : '',
-                            brandTextSize: TextSizes.large,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: USizes.spaceBtwItems / 2),
-                    ],
-                  ),
-
-                  // [VARIATION ATTRIBUTES]
-                  if (product.productType == ProductType.variable.toString())
-                    ProductsAttributes(product: product),
-                  if (product.productType == ProductType.variable.toString())
-                    SizedBox(height: USizes.spaceBtwSections),
-
-                  // [CHECKOUT]
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () => Get.to(() => CartScreen()),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue, // Button background color
-                        foregroundColor: Colors.white, // Text and icon color
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            12.0,
-                          ), // Adjust radius here
+                          ],
                         ),
-                        fixedSize: const Size.fromHeight(50),
+                        SizedBox(height: USizes.spaceBtwItems / 1.5),
+        
+                        //  Title
+                        ProductTitleText(title: product.title),
+                        SizedBox(height: USizes.spaceBtwItems / 1.5),
+        
+                        // Stock Status
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          // mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const ProductTitleText(title: "Status: "),
+                            const SizedBox(width: 5),
+                            Text(
+                              controller.getProductStockStatus(product.stock),
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: USizes.spaceBtwItems / 2),
+        
+                        // Brand
+                        Row(
+                          children: [
+                            CircularImage(
+                              // backgroundColor: Colors.red,
+                              image: product.brand != null
+                                  ? product.brand!.image
+                                  : '',
+                              isNetworkImage:
+                                  GlobalConfig.instance.isNetworkImage,
+                              padding: 0,
+                              width: 40,
+                              height: 40,
+                              overlayColor: dark ? null : null,
+                            ),
+                            SizedBox(width: 7,),
+                            BrandTitleWithVerifiedIcon(
+                              title: product.brand != null
+                                  ? product.brand!.name
+                                  : '',
+                              brandTextSize: TextSizes.large,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: USizes.spaceBtwItems / 2),
+                      ],
+                    ),
+        
+                    // [VARIATION ATTRIBUTES]
+                    if (product.productType == ProductType.variable.toString())
+                      ProductsAttributes(product: product),
+                    if (product.productType == ProductType.variable.toString())
+                      SizedBox(height: USizes.spaceBtwSections),
+        
+                    // [CHECKOUT]
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () => Get.to(() => CartScreen()),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blue, // Button background color
+                          foregroundColor: Colors.white, // Text and icon color
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              12.0,
+                            ), // Adjust radius here
+                          ),
+                          fixedSize: const Size.fromHeight(55),
+                        ),
+                        child: Text('Checkout'),
                       ),
-                      child: Text('Checkout'),
                     ),
-                  ),
-                  SizedBox(height: USizes.spaceBtwItems),
-
-                  // Description
-                  SectionHeading(title: 'Description', showActionButton: false),
-                  SizedBox(height: USizes.spaceBtwItems),
-                  ReadMoreText(
-                    product.description ?? '',
-                    trimLines: 2,
-                    trimMode: TrimMode.Line,
-                    trimCollapsedText: 'Mostrar mas',
-                    trimExpandedText: '  Ocultar',
-                    moreStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
+                    SizedBox(height: USizes.spaceBtwItems),
+        
+                    // Description
+                    SectionHeading(title: 'Description', showActionButton: false),
+                    SizedBox(height: USizes.spaceBtwItems),
+                    ReadMoreText(
+                      product.description ?? '',
+                      trimLines: 2,
+                      trimMode: TrimMode.Line,
+                      trimCollapsedText: 'Mostrar mas',
+                      trimExpandedText: '  Ocultar',
+                      moreStyle: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      lessStyle: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                    lessStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  // SizedBox(height: USizes.spaceBtwSections),
-
-                  // [REVIEWS]
-                  // Divider(),
-                  // SizedBox(height: USizes.spaceBtwItems),
-                  // Row(
-                  //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //   children: [
-                  //     SectionHeading(
-                  //       title: 'Reviews (199)',
-                  //       showActionButton: false,
-                  //     ),
-                  //     IconButton(
-                  //       onPressed: () =>
-                  //           Get.to(() => const ProductReviewsScreen()),
-                  //       icon: Icon(Iconsax.arrow_right_3_copy, size: 18),
-                  //     ),
-                  //   ],
-                  // ),
-                  // SizedBox(height: USizes.spaceBtwItems),
-                ],
+                    // SizedBox(height: USizes.spaceBtwSections),
+        
+                    // [REVIEWS]
+                    // Divider(),
+                    // SizedBox(height: USizes.spaceBtwItems),
+                    // Row(
+                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //   children: [
+                    //     SectionHeading(
+                    //       title: 'Reviews (199)',
+                    //       showActionButton: false,
+                    //     ),
+                    //     IconButton(
+                    //       onPressed: () =>
+                    //           Get.to(() => const ProductReviewsScreen()),
+                    //       icon: Icon(Iconsax.arrow_right_3_copy, size: 18),
+                    //     ),
+                    //   ],
+                    // ),
+                    // SizedBox(height: USizes.spaceBtwItems),
+                  ],
+                ),
               ),
-            ),
-          ],
+            
+            ],
+          ),
         ),
       ),
     );

@@ -46,7 +46,13 @@ class CheckoutScreen extends StatelessWidget {
       
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.all(USizes.defaultSpace),
+          // padding: EdgeInsets.all(USizes.defaultSpace),
+          padding: EdgeInsets.only(
+            top: 0,
+            left: USizes.defaultSpace,
+            right: USizes.defaultSpace,
+            bottom: USizes.defaultSpace
+          ),
           child: Column(
             children: [
 
@@ -89,7 +95,13 @@ class CheckoutScreen extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(USizes.defaultSpace),
+        // padding: const EdgeInsets.all(USizes.defaultSpace),
+         padding: const EdgeInsets.only(
+                top: USizes.defaultSpace / 2,
+                left: USizes.defaultSpace,
+                right: USizes.defaultSpace,
+                bottom: 50
+              ),
         child:
             //  ElevatedButton(onPressed: (){}, child: Text('Checkout \$ 235')),
             ElevatedButton(

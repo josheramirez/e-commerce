@@ -9,9 +9,12 @@ import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 
 class CartItem extends StatelessWidget {
-  const CartItem({super.key, required this.cartItem});
+  const CartItem({super.key, required this.cartItem, this.maxLines = 1});
+
 
   final CartItemModel cartItem;
+
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +45,7 @@ class CartItem extends StatelessWidget {
 
                   // Name
                   Flexible(
-                    child: ProductTitleText(title: cartItem.title, maxLines: 1),
+                    child: ProductTitleText(title: cartItem.title, maxLines: maxLines),
                   ),
 
                   // Attributes

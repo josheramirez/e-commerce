@@ -1,15 +1,16 @@
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
+import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 
 class CuponCode extends StatelessWidget {
-  const CuponCode({super.key,this.dark = false});
-
-  final bool dark;
+  const CuponCode({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final dark = HelperFunctions.isDarkMode(context);
+    
     return URoundedContainer(
       showBorder: true,
       backgroundColor: dark ? UColors.dark : UColors.white,
@@ -36,7 +37,7 @@ class CuponCode extends StatelessWidget {
             child: ElevatedButton(
               onPressed: (){}, 
               style: ElevatedButton.styleFrom(
-                foregroundColor: dark? UColors.white.withValues(alpha: 0.5) : UColors.dark,
+                foregroundColor: dark? UColors.white : UColors.dark,
                 backgroundColor: UColors.lightGrey.withValues(alpha: 0.5),
                 side: BorderSide(color: Colors.grey.withValues(alpha: 0.1)),
                  minimumSize: Size(150, 50),

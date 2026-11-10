@@ -37,7 +37,7 @@ class AppTheme {
     disabledColor: UColors.grey,
     textTheme: UTextTheme.darkTextTheme,
     chipTheme: UChipTheme.darkChipTheme,
-    scaffoldBackgroundColor: UColors.black,
+    scaffoldBackgroundColor: UColors.dark,
     appBarTheme: UAppBarTheme.darkAppBarTheme,
     checkboxTheme: UCheckboxTheme.darkCheckboxTheme,
     bottomSheetTheme: UBottomSheetTheme.darkBottomSheetTheme,

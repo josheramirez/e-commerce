@@ -37,7 +37,7 @@ class StoreScreen extends StatelessWidget {
         // [APP BAR]
         appBar: UAppBar(
           title: Text('Tienda', style: Theme.of(context).textTheme.headlineMedium),
-          actions: [CardCounterIcon(iconColor: Colors.black)],
+          actions: [CardCounterIcon(iconColor: dark?Colors.white : Colors.black)],
         ),
 
         // [BODY]
@@ -48,7 +48,7 @@ class StoreScreen extends StatelessWidget {
                 automaticallyImplyLeading: false,
                 pinned: true,
                 floating: true,
-                backgroundColor: UColors.white,
+                backgroundColor: dark? UColors.dark:UColors.white,
                 expandedHeight: 300,
 
                 flexibleSpace: Padding(
@@ -159,7 +159,7 @@ class BrandCard extends StatelessWidget {
                 width: 55,
                 isNetworkImage: GlobalConfig.instance.isNetworkImage,
                 image: brand.image,
-                backgroundColor: Colors.transparent,
+                backgroundColor: Colors.white,
                 // overlayColor: Colors.transparent,
               ),
             ),

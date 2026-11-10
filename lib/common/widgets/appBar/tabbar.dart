@@ -14,7 +14,7 @@ class UTabBar extends StatelessWidget implements PreferredSizeWidget{
   Widget build(BuildContext context) {
     final dark = HelperFunctions.isDarkMode(context);
     return Material(
-      color: UColors.white,
+      color: dark ? UColors.primary : UColors.white,
       child: TabBar(
         isScrollable: true,
         indicatorColor: UColors.primary,

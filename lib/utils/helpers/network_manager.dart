@@ -4,7 +4,6 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:get/state_manager.dart';
 
 
 // Mamange the network status and provides methods to check and handle connectivity changes

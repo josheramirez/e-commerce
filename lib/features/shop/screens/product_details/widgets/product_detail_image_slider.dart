@@ -31,7 +31,8 @@ class ProductImageSlider extends StatelessWidget {
     return UCurvedEdgeWidget(
       child:  
         Container(
-          color: Colors.white,
+          // color: Colors.amber,
+          // dark?UColors.dark:UColors.white,
           child: Stack(
             children: [
               
@@ -43,16 +44,30 @@ class ProductImageSlider extends StatelessWidget {
                   child: Center(child: Obx((){
                     final image = controller.selectedProductImage.value;
                     return GestureDetector(
-                      onTap: () => controller.showEnlargeInage(image),
+                      onTap: () => controller.showEnlargeInage(context,image),
                       child: 
-                      GlobalConfig.instance.isNetworkImage ?
-                      CachedNetworkImage(
-                        imageUrl: image,
-                        progressIndicatorBuilder: (_,__,downloadProgress) => 
-                          CircularProgressIndicator(value: downloadProgress.progress, color: UColors.primary),  
-                      )
-                      :
-                      Image.asset(image)
+                        GlobalConfig.instance.isNetworkImage ?
+                        // CachedNetworkImage(
+                        //   imageUrl: image,
+                        //   progressIndicatorBuilder: (_,__,downloadProgress) => 
+                        //     CircularProgressIndicator(value: downloadProgress.progress, color: UColors.primary),  
+                        // )
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16.0), // Adjust corner roundness here
+                          child:
+                            CachedNetworkImage(
+                              imageUrl: image,
+                              progressIndicatorBuilder: (_,__,downloadProgress) => 
+                                CircularProgressIndicator(value: downloadProgress.progress, color: UColors.primary),  
+                            )
+                        )
+                        :
+                        // Image.asset(image)
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16.0), // Adjust corner roundness here
+                          child: Image.asset(image),
+                        ),
+                        
                     );
                   })),
                 )
@@ -61,7 +76,7 @@ class ProductImageSlider extends StatelessWidget {
               // Imagen Slider
               Positioned(
                 right: 0,
-                bottom: 30,
+                bottom: 20,
                 left: USizes.defaultSpace,
                 child: SizedBox(
                   height: 80,
@@ -78,7 +93,7 @@ class ProductImageSlider extends StatelessWidget {
                             width: 80,
                             isNetworkImage: GlobalConfig.instance.isNetworkImage,
                             imageUrl: images[index],
-                            padding: EdgeInsets.all(USizes.sm),
+                            padding: EdgeInsets.all(5),
                             backgroundColor: dark? UColors.dark : UColors.white,
                             onPressed: () => controller.selectedProductImage.value = images[index],
                             border: Border.all(color: imageSelected ? UColors.primary : Colors.transparent),

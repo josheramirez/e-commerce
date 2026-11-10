@@ -1,16 +1,11 @@
-import 'package:e_commerce/dummy_data.dart';
-import 'package:e_commerce/features/authentication/models/user_model.dart';
+
 import 'package:e_commerce/features/personalization/screens/settings/settings.dart';
-import 'package:e_commerce/features/shop/models/post_model.dart';
-import 'package:e_commerce/features/shop/models/product_market_model.dart';
-import 'package:e_commerce/features/shop/screens/comments/comment_screen.dart';
-import 'package:e_commerce/features/shop/screens/product_market/product_market_screen.dart';
+
 import 'package:e_commerce/features/shop/screens/store/store.dart';
 import 'package:e_commerce/features/shop/screens/wishlist/wishlist.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/features/shop/screens/home/home.dart';
-import 'package:e_commerce/utils/constants/images.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -21,14 +16,15 @@ class NavigationMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(NavigationController());
-
+    final dark = HelperFunctions.isDarkMode(context);
+    
     return Scaffold(
       body: Obx(() => controller.screens[controller.selectedIndex.value]),
       bottomNavigationBar: Obx(
         () => NavigationBar(
           elevation: 0,
-          backgroundColor: UColors.light,
-          indicatorColor: UColors.black.withValues(alpha: 0.1),
+          backgroundColor: dark? UColors.dark : UColors.light,
+          indicatorColor: dark? UColors.white.withValues(alpha: 0.1): UColors.black.withValues(alpha: 0.1),
           selectedIndex: controller.selectedIndex.value,
           onDestinationSelected: (index) {
             controller.selectedIndex.value = index;
@@ -36,21 +32,24 @@ class NavigationMenu extends StatelessWidget {
           destinations: [
             const NavigationDestination(
               icon: Icon(Iconsax.home),
-              label: 'Home',
+              label: 'Inicio',
             ),
             const NavigationDestination(
               icon: Icon(Iconsax.shop),
-              label: 'Store',
+              label: 'Tienda',
             ),
-            // const NavigationDestination(icon: Icon(Iconsax.heart), label: 'WishList'),
             const NavigationDestination(
-              icon: Icon(Iconsax.user),
-              label: 'Products',
+              icon: Icon(Iconsax.heart), 
+              label: 'Favoritos'
             ),
+            // const NavigationDestination(
+            //   icon: Icon(Iconsax.user),
+            //   label: 'Products',
+            // ),
             // const NavigationDestination(icon: Icon(Iconsax.user), label: 'Comments'),
             const NavigationDestination(
               icon: Icon(Iconsax.user),
-              label: 'Profile',
+              label: 'Cuenta',
             ),
           ],
         ),
@@ -65,8 +64,8 @@ class NavigationController extends GetxController {
   List<Widget> screens = [
     HomeScreen(),
     StoreScreen(),
-    ProductMarketScreen(),
-    // WishlistScreen(),
+    // ProductMarketScreen(),
+    WishlistScreen(),
     // CommentScreen(product: ProductMarketModel(
     //   id: '1',
     //   image: Images.productMarket1,

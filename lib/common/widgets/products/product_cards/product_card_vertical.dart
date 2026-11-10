@@ -50,7 +50,7 @@ class ProductCardVertical extends StatelessWidget {
         decoration: BoxDecoration(
           // boxShadow: UShadow.verticalProductShadow,
           borderRadius: BorderRadius.circular(USizes.productImageRadius),
-          color: UColors.white,
+          color: dark? UColors.dark : UColors.white,
           border: Border.all(
             color: UColors.darkGrey.withValues(alpha: 0.1), // Border color
             width: 1.0,          // Border width
@@ -69,7 +69,7 @@ class ProductCardVertical extends StatelessWidget {
                 URoundedContainer(
                   // height: 180,
                   padding: const EdgeInsets.all(0),
-                  backgroundColor: UColors.white,
+                  backgroundColor: Colors.white,
                   child: Stack(
                     children: [
 
@@ -133,7 +133,7 @@ class ProductCardVertical extends StatelessWidget {
                     ProductTitleText(title: product.title, smallSize: false,maxLines: 2,),
                     // SizedBox(height: USizes.spaceBtwItems / 4),
                     // Brand
-                    BrandTitleWithVerifiedIcon(title: product.brand!.name, brandImage: product.brand!.image),
+                    BrandTitleWithVerifiedIcon(title: product.brand!.name, brandImage: product.brand!.image, iconColor: dark?Colors.white:Colors.black),
                   ],
                 ),
               ),
@@ -261,7 +261,7 @@ class BrandTitleWithVerifiedIcon extends StatelessWidget {
     this.brandImage = '',
     this.maxLines = 1,
     this.textColor,
-    this.iconColor = UColors.primary,
+    this.iconColor = UColors.black,
     this.textAlign = TextAlign.center,
     this.brandTextSize = TextSizes.small,
   });
@@ -275,16 +275,29 @@ class BrandTitleWithVerifiedIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = HelperFunctions.isDarkMode(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       // crossAxisAlignment: CrossAxisAlignment.start,
       // mainAxisAlignment: MainAxisAlignment.start,
       children: [
         if(brandImage != '')
+        dark?
+        Container(
+          width: 16,
+          height: 16,
+          color: Colors.white,
+          child: SizedBox(
+            width: 15,
+            height: 15,
+            child: Image(image: AssetImage(brandImage)),
+          ),
+        )
+        :
         SizedBox(
-          width: 15,
-          height: 15,
-          child: Image(image: AssetImage(brandImage),),
+            width: 15,
+            height: 15,
+            child: Image(image: AssetImage(brandImage)),
         ),
         if(brandImage != '')
         SizedBox(width: 5,),

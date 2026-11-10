@@ -12,6 +12,7 @@ import 'package:e_commerce/features/shop/screens/order/order.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
+import 'package:e_commerce/utils/constants/texts_spanish.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -24,7 +25,7 @@ class SettingsScreen extends StatelessWidget {
     final controller = Get.put(UserController());
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      // backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -33,19 +34,19 @@ class SettingsScreen extends StatelessWidget {
               child: Column(
                 children: [
                   UAppBar(
-                    title: Text('Account', style: Theme.of(context).textTheme.headlineMedium!.apply(color: UColors.white)),
+                    title: Text(TextsSpanish.accountSectionName, style: Theme.of(context).textTheme.headlineMedium!.apply(color: UColors.white)),
                   ),
 
                   // User Profile Card
                   ListTile( 
-                    leading: const CircularImage(
-                      image: Images.user,
-                      width: 50,
-                      height: 50,
-                      padding: 0,
-                    ),
-                    title: Obx(() => Text(controller.user.value.fullName, style: Theme.of(context).textTheme.headlineSmall!.apply(color: UColors.white))),
-                    subtitle: Text(controller.user.value.email, style: Theme.of(context).textTheme.bodyMedium!.apply(color: UColors.white)),
+                    leading: 
+                        Obx(() {
+                          final networkImage = controller.user.value.profilePicture;
+                          final image = networkImage.isNotEmpty ? networkImage : Images.user;
+                          return CircularImage(image: image,  width: 50, height: 50, padding: 0, fit: BoxFit.cover, isNetworkImage: networkImage.isNotEmpty);
+                        }),
+                    title: Obx(() => Text(controller.user.value.fullName.toUpperCase(), style: Theme.of(context).textTheme.headlineSmall!.apply(color: UColors.white))),
+                    subtitle: Text(controller.user.value.email, style: Theme.of(context).textTheme.labelSmall!.apply(color: UColors.white)),
                     trailing: IconButton(
                       onPressed: () => Get.to(() => ProfileScreen()),
                       icon: Icon(Iconsax.edit_copy, color: UColors.white),
@@ -63,7 +64,7 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   // Account Settings
                   SectionHeading(
-                    title: 'Account Settings',
+                    title: TextsSpanish.settingSectionTitle,
                     showActionButton: false,
                   ),
                   SizedBox(height: USizes.spaceBtwItems),
@@ -71,80 +72,80 @@ class SettingsScreen extends StatelessWidget {
                   // [ADDRESS]
                   SettingsMenuTile(
                     icon: Iconsax.safe_home_copy,
-                    title: 'My Address',
-                    subtitle: 'Set Shopping delivery address',
+                    title: TextsSpanish.adressTitle,
+                    subtitle: TextsSpanish.adressSubTitle,
                     onTap: () => Get.to(() => UserAddressScreen()),
                   ),
 
                   // [CART]
                   SettingsMenuTile(
                     icon: Iconsax.shopping_cart_copy,
-                    title: 'My Cart',
-                    subtitle: 'Add, remove products and move to checkout',
+                    title: TextsSpanish.cartTitle,
+                    subtitle: TextsSpanish.cartSubTitle,
                     onTap: () => Get.to(() => CartScreen()),
                   ),
 
                   // [ORDERS]
                   SettingsMenuTile(
                     icon: Iconsax.bag_tick_copy,
-                    title: 'My Orders',
-                    subtitle: 'In progress and Completed Orders',
+                    title: TextsSpanish.ordersTitle,
+                    subtitle: TextsSpanish.ordersSubTitle,
                     onTap: () => Get.to(() => OrderScreen()),
                   ),
 
-                  // [BANK ACCOUNT]
-                  SettingsMenuTile(
-                    icon: Iconsax.bank_copy,
-                    title: 'Bank Account',
-                    subtitle: 'Withdraw balance to registered bank account',
-                  ),
+                  // // [BANK ACCOUNT]
+                  // SettingsMenuTile(
+                  //   icon: Iconsax.bank_copy,
+                  //   title: 'Bank Account',
+                  //   subtitle: 'Withdraw balance to registered bank account',
+                  // ),
 
                   // [COUPONS]
                   SettingsMenuTile(
                     icon: Iconsax.discount_shape_copy,
-                    title: 'My Coupons',
-                    subtitle: 'List of all the discounted coupons',
+                    title: TextsSpanish.cuponTitle,
+                    subtitle: TextsSpanish.cuponSubTitle,
                   ),
                   SettingsMenuTile(
                     icon: Iconsax.notification_copy,
-                    title: 'Notifications',
-                    subtitle: 'Set any kind of notification message',
+                    title: TextsSpanish.notificationTitle,
+                    subtitle: TextsSpanish.notificationSubTitle,
                   ),
                   SettingsMenuTile(
                     icon: Iconsax.security_card_copy,
-                    title: 'Account Privacy',
-                    subtitle: 'Manage data usage and connected accounts',
+                    title: TextsSpanish.privacyTitle,
+                    subtitle: TextsSpanish.privacySubTitle,
                   ),
 
                   // App Settings
                   SizedBox(height: USizes.spaceBtwSections),
                   SectionHeading(
-                    title: 'App Settings',
+                    title: TextsSpanish.appSectionName,
                     showActionButton: false,
                   ),
                   SettingsMenuTile(
                     icon: Iconsax.document_upload_copy,
-                    title: 'Load Data',
-                    subtitle: 'Upload Data to your Cloud Firebase',
+                    title: TextsSpanish.loadTitle,
+                    subtitle: TextsSpanish.loadSubTitle,
                   ),
                   SettingsMenuTile(
                     icon: Iconsax.location_copy,
-                    title: 'Geolocation',
-                    subtitle: 'Set recommendation based on location',
+                    title: TextsSpanish.geolocationTitle,
+                    subtitle: TextsSpanish.geolocationSubTitle,
                     trailing: Switch(value: true, onChanged: (value) {}),
                   ),
-                  SettingsMenuTile(
-                    icon: Iconsax.security_user_copy,
-                    title: 'Safe Mode',
-                    subtitle: 'Search result is safe for all ages',
-                    trailing: Switch(value: true, onChanged: (value) {}),
-                  ),
-                  SettingsMenuTile(
-                    icon: Iconsax.safe_home_copy,
-                    title: 'HD Image Quality',
-                    subtitle: 'Set image quality to be seen',
-                    trailing: Switch(value: true, onChanged: (value) {}),
-                  ),
+                  // SettingsMenuTile(
+                  //   icon: Iconsax.security_user_copy,
+                  //   title: TextsSpanish.saveModeTitle,
+                  //   subtitle: TextsSpanish.saveModeTitle,
+                  //   trailing: Switch(value: true, onChanged: (value) {}),
+                  // ),
+                  // SettingsMenuTile(
+                  //   icon: Iconsax.safe_home_copy,
+                  //   title: TextsSpanish.hdTitle,
+                  //   subtitle: TextsSpanish.hdSubTitle,
+                  //   trailing: Switch(value: true, onChanged: (value) {}),
+                  // ),
 
                   // Logout Buttom
                   SizedBox(height: USizes.spaceBtwSections),
@@ -158,7 +159,7 @@ class SettingsScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      child: Text('Logout'),
+                      child: Text(TextsSpanish.logout),
                     ),
                   ),
                   SizedBox(height: USizes.spaceBtwItems * 2.5),

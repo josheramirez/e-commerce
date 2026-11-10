@@ -1,31 +1,21 @@
 class Images {
   Images._();
 
-  // products market
-  static const String productMarket0 = 'assets/product_market/arroz_acuenta.jpg';
-  static const String productMarket1 = 'assets/product_market/leche.webp';
-  static const String productMarket2 = 'assets/product_market/confort.webp';
-  static const String productMarket3 = 'assets/product_market/azucar.jpeg';
-  static const String productMarket4 = 'assets/product_market/lavaloza.jpeg';
-  static const String productMarket5 = 'assets/product_market/tomate.jpeg';
-  static const String productMarket6 = 'assets/product_market/huevos.jpg';
-  static const String productMarket7 = 'assets/product_market/chapsui.webp';
-  static const String productMarket8 = 'assets/product_market/carne_molida.jpg';
-  static const String productMarket9 = 'assets/product_market/ketchup.jpeg';
-
   // static const String productMarket2 = 'assets/product_market/spaguetti_5_acuenta.jpeg';
 
   // logo
-  static const String logoAppBlack = 'assets/logo/copiachina_logo.png';
-  static const String logoAppWhite = 'assets/logo/copiachina_logo.png';
+  static const String logoAppBlack = 'assets/logo/copiachina_no_background.png';
+  static const String logoAppWhite = 'assets/logo/copiachina_1200x1200_no_white.png';
+  static const String iconForeground = 'assets/icons/foreground_icon.png';
 
   // onboarding animations
-  static const String onboardingAnimationGif = 'assets/animations/gif.gif';
+  static const String login_animation = 'assets/animations/login_animation.json';
+  static const String loadingAnimation = 'assets/animations/gif.gif';
 
+  static const String onboardingAnimationGif = 'assets/animations/gif.gif';
   static const String onboarding1Animation = 'assets/animations/welcome.json';
   static const String onboarding2Animation = 'assets/animations/cart.json';
   static const String onboarding3Animation = 'assets/animations/delivery.json';
-  static const String loadingAnimation = 'assets/animations/loading.json';
 
   // animations
   static const String pencilAnimation = 'assets/animations/pencil_drawing.json';

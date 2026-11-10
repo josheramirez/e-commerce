@@ -34,13 +34,13 @@ class UserController extends GetxController{
   final verifyPassword = TextEditingController();
   GlobalKey<FormState> reAuthFormKey = GlobalKey<FormState>();
 
-  final localData = true;
+  final localData = false;
 
 
   @override
   void onInit(){
-    super.onInit();
     fetchUserRecord();
+    super.onInit();
   }
 
   Future<void> fetchUserRecord() async{
@@ -56,7 +56,8 @@ class UserController extends GetxController{
         profileLoading.value = true;
         final user = await userRepository.fetchUserDetails();
         this.user(user);
-      
+              print('user: ${user.toJson()}');
+              print('profileLoading.value: ${profileLoading.value}');
       } catch (e) {
         user(UserModel.empty());
       } finally{
@@ -68,26 +69,41 @@ class UserController extends GetxController{
   // Save user record from any registration provider
   Future<void> saveUserRecord(UserCredential? userCredentials) async{
     try {
-
+// print('saveUserRecord(UserCredential? userCredentials)');
+// print(userCredentials);
       // Refresh user record
       await fetchUserRecord();
       
+      print('user.value.id.isEmpty: ${user.value.id.isEmpty}');
+
       if(user.value.id.isEmpty){
         if (userCredentials != null) {
           // Convert Name to First and Last Name
+          print('userCredentials.user!.displayName ${userCredentials.user!.displayName}');
+print('userCredentials.user ${userCredentials.user!}');
+print('userCredentials ${userCredentials}');
+print('userCredentials ${userCredentials.additionalUserInfo!.profile?['given_name']}');
+print('userCredentials ${userCredentials.additionalUserInfo!.profile?['family_name']}');
+
           final nameParts = UserModel.nameParts(userCredentials.user!.displayName ?? '');
-          final username = UserModel.generateUsername(userCredentials.user!.displayName ?? '');
+          // final username = UserModel.generateUsername(userCredentials.user!.displayName ?? '');
+
+
+print('nameParts : $nameParts');
+// print('username : ${username.toString()}');
 
           // Map Data
           final user = UserModel(
             id: userCredentials.user!.uid,
-            firstName: nameParts[0], 
-            lastName: nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '', 
-            username: username, 
+            firstName: userCredentials.additionalUserInfo!.profile?['given_name'] ?? nameParts[0], //nameParts[0], 
+            lastName: userCredentials.additionalUserInfo!.profile?['family_name'] ?? nameParts.last,//nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '', 
+            username: userCredentials.user!.displayName.toString(), 
             email: userCredentials.user?.email ?? '', 
             phoneNumber: userCredentials.user!.phoneNumber ?? '', 
             profilePicture: userCredentials.user!.photoURL ?? ''
           );
+
+          print('user este: ${user.toJson()}');
 
           // Save user Data
           await UserRepository.instance.saveUserRecord(user);
@@ -198,30 +214,30 @@ class UserController extends GetxController{
           withData: true, 
         );
 
-    if (result != null) {
-      PlatformFile file = result.files.first;
+      if (result != null) {
+        PlatformFile file = result.files.first;
 
-      if (kIsWeb) {
-        // Use bytes directly on the web
-        Uint8List? fileBytes = file.bytes;
-        String fileName = result.files.first.name;
-        
-        if (fileBytes != null) {
-          final imageUrl = await userRepository.uploadToFirebaseWeb(fileBytes, fileName);
+        if (kIsWeb) {
+          // Use bytes directly on the web
+          Uint8List? fileBytes = file.bytes;
+          String fileName = result.files.first.name;
+          
+          if (fileBytes != null) {
+            final imageUrl = await userRepository.uploadToFirebaseWeb(fileBytes, fileName);
 
-        // Update User Image Record
-        Map<String, dynamic> json = {'profilePicture': imageUrl};
-        await userRepository.updateSingleField(json);
+          // Update User Image Record
+          Map<String, dynamic> json = {'profilePicture': imageUrl};
+          await userRepository.updateSingleField(json);
 
-        user.value.profilePicture = imageUrl;
-        user.refresh();
-        
-        Loaders.successSnackBar(title: 'Congratulations', message: 'Your Profile Image has been updated');
+          user.value.profilePicture = imageUrl;
+          user.refresh();
+          
+          Loaders.successSnackBar(title: 'Felicitaciones', message: 'Tu Foto de Perfil a sido actualizada');
+          }
+          
         }
-        
-      }
 
-    }
+      }
 
       // if (result != null && result.files.single.path != null) {
       //   imageUploading.value = true;
@@ -265,6 +281,8 @@ class UserController extends GetxController{
 
           user.value.profilePicture = imageUrl;
           user.refresh();
+
+          print('user nuevo valor : ${user.value.toJson()}');
           
           Loaders.successSnackBar(title: 'Congratulations', message: 'Your Profile Image has been updated');
         }

@@ -3,6 +3,7 @@ import 'package:e_commerce/features/authentication/controllers/signup/verify_ema
 import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/constants/texts.dart';
+import 'package:e_commerce/utils/constants/texts_spanish.dart';
 import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -43,13 +44,13 @@ class VerifyEmailScreen extends StatelessWidget {
               SizedBox(height: USizes.spaceBtwItems),
 
               // Title and subtitle
-              Text(UTexts.verifyEmailTitle, style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
+              Text(TextsSpanish.verifyEmailTitle, style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
               SizedBox(height: USizes.spaceBtwItems),
               
               Text(email ?? '', style: Theme.of(context).textTheme.labelLarge, textAlign: TextAlign.center),
               SizedBox(height: USizes.spaceBtwItems),
               
-              Text(UTexts.verifyEmailSubTitle, style: Theme.of(context).textTheme.labelMedium, textAlign: TextAlign.center),
+              Text(TextsSpanish.verifyEmailSubTitle, style: Theme.of(context).textTheme.labelMedium, textAlign: TextAlign.center),
               SizedBox(height: USizes.spaceBtwItems),
 
               // Buttons
@@ -57,7 +58,7 @@ class VerifyEmailScreen extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () => controller.checkEmailVerificationStatus(),
-                  child: Text(UTexts.uContinue),
+                  child: Text('Continuar'),
                 ),
               ),
               SizedBox(height: USizes.spaceBtwItems),
@@ -65,7 +66,7 @@ class VerifyEmailScreen extends StatelessWidget {
                 width: double.infinity,
                 child: TextButton(
                   onPressed: () => controller.sendEmailVerification(),
-                  child: Text(UTexts.resendEmail),
+                  child: Text(TextsSpanish.resendEmail),
                 ),
               ),
             ],
