@@ -1,6 +1,8 @@
 // Calculations of an order, without Firebase, so they can be tested alone.
 
-export const SHIPPING_COST = 5000; // Also in lib/utils/helpers/pricing_calculator.dart
+import { totalStock } from './staff.js';
+
+export const DEFAULT_SHIPPING_COST = 5000; // Until the owner sets it in the panel
 export const PAYMENT_METHODS = ['Paypal', 'Tarjeta Credito', 'Webpay', 'Mercado Pago', 'BitCoins', 'Transferencia'];
 const MAX_LINES = 50;
 const MAX_QUANTITY = 99;
@@ -30,7 +32,7 @@ export function readLines(items) {
  * `current` has the real price and the stock of each line, for the app to correct its cart.
  * `stockChanges` has the new fields of each product.
  */
-export function priceOrder(lines, products) {
+export function priceOrder(lines, products, shippingCost = DEFAULT_SHIPPING_COST) {
   const items = [];
   const current = [];
   const stockChanges = new Map();
@@ -63,11 +65,14 @@ export function priceOrder(lines, products) {
       brandName: product.brand?.name ?? '',
       selectedVariation: isVariable ? variation.attributeValues ?? {} : null,
     });
-    stockChanges.set(productId, isVariable
-      ? { productVariations: variations.map((v) => (v.id === variationId ? { ...v, stock: stock - quantity } : v)) }
-      : { stock: stock - quantity });
+    if (isVariable) {
+      const changed = variations.map((v) => (v.id === variationId ? { ...v, stock: stock - quantity } : v));
+      stockChanges.set(productId, { productVariations: changed, stock: totalStock(changed) });
+    } else {
+      stockChanges.set(productId, { stock: stock - quantity });
+    }
   }
-  return { items, current, stockChanges, enoughStock, subtotal, total: subtotal + SHIPPING_COST };
+  return { items, current, stockChanges, enoughStock, subtotal, total: subtotal + shippingCost };
 }
 
 const pesos = (value) => `$${String(Math.round(value)).replace(/\B(?=(\d{3})+$)/g, '.')}`;

@@ -38,6 +38,7 @@ class OrderModel{
     OrderStatus.processing => 'En preparación',
     OrderStatus.shipped => 'En camino',
     OrderStatus.delivered => 'Entregado',
+    OrderStatus.cancelled => 'Cancelado',
   };
 
   Map<String, dynamic> toJson(){

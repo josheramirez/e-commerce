@@ -1,5 +1,8 @@
+import 'package:get/get.dart';
 
 class PricingCalculator {
+  /// Set by the owner in the panel (Settings/store). This value is used until it is downloaded.
+  static final RxDouble shippingCost = 5000.0.obs;
 
   /// -- Calculate Price based on tax and shipping
   static double calculateTotalPrice(double productPrice, String location) {
@@ -33,7 +36,7 @@ class PricingCalculator {
   static double getShippingCost(String location) {
   // Lookup the shipping cost for the given location using a shipping rate API.
   // Calculate the shipping cost based on various factors like distance, weight, etc.
-  return 5000; // Also in functions/order.js: the server rejects orders with another total
+  return shippingCost.value;
   }
 
   /// -- Sum all cart values and return total amount

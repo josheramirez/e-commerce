@@ -9,6 +9,7 @@ import 'package:e_commerce/features/shop/models/order_model.dart';
 import 'package:e_commerce/navigation_menu.dart';
 import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
+import 'package:e_commerce/utils/helpers/pricing_calculator.dart';
 import 'package:e_commerce/utils/popups/full_screen_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -24,6 +25,21 @@ class OrderController extends GetxController {
   final addressController = AddressController.instance;
   final checkoutController = CheckoutController.instance;
   final orderRepository = Get.put(OrderRepository());
+
+  @override
+  void onInit() {
+    super.onInit();
+    _loadShippingCost();
+  }
+
+  Future<void> _loadShippingCost() async {
+    try {
+      final cost = await orderRepository.fetchShippingCost();
+      if (cost != null) PricingCalculator.shippingCost.value = cost;
+    } catch (e) {
+      debugPrint('Shipping cost: $e'); // The server sends the right one when ordering
+    }
+  }
 
   Future<List<OrderModel>> fetchUserOrders() async {
     try {
@@ -62,6 +78,7 @@ class OrderController extends GetxController {
       FullScreenLoader.stopLoading();
       _orderId = null;
       cartController.applyCurrentItems(change.items);
+      if (change.shippingCost != null) PricingCalculator.shippingCost.value = change.shippingCost!;
       Loaders.warningSnackBar(
         title: 'Tu carro cambió',
         message: 'Actualizamos el precio o las unidades disponibles. Revisa el total antes de continuar.',
