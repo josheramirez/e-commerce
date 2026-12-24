@@ -1,5 +1,4 @@
 import 'package:e_commerce/common/images/sized_image.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_image.dart';
 import 'package:e_commerce/common/widgets/icons/circular_icons.dart';
@@ -7,7 +6,6 @@ import 'package:e_commerce/common/widgets/products/favorite_icon/favorite_icon.d
 import 'package:e_commerce/features/shop/controllers/product/images_controller.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
 import 'package:e_commerce/features/shop/screens/product_details/widgets/curved_edge_widget.dart';
-import 'package:e_commerce/global_config.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/helpers/helper_functions.dart';
@@ -47,26 +45,9 @@ class ProductImageSlider extends StatelessWidget {
                     return GestureDetector(
                       onTap: () => controller.showEnlargeInage(context,image),
                       child: 
-                        GlobalConfig.instance.isNetworkImage ?
-                        // CachedNetworkImage(
-                        //   imageUrl: image,
-                        //   progressIndicatorBuilder: (_,__,downloadProgress) => 
-                        //     CircularProgressIndicator(value: downloadProgress.progress, color: UColors.primary),  
-                        // )
                         ClipRRect(
                           borderRadius: BorderRadius.circular(16.0), // Adjust corner roundness here
-                          child:
-                            CachedNetworkImage(
-                              imageUrl: image,
-                              progressIndicatorBuilder: (_,__,downloadProgress) => 
-                                CircularProgressIndicator(value: downloadProgress.progress, color: UColors.primary),  
-                            )
-                        )
-                        :
-                        // Image.asset(image)
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(16.0), // Adjust corner roundness here
-                          child: Image(image: sizedImage(context, AssetImage(image), 400)),
+                          child: Image(image: sizedImage(context, appImage(image), 400)),
                         ),
                         
                     );
@@ -92,7 +73,6 @@ class ProductImageSlider extends StatelessWidget {
                           final imageSelected = controller.selectedProductImage.value == images[index];
                           return RoundedImage(
                             width: 80,
-                            isNetworkImage: GlobalConfig.instance.isNetworkImage,
                             imageUrl: images[index],
                             padding: EdgeInsets.all(5),
                             backgroundColor: dark? UColors.dark : UColors.white,

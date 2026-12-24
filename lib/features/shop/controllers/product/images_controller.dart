@@ -1,6 +1,5 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
-import 'package:e_commerce/global_config.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/helpers/helper_functions.dart';
@@ -50,10 +49,7 @@ class ImagesController  extends GetxController{
             Padding(
               padding: EdgeInsets.symmetric(vertical: USizes.defaultSpace*2, horizontal: USizes.defaultSpace),
               child: 
-              GlobalConfig.instance.isNetworkImage?
-              CachedNetworkImage(imageUrl: image)
-              :
-              Image.asset(image)
+              Image(image: appImage(image))
             ),
             SizedBox(height: USizes.spaceBtwSections),
             Align(

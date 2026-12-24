@@ -40,7 +40,7 @@ class BillingAddressSection extends StatelessWidget {
                   Icon(Icons.location_history, color: Colors.grey, size: 16),
                   SizedBox(width: USizes.spaceBtwItems),
                   Expanded(
-                    child: Text( 'Avebida siempreN VIVA',style: Theme.of(context).textTheme.bodyMedium,softWrap: true),
+                    child: Text( '${controller.selectedAddress.value.street}, ${controller.selectedAddress.value.city}',style: Theme.of(context).textTheme.bodyMedium,softWrap: true),
                   ),
                 ],
               ),

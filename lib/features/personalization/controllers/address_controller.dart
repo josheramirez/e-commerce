@@ -1,5 +1,6 @@
+import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:e_commerce/data/repositories/adress/address_repository.dart';
-import 'package:e_commerce/dummy_data.dart';
 import 'package:e_commerce/features/personalization/models/address_model.dart';
 import 'package:e_commerce/features/personalization/screens/address/add_new_address.dart';
 import 'package:e_commerce/features/personalization/screens/address/widgets/single_address.dart';
@@ -30,125 +31,53 @@ class AddressController extends GetxController {
 
   late Future<List<AddressModel>> myFuture;
 
-  final localData = true;
-  final RxList<AddressModel> allAddresses = <AddressModel>[].obs;
+  StreamSubscription<User?>? _session;
 
   @override
   void onInit() {
-    myFuture = getAllUserAddresses();
     super.onInit();
+    myFuture = Future.value([]);
+    // Each user has their own addresses: they are loaded on login and removed on logout
+    _session = FirebaseAuth.instance.authStateChanges().listen((user) {
+      selectedAddress.value = AddressModel.empty();
+      reloadAddresses(signedIn: user != null);
+    });
+  }
+
+  @override
+  void onClose() {
+    _session?.cancel();
+    super.onClose();
+  }
+
+  void reloadAddresses({bool signedIn = true}) {
+    myFuture = signedIn ? getAllUserAddresses() : Future.value([]);
+    refreshData.toggle();
   }
 
   // Fetch All user Addresses
   Future<List<AddressModel>> getAllUserAddresses() async {
-    // Fetch Local data or From Firebase
-    if (localData) {
-      try {
-        final addresses = DummyData.addresses;
-        selectedAddress.value = addresses.firstWhere(
-          (address) => address.selectedAddress,
-          orElse: () => AddressModel.empty(),
-        );
-        // print('selected : ${selectedAddress.toJson()}');
-        allAddresses.assignAll(addresses);
-        return addresses;
-      } catch (e) {
-        return [];
-      }
-    } else {
-      try {
-        final addresses = await addressRepository.fetchUserAddress();
-        selectedAddress.value = addresses.firstWhere(
-          (address) => address.selectedAddress,
-          orElse: () => AddressModel.empty(),
-        );
-        return addresses;
-      } catch (e) {
-        Loaders.errorSnackBar(
-          title: 'Direccion no encontrada!',
-          message: e.toString(),
-        );
-        return [];
-      }
+    try {
+      final addresses = await addressRepository.fetchUserAddress();
+      selectedAddress.value = addresses.firstWhere(
+        (address) => address.selectedAddress,
+        orElse: () => AddressModel.empty(),
+      );
+      return addresses;
+    } catch (e) {
+      Loaders.errorSnackBar(title: 'Direccion no encontrada!', message: e.toString());
+      return [];
     }
   }
 
   Future<void> selectAddress(AddressModel newSelectedAddress) async {
-    if (localData) {
-      try {
-        //  Get.defaultDialog(
-        //   title: '',
-        //   onWillPop: () async {return false;},
-        //   barrierDismissible: false,
-        //   backgroundColor: Colors.transparent,
-        //   content: const CircularProgressIndicator()
-        // );
-
-        // Clear the 'selected' field
-        if (selectedAddress.value.id.isNotEmpty) {
-          final oldAddress = allAddresses.firstWhere(
-            (address) => address.id == selectedAddress.value.id,
-          );
-          final newAddress = oldAddress.copyWith(selectedAddress: false);
-          final postIndex = allAddresses.indexWhere(
-            (address) => address.id == selectedAddress.value.id,
-          );
-          allAddresses[postIndex] = newAddress;
-        }
-
-
-        // // Assign selected Address
-        newSelectedAddress.selectedAddress = true;
-        selectedAddress.value = newSelectedAddress;
-
-        final postIndexNewAdress = allAddresses.indexWhere(
-          (address) => address.id == selectedAddress.value.id,
-        );
-        allAddresses[postIndexNewAdress] = newSelectedAddress;
-
-        // // Set the 'selected' field to true for the new selected address
-        // await addressRepository.updateSelectedField(selectedAddress.value.id, true);
-      } catch (e) {
-        Loaders.errorSnackBar(
-          title: 'Error en Seleccion',
-          message: e.toString(),
-        );
-      }
-    } else {
-      try {
-        Get.defaultDialog(
-          title: '',
-          onWillPop: () async {
-            return false;
-          },
-          barrierDismissible: false,
-          backgroundColor: Colors.transparent,
-          content: const CircularProgressIndicator(),
-        );
-
-        // Clear the 'selected' field
-        if (selectedAddress.value.id.isNotEmpty) {
-          await addressRepository.updateSelectedField(
-            selectedAddress.value.id,
-            false,
-          );
-        }
-
-        // Assign selected Address
-        newSelectedAddress.selectedAddress = true;
-        selectedAddress.value = newSelectedAddress;
-
-        // Set the 'selected' field to true for the new selected address
-        await addressRepository.updateSelectedField(
-          selectedAddress.value.id,
-          true,
-        );
-      } catch (e) {
-        Loaders.errorSnackBar(
-          title: 'Error en Seleccion',
-          message: e.toString(),
-        );
-      }
+    final previous = selectedAddress.value;
+    selectedAddress.value = newSelectedAddress; // Shown at once, and saved after
+    try {
+      await addressRepository.selectAddress(newSelectedAddress.id);
+    } catch (e) {
+      selectedAddress.value = previous;
+      Loaders.errorSnackBar(title: 'Error en Seleccion', message: e.toString());
     }
   }
 
@@ -203,7 +132,7 @@ class AddressController extends GetxController {
       );
 
       // Refresh Addresses Data
-      refreshData.toggle();
+      reloadAddresses();
 
       // Reset fields
       resetFormFields();
@@ -249,6 +178,9 @@ class AddressController extends GetxController {
               FutureBuilder(
                 future: getAllUserAddresses(),
                 builder: (_, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
                   if (!snapshot.hasData ||
                       snapshot.data == null ||
                       snapshot.data!.isEmpty) {
@@ -269,7 +201,7 @@ class AddressController extends GetxController {
                     itemBuilder: (_, index) => SingleAddress(
                       address: addresses[index],
                       onTap: () async {
-                        selectedAddress(addresses[index]);
+                        selectAddress(addresses[index]);
                         Get.back();
                       },
                     ),

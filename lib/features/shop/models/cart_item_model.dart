@@ -44,7 +44,7 @@ class CartItemModel{
     return CartItemModel(
         productId: json['productId'],
         title: json['title'],
-        price: json['price'],
+        price: (json['price'] as num).toDouble(),
         image: _currentImage(json['image']),
         quantity: json['quantity'],
         variationId: json['variationId'],

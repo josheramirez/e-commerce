@@ -77,7 +77,7 @@ class _NewsTickerState extends State<NewsTicker> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    if (widget.news.isEmpty) return const SizedBox();
+    if (widget.news.isEmpty) return const SizedBox(height: height);
 
     final colors = Theme.of(context).colorScheme;
 

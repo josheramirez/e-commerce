@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/products/sortable_products/sortable_products.dart';
 import 'package:e_commerce/common/widgets/shimmer/vertical_product_shimmer.dart';
@@ -9,11 +8,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class AllProducts extends StatelessWidget {
-  const AllProducts({super.key, required this.title, this.query, this.futureMethod});
+  const AllProducts({super.key, required this.title, required this.futureMethod});
 
   final String title;
-  final Query? query;
-  final Future<List<ProductModel>>? futureMethod;
+  final Future<List<ProductModel>> futureMethod;
   
 
   @override
@@ -26,7 +24,7 @@ class AllProducts extends StatelessWidget {
         slivers: [SliverPadding(
           padding: const EdgeInsets.all(USizes.defaultSpace),
           sliver: FutureBuilder(
-            future: futureMethod ?? controller.fetchProductsByQuery(query),
+            future: futureMethod,
             builder: (context, snapshot) {
               
               const loader = VerticalProductShimmer();

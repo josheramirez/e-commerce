@@ -26,37 +26,22 @@ class BrandModel{
       'id': id,
       'name': name,
       'image': image,
-      'isFeatured': isFeatured,
-      'productCount' : productsCount
+      'isFeatured': isFeatured ?? false,
+      'productsCount' : productsCount ?? 0
     };
   }
 
-
-  factory BrandModel.fromJson(Map<String, dynamic> document){
-    final data = document;
-    if(data.isEmpty) return BrandModel.empty();
+  factory BrandModel.fromJson(Map<String, dynamic>? data){
+    if(data == null || data.isEmpty) return BrandModel.empty();
     return BrandModel(
-        id: data['Id'],
-        image: data['Image'],
-        name: data['Name'],
-        isFeatured: data['IsFeatured'],
-        productsCount: data['ProductCount']
+        id: data['id'] ?? '',
+        image: data['image'] ?? '',
+        name: data['name'] ?? '',
+        isFeatured: data['isFeatured'] ?? false,
+        productsCount: data['productsCount'] ?? 0
     );
   }
 
-  factory BrandModel.fromSnapshot(DocumentSnapshot<Map<String, dynamic>> document){
-    if(document.data() != null){
-      Map<String, dynamic> data = document.data()!;
-      return BrandModel(
-          id: data['Id'],
-          image: data['Image'],
-          name: data['Name'],
-          isFeatured: data['IsFeatured'],
-          productsCount: data['ProductCount']
-      );
-    }else{
-      return BrandModel.empty();
-    }
-
-  }
+  factory BrandModel.fromSnapshot(DocumentSnapshot<Map<String, dynamic>> document) =>
+      BrandModel.fromJson({...?document.data(), 'id': document.id});
 }

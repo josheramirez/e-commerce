@@ -1,5 +1,5 @@
+import 'package:flutter/foundation.dart';
 import 'package:e_commerce/data/repositories/banners/banner_repository.dart';
-import 'package:e_commerce/dummy_data.dart';
 import 'package:e_commerce/features/shop/models/banner_model.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:get/get.dart';
@@ -7,17 +7,18 @@ import 'package:get/get.dart';
 class BannerController extends GetxController {
   
   final carouselCurrentIndex = 0.obs;
-  final isLoading = false.obs;
+  final isLoading = true.obs;
+  final news = <String>[].obs;
   final RxList<BannerModel> banners = <BannerModel>[].obs;
   final _bannerRepository = Get.put(BannerRepository());
 
   @override
   void onInit(){
     fetchBanners();
+    fetchNews();
     super.onInit();
   }
 
-  final bool localData = true;
 
   // Update Page Navigational Dots
   void updatePageIndicator(index){
@@ -26,29 +27,22 @@ class BannerController extends GetxController {
 
   // Fetch Banners
   // Load category data
-  Future<void> fetchBanners() async{
+  Future<void> fetchBanners() async {
+    try {
+      isLoading.value = true;
+      banners.assignAll(await _bannerRepository.getAllBanners());
+    } catch (e) {
+      Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
+    } finally {
+      isLoading.value = false;
+    }
+  }
 
-        // Fetch Local data or From Firebase
-    if (localData) {
-        // Show loader while loading categories
-        isLoading.value = true;
-        banners.addAll(DummyData.banners);
-        // await Future.delayed(const Duration(seconds: 2));
-        isLoading.value = false;
-    }else{
-      try {
-        // Show loader while loading categories
-        isLoading.value = true;
-
-        // Fetch banners
-        final banners = await _bannerRepository.getAllBanners();
-        this.banners.assignAll(banners);
-
-      } catch (e) {
-        Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
-      } finally {
-        isLoading.value = false;
-      }
+  Future<void> fetchNews() async {
+    try {
+      news.assignAll(await _bannerRepository.getNews());
+    } catch (e) {
+      debugPrint('News: $e'); // Without news, the bar is left empty
     }
   }
 }

@@ -23,10 +23,19 @@ class AddressRepository extends GetxController {
   }
 
   // Clear the 'selected' filed for all address
-  Future<void> updateSelectedField(String addressId, bool selected) async{
+  /// Marks [addressId] as the selected address and the others as not selected
+  Future<void> selectAddress(String addressId) async{
     try {
       final userId = AuthenticationRepository.instance.currentUser!.uid;
-      await _db.collection('Users').doc(userId).collection('Addresses').doc(addressId).update({'SelectedAddress': selected});
+      final addresses = _db.collection('Users').doc(userId).collection('Addresses');
+      final selected = await addresses.where('SelectedAddress', isEqualTo: true).get();
+
+      final batch = _db.batch();
+      for (final document in selected.docs) {
+        if (document.id != addressId) batch.update(document.reference, {'SelectedAddress': false});
+      }
+      batch.update(addresses.doc(addressId), {'SelectedAddress': true});
+      await batch.commit();
     } catch (e) {
       throw 'Unable to update your address selection, Try again later';
     }

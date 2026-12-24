@@ -15,7 +15,7 @@ class OrderRepository extends GetxController{
       final userId = AuthenticationRepository.instance.currentUser!.uid;
       if(userId.isEmpty) throw 'No se pudo encontrar informacion del usuario, intentale en unos minutos.';
 
-      final result =  await _db.collection('Users').doc(userId).collection('Orders').get();
+      final result =  await _db.collection('Users').doc(userId).collection('Orders').orderBy('orderDate', descending: true).get();
       return result.docs.map((documentSnapshot) => OrderModel.fromSnapshot(documentSnapshot)).toList();
     } catch (e) {
       throw 'Something went wrong while fetching Order Information. Try again later';

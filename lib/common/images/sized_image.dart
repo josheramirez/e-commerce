@@ -1,4 +1,12 @@
-import 'package:flutter/widgets.dart';
+import 'package:cached_network_image_platform_interface/cached_network_image_platform_interface.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+
+/// Image from the internet (Firebase) or from the files of the app, depending on its path.
+ImageProvider appImage(String path) => path.startsWith('http')
+    // HttpGet lets the web decode the photo at the size it is shown
+    ? CachedNetworkImageProvider(path, imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet)
+    : AssetImage(path);
 
 /// Decodes [provider] at the size it is shown instead of its original size.
 ///

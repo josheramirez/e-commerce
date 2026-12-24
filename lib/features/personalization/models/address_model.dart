@@ -44,9 +44,9 @@ class AddressModel{
     return{
       'Id': id,
       'Name': name,
-      'PhoneNumbe': phoneNumber,
+      'PhoneNumber': phoneNumber,
       'Street': street,
-      'city': city,
+      'City': city,
       'State': state,
       'PostalCode': postalCode,
       'Country': country,
@@ -57,35 +57,22 @@ class AddressModel{
 
   factory AddressModel.fromMap(Map<String, dynamic> data){
     return AddressModel(
-      id:  data['id'] as String,
-      name:  data['name'] as String,
-      phoneNumber:  data['phoneNumber'] as String,
-      street:  data['street'] as String,
-      city:  data['city'] as String,
-      state:  data['state'] as String,
-      postalCode:  data['postalCode'] as String,
-      country:  data['country'] as String,
-      selectedAddress: data['selectedAddress'] as bool,
-      dateTime: (data['DateTime'] as Timestamp).toDate(),
-    );
-  }
-
-  factory AddressModel.fromDocumentSnapshot(DocumentSnapshot snapshot){
-    final data = snapshot.data() as Map<String, dynamic>;
-
-    return AddressModel(
-      id: snapshot.id,
+      id: data['Id'] ?? '',
       name: data['Name'] ?? '',
-      phoneNumber: data['PhoneNumber'] ?? '',
+      // Addresses saved by older versions have 'PhoneNumbe' and 'city'
+      phoneNumber: data['PhoneNumber'] ?? data['PhoneNumbe'] ?? '',
       street: data['Street'] ?? '',
-      city: data['City'] ?? '',
+      city: data['City'] ?? data['city'] ?? '',
       state: data['State'] ?? '',
       postalCode: data['PostalCode'] ?? '',
       country: data['Country'] ?? '',
-      dateTime: (data['DateTime'] as Timestamp).toDate(),
-      selectedAddress: data['SelectedAddress'] as bool
+      selectedAddress: data['SelectedAddress'] ?? false,
+      dateTime: (data['DateTime'] as Timestamp?)?.toDate(),
     );
   }
+
+  factory AddressModel.fromDocumentSnapshot(DocumentSnapshot snapshot) =>
+      AddressModel.fromMap({...snapshot.data() as Map<String, dynamic>, 'Id': snapshot.id});
 
   @override
   String toString() {

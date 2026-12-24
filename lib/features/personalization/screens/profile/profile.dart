@@ -37,7 +37,7 @@ class ProfileScreen extends StatelessWidget {
                       final image = networkImage.isNotEmpty ? networkImage : Images.user;
                       return controller.imageUploading.value
                         ? ShimmerEffect(width: 120, height: 120, radius: 120)
-                        : CircularImage(image: image, width: 110, height: 110, fit: BoxFit.cover, isNetworkImage: networkImage.isNotEmpty);
+                        : CircularImage(image: image, width: 110, height: 110, fit: BoxFit.cover);
 
                     }),
                     TextButton(onPressed: () => controller.uploadUserProfilePicture(), child: Text('Cambiar Foto Perfil'))

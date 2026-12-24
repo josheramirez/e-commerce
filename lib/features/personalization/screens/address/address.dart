@@ -44,6 +44,9 @@ class _UserAddressScreenState extends State<UserAddressScreen> {
               key: Key(controller.refreshData.value.toString()),
               future: controller.myFuture,
               builder: (context, snapshot){
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
                 
                 // const loader = VerticalProductShimmer();
             

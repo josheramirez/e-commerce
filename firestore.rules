@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The catalog can be read by everyone, and is only changed from the Firebase console
+    match /Products/{id} { allow read: if true; }
+    match /Categories/{id} { allow read: if true; }
+    match /Brands/{id} { allow read: if true; }
+    match /Banners/{id} { allow read: if true; }
+    match /News/{id} { allow read: if true; }
+    match /ProductCategory/{id} { allow read: if true; }
+    match /BrandCategory/{id} { allow read: if true; }
+
+    // Each user can only see and change their own profile, addresses and orders
+    match /Users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

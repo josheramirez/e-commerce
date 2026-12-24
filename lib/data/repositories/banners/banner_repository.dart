@@ -1,8 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:e_commerce/data/repositories/firebase_call.dart';
 import 'package:e_commerce/features/shop/models/banner_model.dart';
-import 'package:e_commerce/utils/exceptions/firebase_exceptions.dart';
-import 'package:e_commerce/utils/exceptions/platform_exceptions.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 class BannerRepository extends GetxController{
@@ -10,20 +8,19 @@ class BannerRepository extends GetxController{
 
   final _db = FirebaseFirestore.instance;
 
-  // Get all Banners
-  Future<List<BannerModel>> getAllBanners() async{
-    try {
-      
-      final result = await _db.collection('Banners').where('active', isEqualTo: true).get();
-      return result.docs.map((document) => BannerModel.fromSnapshot(document)).toList();
-      
+  Future<List<BannerModel>> getAllBanners() => firebaseCall(() async {
+    final result = await _db.collection('Banners').where('active', isEqualTo: true).get();
+    return result.docs.map(BannerModel.fromSnapshot).toList()..sort((a, b) => a.order.compareTo(b.order));
+  });
 
-    } on FirebaseException catch(e){
-      throw UFirebaseException(e.code).message;
-    } on PlatformException catch(e){
-      throw UPlatformException(e.code).message;
-    } catch (e) {
-      throw 'Something went wrong, Please try again';
-    }
-  }
+  /// Texts of the news bar on Inicio
+  Future<List<String>> getNews() => firebaseCall(() async {
+    final result = await _db.collection('News').where('active', isEqualTo: true).get();
+    final news = result.docs.map((document) => document.data()).toList()
+      ..sort((a, b) => (a['order'] as num? ?? 0).compareTo(b['order'] as num? ?? 0));
+    return [
+      for (final item in news)
+        if ((item['text'] ?? '') != '') item['text'] as String,
+    ];
+  });
 }

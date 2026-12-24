@@ -2,7 +2,6 @@ import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_image
 import 'package:e_commerce/common/widgets/products/product_cards/brand_title_with_verifed_icon.dart';
 import 'package:e_commerce/features/shop/models/cart_item_model.dart';
 import 'package:e_commerce/features/shop/screens/product_details/widgets/product_title_text.dart';
-import 'package:e_commerce/global_config.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
@@ -27,7 +26,6 @@ class CartItem extends StatelessWidget {
           height: 80,
           padding: EdgeInsets.all(2),
           backgroundColor: UColors.light,
-          isNetworkImage: GlobalConfig.instance.isNetworkImage,
         ),
 
         // Title,  Price & Size

@@ -8,6 +8,7 @@ class CategoryModel {
   bool isFeatured;
   bool available;
   String banner;
+  int order; // Position in the lists
 
 CategoryModel({
   required this.id,
@@ -16,7 +17,8 @@ CategoryModel({
   this.isFeatured = false,
   this.parentId = '',
   this.available = true,
-  this.banner = ''
+  this.banner = '',
+  this.order = 0
 });
 
 // Empty Helper Function
@@ -30,7 +32,8 @@ Map<String, dynamic> toJson() {
     'ParentId': parentId,
     'IsFeatured': isFeatured,
     'available': available,
-    'banner': banner
+    'banner': banner,
+    'order': order
   };
 }
 
@@ -48,6 +51,7 @@ factory CategoryModel.fromSnapshot(DocumentSnapshot<Map<String, dynamic>> docume
       isFeatured: data['IsFeatured'] ?? false,
       available: data['available'] ?? true,
       banner: data['banner'] ?? '',
+      order: data['order'] ?? 0,
     );
   }else{
     return CategoryModel.empty();
