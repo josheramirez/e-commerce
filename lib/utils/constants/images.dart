@@ -85,10 +85,10 @@ class Images {
 
   // Banners [FINAL]
   static const String homeBanner0 = "assets/banners/banner_1.jpg";
-  static const String homeBanner1 = 'assets/banners/banner_warhammer.png';
-  static const String homeBanner2 = 'assets/banners/banner_hotwheels.png';
-  static const String homeBanner3 = 'assets/banners/banner_onePiece.png';
-  static const String homeBanner4 = 'assets/banners/banner_pokemon.png';
+  static const String homeBanner1 = 'assets/banners/banner_warhammer.webp';
+  static const String homeBanner2 = 'assets/banners/banner_hotwheels.webp';
+  static const String homeBanner3 = 'assets/banners/banner_onePiece.webp';
+  static const String homeBanner4 = 'assets/banners/banner_pokemon.webp';
 
 
 
@@ -147,12 +147,12 @@ class Images {
   static const String productImage13 = 'assets/products/product13.jpg';
   // 14
   static const String productImage14a = 'assets/products/product_14a.jpg';
-  static const String productImage14b = 'assets/products/product 14b.avif';
-  static const String productImage14c = 'assets/products/product 14c.avif';
+  static const String productImage14b = 'assets/products/product_14b.avif';
+  static const String productImage14c = 'assets/products/product_14c.avif';
   // 15
   static const String productImage15a = 'assets/products/product_15a.jpg';
   static const String productImage15b = 'assets/products/product_15b.jpg';
-  static const String productImage15c = 'assets/products/product_15c.jepg';
+  static const String productImage15c = 'assets/products/product_15c.jpeg';
   static const String productImage15d = 'assets/products/product_15d.jpg';
   // 16
   static const String productImage16a ='assets/products/a970a.jpg';
