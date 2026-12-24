@@ -1,3 +1,7 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
+import 'package:e_commerce/common/images/sized_image.dart';
+import 'package:e_commerce/utils/constants/images.dart';
+import 'package:e_commerce/utils/constants/sizes.dart';
 
 import 'package:e_commerce/common/layout/lazy_indexed_stack.dart';
 import 'package:e_commerce/features/personalization/screens/settings/settings.dart';
@@ -19,45 +23,62 @@ class NavigationMenu extends StatelessWidget {
     final controller = Get.put(NavigationController());
     final dark = HelperFunctions.isDarkMode(context);
     
+    final wide = isWideScreen(context);
+
     return Scaffold(
-      body: Obx(
-        () => LazyIndexedStack(index: controller.selectedIndex.value, children: controller.screens),
+      body: Row(
+        children: [
+          // On computers, the menu is at the side
+          if (wide)
+            Obx(
+              () => NavigationRail(
+                extended: MediaQuery.sizeOf(context).width >= 1200,
+                minExtendedWidth: 190,
+                backgroundColor: dark ? UColors.dark : UColors.light,
+                leading: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: USizes.sm),
+                  child: Image(
+                    width: 64,
+                    image: sizedImage(context, const AssetImage(Images.iconForeground), 64),
+                  ),
+                ),
+                selectedIndex: controller.selectedIndex.value,
+                onDestinationSelected: (index) => controller.selectedIndex.value = index,
+                destinations: [
+                  for (final (icon, label) in _items) NavigationRailDestination(icon: Icon(icon), label: Text(label)),
+                ],
+              ),
+            ),
+          Expanded(
+            key: const ValueKey('screens'), // Keeps the screens when the window changes its size
+            child: Obx(
+              () => LazyIndexedStack(index: controller.selectedIndex.value, children: controller.screens),
+            ),
+          ),
+        ],
       ),
-      bottomNavigationBar: Obx(
-        () => NavigationBar(
-          elevation: 0,
-          backgroundColor: dark? UColors.dark : UColors.light,
-          selectedIndex: controller.selectedIndex.value,
-          onDestinationSelected: (index) {
-            controller.selectedIndex.value = index;
-          },
-          destinations: [
-            const NavigationDestination(
-              icon: Icon(Iconsax.home),
-              label: 'Inicio',
+      bottomNavigationBar: wide
+          ? null
+          : Obx(
+              () => NavigationBar(
+                elevation: 0,
+                backgroundColor: dark ? UColors.dark : UColors.light,
+                selectedIndex: controller.selectedIndex.value,
+                onDestinationSelected: (index) => controller.selectedIndex.value = index,
+                destinations: [
+                  for (final (icon, label) in _items) NavigationDestination(icon: Icon(icon), label: label),
+                ],
+              ),
             ),
-            const NavigationDestination(
-              icon: Icon(Iconsax.shop),
-              label: 'Tienda',
-            ),
-            const NavigationDestination(
-              icon: Icon(Iconsax.heart), 
-              label: 'Favoritos'
-            ),
-            // const NavigationDestination(
-            //   icon: Icon(Iconsax.user),
-            //   label: 'Products',
-            // ),
-            // const NavigationDestination(icon: Icon(Iconsax.user), label: 'Comments'),
-            const NavigationDestination(
-              icon: Icon(Iconsax.user),
-              label: 'Cuenta',
-            ),
-          ],
-        ),
-      ),
     );
   }
+
+  static const _items = [
+    (Iconsax.home, 'Inicio'),
+    (Iconsax.shop, 'Tienda'),
+    (Iconsax.heart, 'Favoritos'),
+    (Iconsax.user, 'Cuenta'),
+  ];
 }
 
 class NavigationController extends GetxController {

@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/features/authentication/controllers/forget_password/forget_password_controller.dart';
 import 'package:e_commerce/features/authentication/screens/password_configuration/reset_password.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
@@ -16,7 +17,8 @@ class ForgetPasswordScreen extends StatelessWidget {
     
     return Scaffold(
       appBar: AppBar(),
-      body: Padding(
+      body: PagePadding(
+          maxWidth: USizes.formWidth,
         padding: EdgeInsets.all(USizes.defaultSpace),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

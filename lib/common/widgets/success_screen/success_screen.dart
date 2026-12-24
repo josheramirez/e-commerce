@@ -91,7 +91,7 @@ class SuccessScreen extends StatelessWidget {
                 /// Image
                 Image(
                   image: AssetImage(image),
-                  width: HelperFunctions.screenWidth() * 0.5,
+                  width: HelperFunctions.pictureWidth(0.5),
                 ),
                 const SizedBox(height: 15),
             

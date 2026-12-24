@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/circular_image.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/shimmer/shimmer_effect.dart';
@@ -24,7 +25,7 @@ class ProfileScreen extends StatelessWidget {
       backgroundColor: dark?UColors.dark:Colors.transparent,
       appBar: UAppBar(showBackArrow: true, title: Text('Perfil')),
       body: SingleChildScrollView(
-        child: Padding(
+        child: PagePadding(
           padding: EdgeInsets.only(bottom:USizes.defaultSpace, left:USizes.defaultSpace, right: USizes.defaultSpace ),
           child: Column(
             children: [

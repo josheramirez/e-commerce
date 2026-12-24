@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/common/widgets/login_signup/form_divider.dart';
 import 'package:e_commerce/common/widgets/login_signup/social_buttons.dart';
@@ -26,7 +27,8 @@ class LoginScreen extends StatelessWidget {
 
     return Scaffold(
       body: SingleChildScrollView(
-        child: Padding(
+        child: PagePadding(
+          maxWidth: USizes.formWidth,
           padding: EdgeInsets.only(
             top: 35,
             left: USizes.defaultSpace,
@@ -81,6 +83,8 @@ class LoginScreen extends StatelessWidget {
                       // Email
                       TextFormField(
                         controller: controller.email,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
                         validator: (value) => Validator.validateEmail(value),
                         decoration: InputDecoration(
                           prefixIcon: Icon(Iconsax.direct_right_copy),
@@ -93,6 +97,8 @@ class LoginScreen extends StatelessWidget {
                       Obx(
                         () => TextFormField(
                           controller: controller.password,
+                          // Enter key
+                          onFieldSubmitted: (_) => controller.emailAndPasswordSignIn(),
                           validator: (value) =>
                               Validator.validatePassword(value),
                           obscureText: controller.hidePassword.value,

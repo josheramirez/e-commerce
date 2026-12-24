@@ -1,3 +1,5 @@
+import 'dart:math';
+import 'package:e_commerce/utils/constants/sizes.dart';
 import 'dart:io';
 
 import 'package:e_commerce/utils/constants/colors.dart';
@@ -162,6 +164,9 @@ class HelperFunctions {
   static double screenHeight() {
     return MediaQuery.of(Get.context!).size.height;
   }
+
+  /// Width for the picture of a message: part of the screen on phones, not huge on computers
+  static double pictureWidth(double part) => min(screenWidth(), USizes.formWidth) * part;
 
   static double screenWidth() {
     return MediaQuery.of(Get.context!).size.width;

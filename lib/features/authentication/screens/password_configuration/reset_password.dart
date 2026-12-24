@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/features/authentication/controllers/forget_password/forget_password_controller.dart';
 import 'package:e_commerce/features/authentication/screens/login/login.dart';
@@ -27,7 +28,8 @@ class ResetPasswordScreen extends StatelessWidget {
         ],
       ),
       body: SingleChildScrollView(
-        child: Padding(
+        child: PagePadding(
+          maxWidth: USizes.formWidth,
           padding: EdgeInsets.all(USizes.defaultSpace),
           child: Column(
             children: [
@@ -35,7 +37,7 @@ class ResetPasswordScreen extends StatelessWidget {
               // Image
               Image(
                 image: sizedImage(context, AssetImage(Images.mailSentImage), HelperFunctions.screenWidth()),
-                width: HelperFunctions.screenWidth() * 0.6,
+                width: HelperFunctions.pictureWidth(0.6),
               ),
               const SizedBox(height: USizes.spaceBtwSections),
 

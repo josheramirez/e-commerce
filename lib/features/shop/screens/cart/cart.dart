@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/loaders/animation_loader.dart';
@@ -46,7 +47,7 @@ class CartScreen extends StatelessWidget {
             ? emptyWidget
             : SingleChildScrollView(
                 // physics: const AlwaysScrollableScrollPhysics(),
-                child: Padding(
+                child: PagePadding(
                   padding: EdgeInsets.only(
                     top: 0,
                     left: USizes.defaultSpace,
@@ -61,7 +62,7 @@ class CartScreen extends StatelessWidget {
       // Checkout
       bottomNavigationBar: controller.cartItems.isEmpty
           ? const SizedBox()
-          : Padding(
+          : PagePadding(
               padding: const EdgeInsets.only(
                 top: USizes.defaultSpace / 2,
                 left: USizes.defaultSpace,

@@ -42,7 +42,7 @@ class ProductCardVertical extends StatelessWidget {
     );
 
 
-    return GestureDetector(
+    return MouseRegion(cursor: SystemMouseCursors.click, child: GestureDetector(
       onTap: () => Get.to(() => ProductDetailScreen(product: product)),
       child: Container(
         width: 180,
@@ -252,7 +252,7 @@ class ProductCardVertical extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

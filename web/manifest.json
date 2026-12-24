@@ -1,12 +1,12 @@
 {
-    "name": "e_commerce",
-    "short_name": "e_commerce",
+    "name": "La Copiachina",
+    "short_name": "La Copiachina",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#DE1F07",
     "theme_color": "#DE1F07",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "description": "Tienda de figuras, juguetes, coleccionables y accesorios",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

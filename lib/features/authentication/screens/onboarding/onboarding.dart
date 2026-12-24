@@ -128,7 +128,7 @@ class OnBoardingPage extends StatelessWidget {
           Image(
             image: AssetImage(image),
             height: HelperFunctions.screenHeight() * 0.7,
-            width: HelperFunctions.screenWidth() * 0.7,
+            width: HelperFunctions.pictureWidth(0.7),
           ),
           Text(
             title,

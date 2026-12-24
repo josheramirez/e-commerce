@@ -50,12 +50,20 @@ class AppTheme {
     ),
   );
 
+  // Side menu of the computers, with the same colors
+  static const _navigationRailTheme = NavigationRailThemeData(
+    indicatorColor: UColors.primary,
+    selectedIconTheme: IconThemeData(color: UColors.white),
+    unselectedIconTheme: IconThemeData(color: UColors.primary),
+  );
+
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     fontFamily: 'Nunito',
     brightness: Brightness.light,
     colorScheme: _lightColors,
     navigationBarTheme: _navigationBarTheme,
+    navigationRailTheme: _navigationRailTheme,
     primaryColor: UColors.primary,
     disabledColor: UColors.grey,
     textTheme: UTextTheme.lightTextTheme,
@@ -75,6 +83,7 @@ class AppTheme {
     brightness: Brightness.dark,
     colorScheme: _darkColors,
     navigationBarTheme: _navigationBarTheme,
+    navigationRailTheme: _navigationRailTheme,
     primaryColor: UColors.primary,
     disabledColor: UColors.grey,
     textTheme: UTextTheme.darkTextTheme,

@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/features/personalization/controllers/user_controller.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/constants/texts.dart';
@@ -15,7 +16,8 @@ class ReAuthentificateLoginForm extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('Confirma tu identidad')),
       body: SingleChildScrollView(
-        child: Padding(
+        child: PagePadding(
+          maxWidth: USizes.formWidth,
           padding: EdgeInsets.all(USizes.defaultSpace),
           child: Form(
             key: controller.reAuthFormKey,

@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/utils/constants/chile.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
@@ -17,7 +18,7 @@ class AddNewAddressScreen extends StatelessWidget {
     return Scaffold(
       appBar: UAppBar(showBackArrow: true, title: Text(controller.editing == null ? 'Nueva Dirección' : 'Editar Dirección')),
       body: SingleChildScrollView(
-        child: Padding(
+        child: PagePadding(
           padding: EdgeInsets.all(USizes.defaultSpace),
           child: Form(
             key: controller.addressFormKey,
