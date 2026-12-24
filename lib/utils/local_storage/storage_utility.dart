@@ -9,6 +9,9 @@ class LocalStorage {
 
   LocalStorage._internal();
 
+  // True once init() has finished
+  static bool isReady = false;
+
   factory LocalStorage.instance(){
     _instance ??= LocalStorage._internal();
     return _instance!;
@@ -18,6 +21,7 @@ class LocalStorage {
     await GetStorage.init(bucketName);
     _instance = LocalStorage._internal();
     _instance!._storage = GetStorage(bucketName);
+    isReady = true;
   }
 
   // Generic method to save data

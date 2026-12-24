@@ -1,6 +1,6 @@
 import 'package:e_commerce/bindings/general_bindings.dart';
+import 'package:e_commerce/common/widgets/loaders/loading_screen.dart';
 import 'package:e_commerce/routes/app_routes.dart';
-import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -46,10 +46,7 @@ class App extends StatelessWidget {
       darkTheme: AppTheme.darkTheme,
       initialBinding: GeneralBindings(),
       getPages: AppRoutes.pages,
-      home: Scaffold(
-        backgroundColor: UColors.primary,
-        body: Center(child: CircularProgressIndicator(color: Colors.white)),
-      ),
+      home: const LoadingScreen(),
     );
   }
 }
