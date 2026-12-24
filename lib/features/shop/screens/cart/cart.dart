@@ -66,7 +66,7 @@ class CartScreen extends StatelessWidget {
                 top: USizes.defaultSpace / 2,
                 left: USizes.defaultSpace,
                 right: USizes.defaultSpace,
-                bottom: 50
+                bottom: USizes.defaultSpace,
               ),
               child: ElevatedButton(
                 onPressed: () => Get.to(() => CheckoutScreen()),
