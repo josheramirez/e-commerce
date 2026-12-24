@@ -51,50 +51,78 @@ const Price = ({ value, onChange, ...props }) => html`<input type="number" input
 const without = (prices, name) => Object.fromEntries(Object.entries(prices).filter(([key]) => key !== name));
 const regionOf = (commune) => Object.keys(CHILE).find((region) => CHILE[region].includes(commune)) ?? '';
 
+// Shown until the owner saves the prices: Blue Express from Copiapó, to the door (October 2026)
+const FAR_REGIONS = ['Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Aysén', 'Magallanes'];
+const SUGGESTED = [[500, 4300, 3100, 5200], [3000, 5600, 4200, 9500], [6000, 7300, 4800, 14500], [16000, 9200, 5400, 17000]]
+  .map(([upTo, cost, atacama, far]) => ({ upTo, cost, regions: { Atacama: atacama, ...Object.fromEntries(FAR_REGIONS.map((name) => [name, far])) }, communes: {} }));
+
+const readTiers = (saved) => {
+  if (saved.shippingTiers?.length) return saved.shippingTiers.map((t) => ({ upTo: t.upTo, cost: t.cost, regions: t.regions ?? {}, communes: t.communes ?? {} }));
+  if (saved.shippingCost === undefined) return SUGGESTED;
+  // Before there was only one price, for any weight
+  return [{ upTo: 500, cost: saved.shippingCost, regions: saved.shippingRegions ?? {}, communes: saved.shippingCommunes ?? {} }];
+};
+
 function Shipping({ saved }) {
-  const read = () => ({
-    shippingCost: saved.shippingCost ?? 5000, freeShippingFrom: saved.freeShippingFrom ?? 0,
-    shippingRegions: saved.shippingRegions ?? {}, shippingCommunes: saved.shippingCommunes ?? {},
-  });
-  const [initial, setInitial] = useState(read);
+  const [initial, setInitial] = useState(() => ({ freeShippingFrom: saved.freeShippingFrom ?? 0, defaultWeight: saved.defaultWeight ?? 300, shippingTiers: readTiers(saved) }));
   const [form, setForm] = useState(initial);
+  const [isSaved, setIsSaved] = useState(!!saved.shippingTiers?.length);
+  const [communes, setCommunes] = useState(() => [...new Set(initial.shippingTiers.flatMap((t) => Object.keys(t.communes)))]);
   const [region, setRegion] = useState('');
   const [commune, setCommune] = useState('');
-  const [price, setPrice] = useState();
   const [busy, run] = useAction();
+  const tiers = form.shippingTiers;
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
-  const setPriceOf = (key, name, value) => setForm((f) => ({ ...f, [key]: value === undefined ? without(f[key], name) : { ...f[key], [name]: value } }));
-  const dirty = JSON.stringify(form) !== JSON.stringify(initial);
+  const setTier = (i, change) => setForm((f) => ({ ...f, shippingTiers: f.shippingTiers.map((t, j) => (j === i ? { ...t, ...change(t) } : t)) }));
+  const setPriceOf = (i, key, name, value) => setTier(i, (t) => ({ [key]: value === undefined ? without(t[key], name) : { ...t[key], [name]: value } }));
+  const dirty = !isSaved || JSON.stringify(form) !== JSON.stringify(initial);
 
+  const check = () => {
+    if (commune) return 'Pulsa "Agregar comuna", o deja la comuna sin elegir.';
+    if (form.defaultWeight < 1) return 'El peso normal debe ser mayor que 0.';
+    if (tiers.some((t, i) => t.upTo <= (tiers[i - 1]?.upTo ?? 0))) return 'Cada peso debe ser mayor que el anterior.';
+    const empty = communes.find((name) => tiers.every((t) => t.communes[name] === undefined));
+    return empty && `Escribe un precio para ${empty}, o quítala.`;
+  };
   const save = async (e) => {
     e.preventDefault();
-    if (commune) { toast('Pulsa "Agregar comuna", o deja la comuna sin elegir.', 'error'); return; }
-    // The whole list of prices is replaced, so the ones that were removed disappear
-    if (await run(() => setDoc(doc(db, 'Settings', 'store'), form, { mergeFields: Object.keys(form) }), 'Precios de envío guardados')) setInitial(form);
+    const problem = check();
+    if (problem) { toast(problem, 'error'); return; }
+    // The whole document is replaced, so the prices that were removed disappear
+    if (await run(() => setDoc(doc(db, 'Settings', 'store'), form), 'Precios de envío guardados')) { setInitial(form); setIsSaved(true); }
   };
-  const add = () => {
-    if (!commune || price === undefined) { toast('Elige la comuna y escribe su precio.', 'error'); return; }
-    setPriceOf('shippingCommunes', commune, price);
+  const addCommune = () => {
+    if (!commune) { toast('Elige la comuna.', 'error'); return; }
+    setCommunes([...communes, commune]);
     setCommune('');
-    setPrice(undefined);
   };
+  const removeCommune = (name) => {
+    setCommunes(communes.filter((c) => c !== name));
+    tiers.forEach((_, i) => setPriceOf(i, 'communes', name));
+  };
+  const weightName = (t) => `hasta ${t.upTo} gramos`;
+  const row = (key, name, fallback) => tiers.map((t, i) => html`<td class="num" key=${i}><${Price} class="quick" aria-label=${`${name}, ${weightName(t)}`}
+    value=${t[key][name]} placeholder=${fallback(t)} onChange=${(value) => setPriceOf(i, key, name, value)} /></td>`);
 
   return html`<form onSubmit=${save}>
     <section class="panel"><h2>Envío</h2><div class="inline">
-      <${Field} label="Precio general" hint="Para las regiones sin precio propio"><${Amount} value=${form.shippingCost} onChange=${set('shippingCost')} /><//>
-      <${Field} label="Envío gratis desde" hint="Total de los productos. 0 para no usarlo"><${Amount} value=${form.freeShippingFrom} onChange=${set('freeShippingFrom')} /><//></div></section>
-    <section class="panel"><h2>Precio por región</h2><p class="muted">Si dejas una región vacía, se cobra el precio general. 0 es envío gratis.</p>
-      <div class="prices">${Object.keys(CHILE).map((name) => html`<label key=${name}><span>${name}</span>
-        <${Price} value=${form.shippingRegions[name]} placeholder=${form.shippingCost} onChange=${(value) => setPriceOf('shippingRegions', name, value)} /></label>`)}</div></section>
-    <section class="panel"><h2>Comunas con precio especial</h2><p class="muted">Reemplaza el precio de su región.</p>
-      ${Object.keys(form.shippingCommunes).length > 0 && html`<ul class="rows">${Object.keys(form.shippingCommunes).sort((a, b) => a.localeCompare(b, 'es')).map((name) => html`<li key=${name}>
-        <span><strong>${name}</strong><small>${regionOf(name)}</small></span>
-        <${Amount} class="quick" aria-label=${`Precio de ${name}`} value=${form.shippingCommunes[name]} onChange=${(value) => setPriceOf('shippingCommunes', name, value)} />
-        <button type="button" class="danger" aria-label=${`Quitar ${name}`} onClick=${() => setPriceOf('shippingCommunes', name)}>Quitar</button></li>`)}</ul>`}
+      <${Field} label="Envío gratis desde" hint="Total de los productos. 0 para no usarlo"><${Amount} value=${form.freeShippingFrom} onChange=${set('freeShippingFrom')} /><//>
+      <${Field} label="Peso normal en gramos" hint="Para los productos sin peso propio"><${Amount} value=${form.defaultWeight} onChange=${set('defaultWeight')} /><//></div></section>
+    <section class="panel"><h2>Precios por región y peso</h2>
+      <p class="muted">Si dejas un precio vacío, se cobra el que se ve en gris. 0 es envío gratis. Un pedido más pesado que la última columna se cobra como varios paquetes.</p>
+      <div class="table rates"><table><thead><tr><th>Hasta (gramos)</th>${tiers.map((t, i) => html`<th class="num" key=${i}>
+          <${Amount} class="quick" aria-label=${`Peso máximo ${i + 1}`} value=${t.upTo} onChange=${(value) => setTier(i, () => ({ upTo: value }))} />
+          ${tiers.length > 1 && html`<button type="button" class="link" aria-label=${`Quitar ${weightName(t)}`} onClick=${() => set('shippingTiers')(tiers.filter((_, j) => j !== i))}>Quitar</button>`}</th>`)}</tr></thead>
+        <tbody><tr><td><strong>Precio general</strong></td>${tiers.map((t, i) => html`<td class="num" key=${i}><${Amount} class="quick" aria-label=${`Precio general, ${weightName(t)}`}
+            value=${t.cost} onChange=${(value) => setTier(i, () => ({ cost: value }))} /></td>`)}</tr>
+          ${Object.keys(CHILE).map((name) => html`<tr key=${name}><td>${name}</td>${row('regions', name, (t) => t.cost)}</tr>`)}
+          ${communes.map((name) => html`<tr key=${`c-${name}`}><td><strong>${name}</strong><small>${regionOf(name)} · <button type="button" class="link" aria-label=${`Quitar ${name}`} onClick=${() => removeCommune(name)}>Quitar</button></small></td>
+            ${row('communes', name, (t) => t.regions[regionOf(name)] ?? t.cost)}</tr>`)}</tbody></table></div>
+      <div class="actions"><button type="button" disabled=${tiers.length >= 8} onClick=${() => { const last = tiers.at(-1); set('shippingTiers')([...tiers, { upTo: last.upTo * 2, cost: last.cost, regions: {}, communes: {} }]); }}>Agregar peso</button></div></section>
+    <section class="panel"><h2>Comuna con precio especial</h2><p class="muted">Se agrega al final de la tabla y reemplaza el precio de su región.</p>
       <div class="inline"><${Field} label="Región"><${Select} value=${region} onChange=${(value) => { setRegion(value); setCommune(''); }} options=${[['', 'Elige'], ...Object.keys(CHILE).map((r) => [r, r])]} /><//>
-        <${Field} label="Comuna"><${Select} value=${commune} onChange=${setCommune} disabled=${!region} options=${[['', 'Elige'], ...(CHILE[region] ?? []).filter((c) => !(c in form.shippingCommunes)).map((c) => [c, c])]} /><//>
-        <${Field} label="Precio"><${Price} value=${price} onChange=${setPrice} /><//>
-        <button type="button" onClick=${add}>Agregar comuna</button></div></section>
+        <${Field} label="Comuna"><${Select} value=${commune} onChange=${setCommune} disabled=${!region} options=${[['', 'Elige'], ...(CHILE[region] ?? []).filter((c) => !communes.includes(c)).map((c) => [c, c])]} /><//>
+        <button type="button" onClick=${addCommune}>Agregar comuna</button></div></section>
     <div class="actions save"><button class="primary" disabled=${busy || !dirty}>${busy ? 'Guardando…' : 'Guardar precios'}</button>
-      ${dirty && html`<span class="muted">Hay cambios sin guardar</span>`}</div></form>`;
+      ${dirty && html`<span class="muted">${isSaved ? 'Hay cambios sin guardar' : 'Estos precios aún no se cobran: revísalos y guárdalos'}</span>`}</div></form>`;
 }

@@ -7,8 +7,8 @@ import 'package:e_commerce/features/shop/models/shipping_rates.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
-/// The real price and stock of a product of the cart
-typedef CurrentItem = ({String productId, String variationId, double price, int stock});
+/// The real price, stock and weight of a product of the cart
+typedef CurrentItem = ({String productId, String variationId, double price, int stock, int weight});
 
 /// The order was not created because a price or the stock changed
 class CartChanged implements Exception {
@@ -75,6 +75,7 @@ class OrderRepository extends GetxController {
               variationId: item['variationId'] as String,
               price: (item['price'] as num).toDouble(),
               stock: (item['stock'] as num).toInt(),
+              weight: (item['weight'] as num? ?? 0).round(),
             ),
         ]);
       }

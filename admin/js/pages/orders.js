@@ -68,7 +68,7 @@ export function OrderDialog({ order, onClose }) {
       <ul class="rows">${(order.items ?? []).map((item, i) => html`<li key=${i}><${Thumb} src=${item.image} />
         <span>${item.title}<small>${Object.entries(item.selectedVariation ?? {}).map(([k, v]) => `${k}: ${v}`).join(', ')}</small></span>
         <span>${item.quantity} × ${money(item.price)}</span><strong>${money(item.quantity * item.price)}</strong></li>`)}</ul>
-      <dl class="totals">${order.shippingCost != null && html`<div><dt>Envío</dt><dd>${money(order.shippingCost)}</dd></div>`}
+      <dl class="totals">${order.shippingCost != null && html`<div><dt>Envío${order.weight > 0 && ` (${(order.weight / 1000).toLocaleString('es-CL')} kg)`}</dt><dd>${money(order.shippingCost)}</dd></div>`}
         <div><dt>Total</dt><dd><strong>${money(order.totalAmount)}</strong></dd></div></dl>
       <section><h3>Enviar a</h3><p><strong>${address.Name}</strong><br />
         ${[address.Street, address.City ?? address.city, address.State, address.PostalCode, address.Country].filter(Boolean).join(', ')}<br />

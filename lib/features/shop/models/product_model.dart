@@ -23,6 +23,9 @@ class ProductModel {
   List<ProductVariationModel>? productVariations;
   String? size;
 
+  /// Grams, with its packaging. 0 to use the normal weight of the settings.
+  int weight;
+
   ProductModel(
     {
       required this.id,
@@ -41,7 +44,8 @@ class ProductModel {
       this.description,
       this.productAttributes,
       this.categoryId,
-      this.size
+      this.size,
+      this.weight = 0,
     });
 
   static ProductModel empty() => ProductModel(id: '', title: '', stock: 0, price: 0, thumbnail: '', productType: '');
@@ -57,6 +61,7 @@ class ProductModel {
       'salePrice': salePrice,
       'isFeatured': isFeatured ?? false,
       'size': size,
+      'weight': weight,
       'categoryId': categoryId,
       'brand': brand?.toJson(),
       'description': description,
@@ -85,6 +90,7 @@ class ProductModel {
       description: data['description'] ?? '',
       categoryId: data['categoryId'] ?? '',
       size: data['size'],
+      weight: (data['weight'] as num? ?? 0).round(),
       images: List<String>.from(data['images'] ?? const []),
       productAttributes: [
         for (final attribute in data['productAttributes'] ?? const []) ProductAttributeModel.fromJson(attribute),

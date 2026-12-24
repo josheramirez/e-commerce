@@ -105,7 +105,7 @@ class CheckoutScreen extends StatelessWidget {
             //  ElevatedButton(onPressed: (){}, child: Text('Checkout \$ 235')),
             Obx(() {
               final subTotal = cartController.totalCartPrice.value;
-              final totalAmount = PricingCalculator.total(subTotal, AddressController.instance.selectedAddress.value);
+              final totalAmount = PricingCalculator.total(cartController.cartItems, AddressController.instance.selectedAddress.value);
               return ElevatedButton(
               onPressed: subTotal > 0
               ? () => orderController.processOrder(totalAmount)

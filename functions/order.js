@@ -30,7 +30,8 @@ export function readLines(items) {
 /**
  * Calculates the order with the stored products (Map of id -> data).
  * `current` has the real price and the stock of each line, for the app to correct its cart.
- * `stockChanges` has the new fields of each product. `shippingFor` gives the shipping cost for a subtotal.
+ * `stockChanges` has the new fields of each product. `shippingFor` gives the shipping cost for a subtotal and
+ * the lines with their weight (0 if the product doesn't have it).
  */
 export function priceOrder(lines, products, shippingFor = () => DEFAULT_SHIPPING_COST) {
   const items = [];
@@ -48,7 +49,8 @@ export function priceOrder(lines, products, shippingFor = () => DEFAULT_SHIPPING
     const source = isVariable ? variation : variationId === '' ? product : undefined;
     const price = source ? (Number(source.salePrice) > 0 ? Number(source.salePrice) : Number(source.price)) : 0;
     const stock = source && price > 0 ? Math.max(0, Number(source.stock) || 0) : 0;
-    current.push({ productId, variationId, price, stock });
+    const weight = Math.max(0, Number(product?.weight) || 0);
+    current.push({ productId, variationId, price, stock, weight, quantity });
 
     if (stock < quantity) {
       enoughStock = false;
@@ -72,7 +74,7 @@ export function priceOrder(lines, products, shippingFor = () => DEFAULT_SHIPPING
       stockChanges.set(productId, { stock: stock - quantity });
     }
   }
-  const shippingCost = shippingFor(subtotal);
+  const shippingCost = shippingFor(subtotal, current);
   return { items, current, stockChanges, enoughStock, subtotal, shippingCost, total: subtotal + shippingCost };
 }
 

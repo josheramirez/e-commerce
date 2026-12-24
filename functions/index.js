@@ -8,7 +8,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import nodemailer from 'nodemailer';
 import { InvalidOrder, PAYMENT_METHODS, orderEmail, priceOrder, readLines } from './order.js';
-import { shippingCost } from './shipping.js';
+import { orderWeight, shippingCost } from './shipping.js';
 import { ROLES, STATUSES, restock, roleOf } from './staff.js';
 
 initializeApp();
@@ -48,8 +48,8 @@ export const placeOrder = onCall(async ({ auth, data }) => {
     if (saved.exists) return { orderId, totalAmount: saved.get('totalAmount') };
     if (!address.exists) throw new HttpsError('not-found', 'Selecciona una dirección de envío.');
 
-    const shippingFor = (subtotal) => shippingCost(settings.data(), address.data(), subtotal);
-    if (shippingFor(0) === null) throw new HttpsError('invalid-argument', 'Edita tu dirección y elige la región y la comuna de la lista.');
+    const shippingFor = (subtotal, items) => shippingCost(settings.data(), address.data(), subtotal, orderWeight(settings.data(), items));
+    if (shippingFor(0, []) === null) throw new HttpsError('invalid-argument', 'Edita tu dirección y elige la región y la comuna de la lista.');
     const order = priceOrder(lines, new Map(products.filter((p) => p.exists).map((p) => [p.id, p.data()])), shippingFor);
     if (!order.enoughStock || order.total !== expectedTotal) {
       throw new HttpsError('failed-precondition', 'El precio o el stock cambió.', { items: order.current, shippingCost: order.shippingCost });
@@ -63,6 +63,7 @@ export const placeOrder = onCall(async ({ auth, data }) => {
       items: order.items,
       subtotal: order.subtotal,
       shippingCost: order.shippingCost,
+      weight: orderWeight(settings.data(), order.current),
       totalAmount: order.total,
       paymentMethod,
       address: { ...address.data(), Id: address.id },

@@ -23,7 +23,8 @@ final chileanPesoFormat = NumberFormat.currency(
     return Obx(() {
       final subTotal = controller.totalCartPrice.value;
       final address = AddressController.instance.selectedAddress.value;
-      final shipping = PricingCalculator.shippingCost(subTotal, address);
+      final shipping = PricingCalculator.shippingCost(controller.cartItems, address);
+      final weight = PricingCalculator.shippingRates.value.weightOf(controller.cartItems);
       return Column(
       children: [
 
@@ -41,7 +42,7 @@ final chileanPesoFormat = NumberFormat.currency(
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Costo de Envío', style: Theme.of(context).textTheme.bodyMedium),
+            Text('Costo de Envío (${NumberFormat('0.##', 'es_CL').format(weight / 1000)} kg)', style: Theme.of(context).textTheme.bodyMedium),
             Text(
               switch (shipping) {
                 null => 'Falta la comuna',
@@ -69,7 +70,7 @@ final chileanPesoFormat = NumberFormat.currency(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('Total', style: Theme.of(context).textTheme.bodyMedium),
-             Text('\$${chileanPesoFormat.format(PricingCalculator.total(subTotal, address))}', style: Theme.of(context).textTheme.bodyMedium),
+             Text('\$${chileanPesoFormat.format(PricingCalculator.total(controller.cartItems, address))}', style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
         SizedBox(height: USizes.spaceBtwItems/2),

@@ -96,7 +96,7 @@ function toForm(product, links) {
   return {
     title: product.title ?? '', description: product.description ?? '', sku: product.sku ?? '',
     brandId: product.brand?.id ?? '', categoryId: product.categoryId ?? '', isFeatured: product.isFeatured ?? false,
-    price: Math.round(Number(product.price) || 0), salePrice: Math.round(Number(product.salePrice) || 0), stock: Number(product.stock) || 0,
+    price: Math.round(Number(product.price) || 0), salePrice: Math.round(Number(product.salePrice) || 0), stock: Number(product.stock) || 0, weight: Math.round(Number(product.weight) || 0),
     variable: isVariable(product),
     photos: [...new Set([product.thumbnail, ...(product.images ?? [])].filter(Boolean))],
     more: links.filter((l) => l.productId === product.id).map((l) => l.categoryId),
@@ -160,7 +160,7 @@ function ProductDialog({ product, categories, brands, links, onClose }) {
       const data = {
         title: form.title.trim(), description: form.description.trim(), sku: form.sku.trim(),
         brand: { id: brand.id, name: brand.name ?? '', image: brand.image ?? '', isFeatured: brand.isFeatured ?? false, productsCount: brand.productsCount ?? 0 },
-        categoryId: form.categoryId, isFeatured: form.isFeatured, thumbnail: form.photos[0], images: form.photos.slice(1),
+        categoryId: form.categoryId, isFeatured: form.isFeatured, weight: form.weight, thumbnail: form.photos[0], images: form.photos.slice(1),
         price: cheapest.price, salePrice: cheapest.salePrice,
         stock: form.variable ? variations.reduce((sum, v) => sum + v.stock, 0) : form.stock,
         productType: form.variable ? VARIABLE : SINGLE,
@@ -210,7 +210,8 @@ function ProductDialog({ product, categories, brands, links, onClose }) {
       <details class="full"><summary>Mostrar también en otras categorías (${form.more.filter((c) => c !== form.categoryId).length})</summary>
         <div class="checks">${categories.filter(([id]) => id !== form.categoryId).map(([id, name]) => html`<${Check} key=${id} label=${name} value=${form.more.includes(id)}
           onChange=${(on) => set('more')(on ? [...form.more, id] : form.more.filter((c) => c !== id))} />`)}</div></details>
-      <${Field} label="SKU" hint="Código interno, opcional" full><${Text} value=${form.sku} onChange=${set('sku')} /><//>
+      <${Field} label="SKU" hint="Código interno, opcional"><${Text} value=${form.sku} onChange=${set('sku')} /><//>
+      <${Field} label="Peso en gramos" hint="Con su embalaje. 0 para usar el peso normal de Ajustes"><${Amount} value=${form.weight} onChange=${set('weight')} /><//>
       <div class="full checks"><${Check} label="Mostrar en Productos Populares" value=${form.isFeatured} onChange=${set('isFeatured')} />
         <${Check} label="Tiene variantes (talla, color…)" value=${form.variable} onChange=${(on) => setForm((f) => ({ ...f, variable: on, attributes: on && !f.attributes.length ? [{ name: '', values: '' }] : f.attributes }))} /></div>
       ${!form.variable ? html`<${Field} label="Precio"><${Amount} value=${form.price} onChange=${set('price')} /><//>

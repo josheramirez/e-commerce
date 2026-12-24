@@ -67,6 +67,7 @@ class CartController extends GetxController {
     if(index >= 0){
       // This quantity is already addes or Updated/Removed from the design (Cart)(-)
       cartItems[index].quantity = selectedCartItem.quantity;
+      cartItems[index].weight = selectedCartItem.weight;
     }else{
       cartItems.add(selectedCartItem);
     }
@@ -153,6 +154,7 @@ class CartController extends GetxController {
       title: product.title,
       price: price,
       quantity: quantity,
+      weight: product.weight,
       variationId: variation.id,
       image: isVariation ? variation.image : product.thumbnail,
       brandName: product.brand != null ? product.brand!.name : '',
@@ -160,12 +162,13 @@ class CartController extends GetxController {
     );
   }
 
-  /// Corrects the cart with the prices and stock of the server
+  /// Corrects the cart with the prices, stock and weights of the server
   void applyCurrentItems(List<CurrentItem> currentItems) {
     for (final current in currentItems) {
       for (final item in cartItems) {
         if (item.productId != current.productId || item.variationId != current.variationId) continue;
         item.price = current.price;
+        item.weight = current.weight;
         if (item.quantity > current.stock) item.quantity = current.stock;
       }
     }

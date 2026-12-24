@@ -65,7 +65,7 @@ class OrderController extends GetxController {
       return;
     }
 
-    if (PricingCalculator.shippingCost(cartController.totalCartPrice.value, address) == null) {
+    if (PricingCalculator.shippingCost(cartController.cartItems, address) == null) {
       // Saved when the region and commune were written by hand
       addressController.openForm(address);
       Loaders.warningSnackBar(title: 'Completa tu dirección', message: 'Elige la región y la comuna para calcular el envío.');

@@ -59,8 +59,7 @@ nav a:hover { background: var(--hover); } nav a[aria-current] { background: var(
 .chips [aria-pressed=true] { background: var(--red-soft); border-color: var(--red-text); color: var(--red-text); }
 
 .inline .field { align-self: flex-start; flex-basis: 230px; } .inline > button { align-self: flex-start; margin-top: 26px; }
-.prices { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 6px 32px; margin-top: 12px; }
-.prices label { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .prices input { width: 120px; text-align: right; }
+.rates table { width: auto; } .rates th:first-child, .rates td:first-child { position: sticky; left: 0; background: var(--surface); } .rates td small { display: block; } .rates th .link { display: block; margin: 4px 0 0 auto; }
 .save { position: sticky; bottom: 0; padding: 12px 0; background: var(--bg); }
 
 .table { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
