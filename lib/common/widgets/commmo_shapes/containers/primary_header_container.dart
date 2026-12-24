@@ -1,9 +1,8 @@
+import 'package:e_commerce/utils/constants/sizes.dart';
 
-import 'package:e_commerce/common/widgets/commmo_shapes/containers/circular_container.dart';
 import 'package:e_commerce/features/shop/screens/home/widgets/custom_rounder_edges.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/images.dart';
-import 'package:e_commerce/utils/helpers/device_helpers.dart';
 import 'package:flutter/material.dart';
 
 class UPrimaryHeaderContainer extends StatelessWidget {
@@ -34,33 +33,18 @@ class UPrimaryHeaderContainer extends StatelessWidget {
               ),
               child: Stack(
                 children: [
-                  // Circular Container
-                  Positioned( top: -150, right: -160, child: UCircularContainer(
-                      height: UDeviceHelper.getScreenHeight(context) * 0.4,
-                      width: UDeviceHelper.getScreenHeight(context) * 0.4,
-                      backgroundColor: UColors.white.withValues(alpha: 0.1),
-                    ),
-                  ),
-
-                  // Circular Container
-                  Positioned( top: 50, right: -250, child: UCircularContainer(
-                      height: UDeviceHelper.getScreenHeight(context) * 0.4,
-                      width: UDeviceHelper.getScreenHeight(context) * 0.4,
-                      backgroundColor: UColors.white.withValues(alpha: 0.5),
-                    ),
-                  ),
-                
-                // Circular Container
-                  Positioned( 
-                    top: -50, 
-                    right: -100, 
+                  // Cat of the logo: as tall as the header, without the curved edge at the bottom
+                  Positioned(
+                    top: 12,
+                    bottom: 28,
+                    right: USizes.defaultSpace,
                     child: Image.asset(
-                      color: Colors.white.withOpacity(0.1), // Applies alpha channel via color
-                      colorBlendMode: BlendMode.modulate, 
-                      Images.iconForeground,
-                      width: UDeviceHelper.getScreenHeight(context) * 0.42,          // Logical pixels
-                      // height: 200,
-                    )
+                      Images.headerCat,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.centerRight,
+                      opacity: const AlwaysStoppedAnimation(0.2),
+                      excludeFromSemantics: true,
+                    ),
                   ),
                   child,
                 ],

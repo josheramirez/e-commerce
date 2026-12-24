@@ -6,7 +6,7 @@ class Images {
   // logo
   static const String logoAppBlack = 'assets/logo/copiachina_no_background.webp';
   static const String logoAppWhite = 'assets/logo/copiachina_1200x1200_no_white.webp';
-  static const String iconForeground = 'assets/icons/foreground_icon.webp';
+  static const String headerCat = 'assets/icons/header_cat.webp';
 
   // onboarding animations
   static const String login_animation = 'assets/animations/login_animation.json';
