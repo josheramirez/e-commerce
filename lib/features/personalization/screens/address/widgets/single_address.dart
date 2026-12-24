@@ -9,14 +9,17 @@ import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 class SingleAddress extends StatelessWidget {
-  const SingleAddress({super.key, required this.address, required this.onTap});
+  const SingleAddress({super.key, required this.address, required this.onTap, this.onEdit, this.onDelete});
 
   final AddressModel address;
   final VoidCallback onTap;
 
+  /// Without them, the buttons are not shown
+  final VoidCallback? onEdit, onDelete;
+
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(AddressController());
+    final controller = AddressController.instance;
     final dark = HelperFunctions.isDarkMode(context);
 
     return Obx(() {
@@ -86,6 +89,13 @@ class SingleAddress extends StatelessWidget {
                     // softWrap: true,
                   ),
                   SizedBox(height: USizes.defaultSpace / 2),
+                  if (onEdit != null && onDelete != null)
+                    Row(
+                      children: [
+                        TextButton.icon(onPressed: onEdit, icon: const Icon(Iconsax.edit_2_copy, size: 18), label: const Text('Editar')),
+                        TextButton.icon(onPressed: onDelete, icon: const Icon(Iconsax.trash_copy, size: 18), label: const Text('Eliminar')),
+                      ],
+                    ),
                 ],
               ),
             ],

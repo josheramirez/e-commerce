@@ -23,7 +23,7 @@ class ProductAttributeModel{
 
     return ProductAttributeModel(
         name: data.containsKey('name') ?  data['name'] : '',
-        values:  List<String>.from(data['values'])
+        values:  List<String>.from(data['values'] ?? const [])
     );
   }
 

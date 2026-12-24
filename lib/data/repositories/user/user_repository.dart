@@ -29,7 +29,7 @@ class UserRepository extends GetxController {
       throw UPlatformException(e.code).message;
     } catch (e) {
       debugPrint('error $e');
-      throw 'Something went wrong, Please try again';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 
@@ -52,7 +52,7 @@ class UserRepository extends GetxController {
     } on PlatformException catch(e){
       throw UPlatformException(e.code).message;
     } catch (e) {
-      throw 'Something went wrong, Please try again';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 
@@ -67,7 +67,7 @@ class UserRepository extends GetxController {
     } on PlatformException catch(e){
       throw UPlatformException(e.code).message;
     } catch (e) {
-      throw 'Something went wrong, Please try again';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 
@@ -82,7 +82,7 @@ class UserRepository extends GetxController {
     } on PlatformException catch(e){
       throw UPlatformException(e.code).message;
     } catch (e) {
-      throw 'Something went wrong, Please try again';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 
@@ -97,7 +97,7 @@ class UserRepository extends GetxController {
     } on PlatformException catch(e){
       throw UPlatformException(e.code).message;
     } catch (e) {
-      throw 'Something went wrong, Please try again';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 
@@ -119,7 +119,7 @@ class UserRepository extends GetxController {
       throw UPlatformException(e.code).message;
     } catch (e) {
       debugPrint(e.toString());
-      throw 'Something went wrong, Please try again $e';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 

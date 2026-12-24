@@ -4,14 +4,16 @@ class BannerModel {
   String imageUrl;
   final String targetScreen;
   final bool active;
+  final int order;
   
-  BannerModel({required this.imageUrl, required this.targetScreen, required this.active});
+  BannerModel({required this.imageUrl, required this.targetScreen, required this.active, this.order = 0});
 
   Map<String, dynamic> toJson(){
     return{
       'imageUrl' : imageUrl,
       'targetScreen' : targetScreen,
-      'active' : active
+      'active' : active,
+      'order' : order
     };
   }
 
@@ -20,7 +22,8 @@ class BannerModel {
     return BannerModel(
       imageUrl: data['imageUrl'] ?? '',
       targetScreen:  data['targetScreen'] ?? '',
-      active: data['active']  ?? false
+      active: data['active']  ?? false,
+      order: data['order'] ?? 0
     );
   }
 }

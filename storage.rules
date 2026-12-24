@@ -1,0 +1,25 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Photos of the store: the staff uploads new ones from the panel (admin/)
+    match /Products/{file=**} { allow get: if true; allow create: if isStaffPhoto(); }
+    match /Categories/{file=**} { allow get: if true; allow create: if isStaffPhoto(); }
+    match /Brands/{file=**} { allow get: if true; allow create: if isStaffPhoto(); }
+    match /Banners/{file=**} { allow get: if true; allow create: if isStaffPhoto(); }
+
+    // Profile photos: signed in users can upload images of up to 5 MB
+    match /User/Images/Profile/{file} {
+      allow get: if true;
+      allow create, update: if request.auth != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    function isStaffPhoto() {
+      return request.auth != null
+        && request.auth.token.get('role', '') in ['owner', 'worker']
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(webp|png|jpeg)');
+    }
+  }
+}

@@ -1,7 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 
 import 'package:e_commerce/data/repositories/products/product_repository.dart';
-import 'package:e_commerce/dummy_data.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
 import 'package:e_commerce/utils/constants/enums.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
@@ -13,7 +13,7 @@ import 'package:get/state_manager.dart';
 class ProductController extends GetxController{
   static ProductController get intance => Get.find();
 
-  final isLoading = false.obs;
+  final isLoading = true.obs;
   final productRepository = Get.put(ProductRepository());
   RxList<ProductModel> featuredProducts = <ProductModel>[].obs;
   final latestProducts = <ProductModel>[].obs;
@@ -25,114 +25,36 @@ class ProductController extends GetxController{
     super.onInit();
   }
 
-  final bool localData = true;
-
-  Future<List<ProductModel>> getAllProducts() async{
-
-    // Fetch Local data or From Firebase
-    if (localData) {
-        try {
-          // Show loader while loading categories
-          isLoading.value = true;
-          final products = DummyData.products.toList();
-          // await Future.delayed(const Duration(seconds: 3));
-          isLoading.value = false;
-          // print("products $products");
-          return products;
-        } catch (e) {
-            isLoading.value = false;
-            return [];
-        }
-    }else{
-      try {
-        // Show Loader 
-        isLoading.value = true;
-
-        // Fetch Products
-        final products = await productRepository.getAllProducts();
-        return products;
-        
-      } catch (e) {
-        Loaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
-        return [];
-      } finally {
-          isLoading.value = false;
-      }
+  Future<List<ProductModel>> getAllProducts() async {
+    try {
+      return await productRepository.getAllProducts();
+    } catch (e) {
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
+      return [];
     }
   }
 
-
-  void fetchFeaturedProducts() async{
-    // Fetch Local data or From Firebase
-    if (localData) {
-        try {
-          // Show loader while loading categories
-          isLoading.value = true;
-          // print(DummyData.products[0].id);
-          featuredProducts.assignAll(DummyData.products.take(6).toList());
-          // await Future.delayed(const Duration(seconds: 3));
-          isLoading.value = false;
-        } catch (e) {
-
-        } finally{
-          isLoading.value = false;
-        }
-    }else{
-      try {
-        // Show Loader 
-        isLoading.value = true;
-
-        // Fetch Products
-        final products = await productRepository.getFeaturedProducts();
-
-        // Assign Products
-        featuredProducts.assignAll(products);
-
-        
-      } catch (e) {
-        Loaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
-      } finally {
-          isLoading.value = false;
-      }
+  // Popular products on Inicio
+  Future<void> fetchFeaturedProducts() async {
+    try {
+      isLoading.value = true;
+      featuredProducts.assignAll(await productRepository.getFeaturedProducts());
+    } catch (e) {
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
+    } finally {
+      isLoading.value = false;
     }
   }
 
-  // Latest products added to the store, newest first
+  // Latest products added to the store, the newest first
   Future<void> fetchLatestProducts({int limit = 10}) async {
-    if (localData) {
-      // The local products have no date: the last ones in the list are the newest
-      latestProducts.assignAll(DummyData.products.reversed.take(limit));
-      return;
-    }
     try {
       latestProducts.assignAll(await productRepository.getLatestProducts(limit: limit));
     } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
+      debugPrint('Latest products: $e'); // The popular products already show the error
     }
   }
 
-  Future<List<ProductModel>> fetchAllFeaturedProducts() async{
-    // Fetch Local data or From Firebase
-    if (localData) {
-        try {
-          final products = DummyData.products;
-          // await Future.delayed(const Duration(seconds: 3));
-          return products;
-        } catch (e) {
-          Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
-          return [];
-        }
-    }else{
-      try {
-        // Fetch All Products
-        final products = await productRepository.getAllFeaturedProducts();
-        return products;
-      } catch (e) {
-         Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
-         return [];
-      }
-    }
-  }
 
 
   Future<String> getUrlFromGs(String gsUrl) async {
@@ -191,6 +113,6 @@ class ProductController extends GetxController{
   }
 
   String getProductStockStatus(int stock){
-    return stock > 0 ? 'In Stock' : 'Out of Stock';
+    return stock > 0 ? 'En Stock' : 'Sin Stock';
   }
 }

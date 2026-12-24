@@ -1,5 +1,6 @@
+import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:e_commerce/data/repositories/adress/address_repository.dart';
-import 'package:e_commerce/dummy_data.dart';
 import 'package:e_commerce/features/personalization/models/address_model.dart';
 import 'package:e_commerce/features/personalization/screens/address/add_new_address.dart';
 import 'package:e_commerce/features/personalization/screens/address/widgets/single_address.dart';
@@ -21,7 +22,6 @@ class AddressController extends GetxController {
   final postalCode = TextEditingController();
   final city = TextEditingController();
   final state = TextEditingController();
-  final country = TextEditingController();
   GlobalKey<FormState> addressFormKey = GlobalKey<FormState>();
 
   RxBool refreshData = true.obs;
@@ -30,193 +30,139 @@ class AddressController extends GetxController {
 
   late Future<List<AddressModel>> myFuture;
 
-  final localData = true;
-  final RxList<AddressModel> allAddresses = <AddressModel>[].obs;
+  StreamSubscription<User?>? _session;
 
   @override
   void onInit() {
-    myFuture = getAllUserAddresses();
     super.onInit();
+    myFuture = Future.value([]);
+    // Each user has their own addresses: they are loaded on login and removed on logout
+    _session = FirebaseAuth.instance.authStateChanges().listen((user) {
+      selectedAddress.value = AddressModel.empty();
+      reloadAddresses(signedIn: user != null);
+    });
+  }
+
+  @override
+  void onClose() {
+    _session?.cancel();
+    super.onClose();
+  }
+
+  void reloadAddresses({bool signedIn = true}) {
+    myFuture = signedIn ? getAllUserAddresses() : Future.value([]);
+    refreshData.toggle();
   }
 
   // Fetch All user Addresses
   Future<List<AddressModel>> getAllUserAddresses() async {
-    // Fetch Local data or From Firebase
-    if (localData) {
-      try {
-        final addresses = DummyData.addresses;
-        selectedAddress.value = addresses.firstWhere(
-          (address) => address.selectedAddress,
-          orElse: () => AddressModel.empty(),
-        );
-        // print('selected : ${selectedAddress.toJson()}');
-        allAddresses.assignAll(addresses);
-        return addresses;
-      } catch (e) {
-        return [];
-      }
-    } else {
-      try {
-        final addresses = await addressRepository.fetchUserAddress();
-        selectedAddress.value = addresses.firstWhere(
-          (address) => address.selectedAddress,
-          orElse: () => AddressModel.empty(),
-        );
-        return addresses;
-      } catch (e) {
-        Loaders.errorSnackBar(
-          title: 'Direccion no encontrada!',
-          message: e.toString(),
-        );
-        return [];
-      }
+    try {
+      final addresses = await addressRepository.fetchUserAddress();
+      selectedAddress.value = addresses.firstWhere(
+        (address) => address.selectedAddress,
+        orElse: () => AddressModel.empty(),
+      );
+      return addresses;
+    } catch (e) {
+      Loaders.errorSnackBar(title: 'Error en las direcciones', message: e.toString());
+      return [];
     }
   }
 
   Future<void> selectAddress(AddressModel newSelectedAddress) async {
-    if (localData) {
-      try {
-        //  Get.defaultDialog(
-        //   title: '',
-        //   onWillPop: () async {return false;},
-        //   barrierDismissible: false,
-        //   backgroundColor: Colors.transparent,
-        //   content: const CircularProgressIndicator()
-        // );
-
-        // Clear the 'selected' field
-        if (selectedAddress.value.id.isNotEmpty) {
-          final oldAddress = allAddresses.firstWhere(
-            (address) => address.id == selectedAddress.value.id,
-          );
-          final newAddress = oldAddress.copyWith(selectedAddress: false);
-          final postIndex = allAddresses.indexWhere(
-            (address) => address.id == selectedAddress.value.id,
-          );
-          allAddresses[postIndex] = newAddress;
-        }
-
-
-        // // Assign selected Address
-        newSelectedAddress.selectedAddress = true;
-        selectedAddress.value = newSelectedAddress;
-
-        final postIndexNewAdress = allAddresses.indexWhere(
-          (address) => address.id == selectedAddress.value.id,
-        );
-        allAddresses[postIndexNewAdress] = newSelectedAddress;
-
-        // // Set the 'selected' field to true for the new selected address
-        // await addressRepository.updateSelectedField(selectedAddress.value.id, true);
-      } catch (e) {
-        Loaders.errorSnackBar(
-          title: 'Error en Seleccion',
-          message: e.toString(),
-        );
-      }
-    } else {
-      try {
-        Get.defaultDialog(
-          title: '',
-          onWillPop: () async {
-            return false;
-          },
-          barrierDismissible: false,
-          backgroundColor: Colors.transparent,
-          content: const CircularProgressIndicator(),
-        );
-
-        // Clear the 'selected' field
-        if (selectedAddress.value.id.isNotEmpty) {
-          await addressRepository.updateSelectedField(
-            selectedAddress.value.id,
-            false,
-          );
-        }
-
-        // Assign selected Address
-        newSelectedAddress.selectedAddress = true;
-        selectedAddress.value = newSelectedAddress;
-
-        // Set the 'selected' field to true for the new selected address
-        await addressRepository.updateSelectedField(
-          selectedAddress.value.id,
-          true,
-        );
-      } catch (e) {
-        Loaders.errorSnackBar(
-          title: 'Error en Seleccion',
-          message: e.toString(),
-        );
-      }
+    final previous = selectedAddress.value;
+    selectedAddress.value = newSelectedAddress; // Shown at once, and saved after
+    try {
+      await addressRepository.selectAddress(newSelectedAddress.id);
+    } catch (e) {
+      selectedAddress.value = previous;
+      Loaders.errorSnackBar(title: 'Error al seleccionar', message: e.toString());
     }
   }
 
-  // Add new Address
-  Future addNewAddress() async {
+  /// The address being edited, or null when the form is for a new one
+  AddressModel? editing;
+
+  /// Opens the form, empty or with the data of [address]
+  void openForm([AddressModel? address]) {
+    editing = address;
+    addressFormKey = GlobalKey<FormState>(); // The previous form may still be closing
+    resetFormFields();
+    if (address != null) {
+      name.text = address.name;
+      phoneNumber.text = address.phoneNumber;
+      street.text = address.street;
+      city.text = address.city;
+      state.text = address.state;
+      postalCode.text = address.postalCode;
+    }
+    Get.to(() => const AddNewAddressScreen());
+  }
+
+  void confirmDelete(AddressModel address) {
+    Get.defaultDialog(
+      title: 'Eliminar dirección',
+      middleText: '¿Quieres eliminar "${address.name}"?',
+      textConfirm: 'Eliminar',
+      textCancel: 'Cancelar',
+      onConfirm: () {
+        Get.back();
+        deleteAddress(address);
+      },
+    );
+  }
+
+  Future<void> deleteAddress(AddressModel address) async {
     try {
-      // Start Loading
-      FullScreenLoader.openLoadingDialog(
-        'Guardando Direccion',
-        Images.loadingAnimation,
-      );
+      final others = (await myFuture).where((other) => other.id != address.id);
+      final wasSelected = selectedAddress.value.id == address.id;
+      await addressRepository.deleteAddress(address.id, selectId: wasSelected ? others.firstOrNull?.id : null);
+      reloadAddresses();
+      Loaders.successSnackBar(title: 'Dirección eliminada');
+    } catch (e) {
+      Loaders.errorSnackBar(title: 'Error al eliminar', message: e.toString());
+    }
+  }
 
-      // Check Internet Connectivity
-      final isConnected = await NetworkManager.instance.isConnected();
-      if (!isConnected) {
-        FullScreenLoader.stopLoading();
-        return;
-      }
+  // Save the form, as a new address or the changes of the edited one
+  Future<void> saveAddress() async {
+    // The errors are shown under each field
+    if (!addressFormKey.currentState!.validate()) return;
+    Get.focusScope?.unfocus();
 
-      // Form Validation
-      if (!addressFormKey.currentState!.validate()) {
-        FullScreenLoader.stopLoading();
-        return;
-      }
+    FullScreenLoader.openLoadingDialog('Guardando Dirección', Images.loadingAnimation);
+    try {
+      if (!await NetworkManager.instance.isConnected()) throw 'No hay conexión a internet.';
 
-      // Save Address Data
+      final edited = editing;
       final address = AddressModel(
-        id: '',
+        id: edited?.id ?? '',
         name: name.text.trim(),
         phoneNumber: phoneNumber.text.trim(),
         street: street.text.trim(),
         city: city.text.trim(),
         state: state.text.trim(),
         postalCode: postalCode.text.trim(),
-        country: country.text.trim(),
-        selectedAddress: true,
+        country: 'Chile',
+        selectedAddress: edited?.selectedAddress ?? true,
       );
-
-      final id = await addressRepository.addAddress(address);
-
-      // Update Selected Address status
-      address.id = id;
-      await selectAddress(address);
-
-      // Remove Loader
-      FullScreenLoader.stopLoading();
-
-      // Show Success Message
-      Loaders.successSnackBar(
-        title: "Felicitaciones",
-        message: 'Tu direccion ha sido guardad.',
-      );
-
-      // Refresh Addresses Data
-      refreshData.toggle();
-
-      // Reset fields
-      resetFormFields();
-
-      // Redirect
-      Navigator.of(Get.context!).pop();
+      if (edited == null) {
+        await addressRepository.addAddress(address);
+      } else {
+        await addressRepository.updateAddress(address);
+      }
     } catch (e) {
+      // The form stays open with what the user wrote
       FullScreenLoader.stopLoading();
-      Loaders.errorSnackBar(
-        title: 'Direccion no encontrada',
-        message: e.toString(),
-      );
+      Loaders.errorSnackBar(title: 'Error al guardar', message: e.toString());
+      return;
     }
+
+    FullScreenLoader.stopLoading();
+    Get.key.currentState!.pop(); // Back to the previous screen
+    resetFormFields();
+    reloadAddresses(); // Also selects the new address
+    Loaders.successSnackBar(title: 'Dirección guardada');
   }
 
   // Reset all values
@@ -227,8 +173,6 @@ class AddressController extends GetxController {
     city.clear();
     state.clear();
     postalCode.clear();
-    country.clear();
-    addressFormKey.currentState?.reset();
   }
 
   // Show Addresses ModalBottomSheet at Checkout
@@ -242,17 +186,20 @@ class AddressController extends GetxController {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SectionHeading(
-                title: 'Seleccionar Direccion',
+                title: 'Seleccionar Dirección',
                 showActionButton: false,
               ),
               SizedBox(height: USizes.spaceBtwItems),
               FutureBuilder(
                 future: getAllUserAddresses(),
                 builder: (_, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
                   if (!snapshot.hasData ||
                       snapshot.data == null ||
                       snapshot.data!.isEmpty) {
-                    return const Center(child: Text('No Hay Datos'));
+                    return const Center(child: Text('No tienes direcciones guardadas'));
                   }
                   if (snapshot.hasError) {
                     return const Center(child: Text('Hubo un error.'));
@@ -269,7 +216,7 @@ class AddressController extends GetxController {
                     itemBuilder: (_, index) => SingleAddress(
                       address: addresses[index],
                       onTap: () async {
-                        selectedAddress(addresses[index]);
+                        selectAddress(addresses[index]);
                         Get.back();
                       },
                     ),
@@ -280,8 +227,11 @@ class AddressController extends GetxController {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () => Get.to(() => AddNewAddressScreen()),
-                  child: const Text('Agregar nueva direccion'),
+                  onPressed: () {
+                    Get.back(); // Closes this list: the new address is selected when it is saved
+                    openForm();
+                  },
+                  child: const Text('Agregar nueva dirección'),
                 ),
               ),
             ],

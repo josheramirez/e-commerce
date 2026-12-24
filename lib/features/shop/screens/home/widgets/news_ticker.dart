@@ -77,7 +77,7 @@ class _NewsTickerState extends State<NewsTicker> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    if (widget.news.isEmpty) return const SizedBox();
+    if (widget.news.isEmpty) return const SizedBox(height: height);
 
     final colors = Theme.of(context).colorScheme;
 
@@ -99,7 +99,15 @@ class _NewsTickerState extends State<NewsTicker> with SingleTickerProviderStateM
                 const SizedBox(width: USizes.md),
                 Text(
                   widget.news[index % widget.news.length],
-                  style: TextStyle(fontFamily: 'VT323', fontSize: 16, fontStyle: FontStyle.italic, height: 1, color: colors.onSurface),
+                  style: TextStyle(
+                    fontFamily: 'VT323',
+                    fontSize: 16,
+                    fontStyle: FontStyle.italic,
+                    height: 1,
+                    color: colors.onSurface,
+                    // The font has a single weight: this makes its 1.28px strokes 20% thicker
+                    shadows: [Shadow(color: colors.onSurface, offset: const Offset(0.26, 0))],
+                  ),
                 ),
                 const SizedBox(width: USizes.md),
                 // Square, like the pixels of the font

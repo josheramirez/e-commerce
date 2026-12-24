@@ -1,43 +1,25 @@
+import 'package:e_commerce/features/personalization/models/address_model.dart';
+import 'package:e_commerce/features/shop/models/cart_item_model.dart';
+import 'package:e_commerce/features/shop/models/shipping_rates.dart';
+import 'package:get/get.dart';
 
 class PricingCalculator {
+  /// These values are used until the ones of the panel are downloaded
+  static final Rx<ShippingRates> shippingRates = const ShippingRates().obs;
 
-  /// -- Calculate Price based on tax and shipping
-  static double calculateTotalPrice(double productPrice, String location) {
-  double taxRate = getTaxRateForLocation(location);
-  double taxAmount = productPrice * taxRate;
+  static double subtotal(Iterable<CartItemModel> items) =>
+      items.fold(0, (sum, item) => sum + item.price * item.quantity);
 
-  double shippingCost = getShippingCost(location);
-
-  double totalPrice = productPrice + taxAmount + shippingCost;
-  return totalPrice;
+  /// Null if the address is missing or doesn't have a valid region and commune
+  static double? shippingCost(Iterable<CartItemModel> items, AddressModel address) {
+    final rates = shippingRates.value;
+    return rates.costFor(address, subtotal(items), rates.weightOf(items));
   }
 
-  /// -- Calculate shipping cost
-  static String calculateShippingCost(double productPrice, String location) {
-  double shippingCost = getShippingCost(location);
-  return shippingCost.toStringAsFixed(0);
-  }
-  /// -- Calculate tax
-  static String calculateTax(double productPrice, String location) {
-    double taxRate = getTaxRateForLocation(location);
-    double taxAmount = productPrice * taxRate;
-  return taxAmount.toStringAsFixed(0);
-  }
+  static double tax(double subtotal) => 0; // The prices already include it
 
-  static double getTaxRateForLocation(String location) {
-  // Lookup the tax rate for the given location from a tax rate database or API.
-  // Return the appropriate tax rate.
-  return 0.0; // Example tax rate of 10%
+  static double total(Iterable<CartItemModel> items, AddressModel address) {
+    final products = subtotal(items);
+    return products + tax(products) + (shippingCost(items, address) ?? 0);
   }
-
-  static double getShippingCost(String location) {
-  // Lookup the shipping cost for the given location using a shipping rate API.
-  // Calculate the shipping cost based on various factors like distance, weight, etc.
-  return 5000; // Example shipping cost of $5
-  }
-
-  /// -- Sum all cart values and return total amount
-  // static double calculateCartTotal(CartModel cart) {
-  //   return cart.items.map((e) => e.price).fold(0, (previousPrice, currentPrice) => previousPrice + (currentPrice ?? 0));
-  // }
 }

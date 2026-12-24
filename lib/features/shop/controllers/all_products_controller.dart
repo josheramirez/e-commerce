@@ -1,29 +1,12 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:e_commerce/data/repositories/products/product_repository.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
-import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:get/get_instance/get_instance.dart';
 import 'package:get/state_manager.dart';
 
 class AllProductsController extends GetxController {
   static AllProductsController get instance => Get.find();
 
-  final repository = ProductRepository.instance;
   final RxString selectedSortOption = 'Nombre'.obs;
   final RxList<ProductModel> products = <ProductModel>[].obs;
-
-  Future<List<ProductModel>> fetchProductsByQuery(Query? query) async{  
-    try {
-      if (query == null) return [];
-
-      final products = await repository.fetchProductsByQuery(query);
-      return products;
-      
-    } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
-      return [];
-    }
-  }
 
   void sortProducts(String sortOption){ 
     selectedSortOption.value = sortOption;
@@ -39,7 +22,7 @@ class AllProductsController extends GetxController {
         products.sort((a, b) => a.price.compareTo(b.price));
         break;
       case 'Novedades':
-        products.sort((a, b) => a.date!.compareTo(b.date!));
+        products.sort((a, b) => (b.date ?? DateTime(0)).compareTo(a.date ?? DateTime(0)));
         break;
       case 'Ofertas':
         products.sort((a, b){

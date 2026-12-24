@@ -14,7 +14,6 @@ import 'package:e_commerce/features/shop/controllers/store_controller.dart';
 import 'package:e_commerce/features/shop/models/brand_model.dart';
 import 'package:e_commerce/features/shop/screens/store/widgets/store_chip.dart';
 import 'package:e_commerce/features/shop/screens/store/widgets/store_filter_sheet.dart';
-import 'package:e_commerce/global_config.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/enums.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
@@ -265,7 +264,6 @@ class BrandCard extends StatelessWidget {
                 padding: 5,
                 height: 55,
                 width: 55,
-                isNetworkImage: GlobalConfig.instance.isNetworkImage,
                 image: brand.image,
                 backgroundColor: Colors.white,
                 // overlayColor: Colors.transparent,

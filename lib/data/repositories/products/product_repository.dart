@@ -1,319 +1,55 @@
-import 'dart:convert';
-import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:e_commerce/data/services/firebase_storage_service.dart';
-import 'package:e_commerce/dummy_data.dart';
+import 'package:e_commerce/data/repositories/firebase_call.dart';
+import 'package:e_commerce/features/shop/models/product_category_model.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
-import 'package:e_commerce/utils/constants/enums.dart';
-import 'package:e_commerce/utils/exceptions/firebase_exceptions.dart';
-import 'package:e_commerce/utils/exceptions/format_exceptions.dart';
-import 'package:e_commerce/utils/exceptions/platform_exceptions.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:get/get_instance/get_instance.dart';
-import 'package:get/state_manager.dart';
+import 'package:get/get.dart';
 
+/// The whole catalog is downloaded once and shared by all the screens. With a much bigger
+/// catalog (thousands of products) this should be changed to queries by pages.
 class ProductRepository extends GetxController {
   static ProductRepository get instance => Get.find();
 
-  final localData = true;
   final _db = FirebaseFirestore.instance;
 
-  // Get limited featured products
-  Future<List<ProductModel>> getAllProducts() async {
-    try {
-      final snapshot = await _db.collection('Products').get();
+  late final _catalog = CachedCall(() => firebaseCall(() async {
+    final snapshot = await _db.collection('Products').get();
+    final products = snapshot.docs.map(ProductModel.fromSnapshot).toList();
+    // The newest first
+    final oldest = DateTime(0);
+    return products..sort((a, b) => (b.date ?? oldest).compareTo(a.date ?? oldest));
+  }));
 
-      if (snapshot.docs.isNotEmpty) {
-        List<ProductModel> products = snapshot.docs
-            .map((document) => ProductModel.fromSnapshot(document))
-            .toList();
-        return products;
-      }
+  late final _productCategories = CachedCall(() => firebaseCall(() async {
+    final snapshot = await _db.collection('ProductCategory').get();
+    return snapshot.docs.map(ProductCategoryModel.fromSnapshot).toList();
+  }));
 
-      return [];
-      // return snapshot.docs.map((e) => ProductModel.fromSnapshot(e)).toList();
-    } on FirebaseException catch (e) {
-      throw UFirebaseException(e.code).message;
-    } on FormatException catch (_) {
-      throw UFormatException();
-    } on PlatformException catch (e) {
-      throw UPlatformException(e.code).message;
-    } catch (e) {
-      throw 'Something went wrong. Please try again';
-    }
+  void refreshCatalog() => _catalog.clear();
+
+  /// All the products, the newest first
+  Future<List<ProductModel>> getAllProducts() async => [...await _catalog()];
+
+  Future<List<ProductModel>> getFeaturedProducts({int limit = 6}) async =>
+      (await _catalog()).where((product) => product.isFeatured ?? false).take(limit).toList();
+
+  Future<List<ProductModel>> getLatestProducts({int limit = 10}) async => (await _catalog()).take(limit).toList();
+
+  /// [limit] -1 means all of them
+  Future<List<ProductModel>> getProductsForBrand({required String brandId, int limit = -1}) async =>
+      _take((await _catalog()).where((product) => product.brand?.id == brandId), limit);
+
+  Future<List<ProductModel>> getProductsForCategory({required String categoryId, int limit = 4}) async {
+    final links = await _productCategories();
+    final ids = {
+      for (final link in links)
+        if (link.categoryId == categoryId) link.productId,
+    };
+    return _take((await _catalog()).where((product) => ids.contains(product.id)), limit);
   }
 
-  // Get limited featured products
-  Future<List<ProductModel>> getFeaturedProducts() async {
-    try {
-      final snapshot = await _db
-          .collection('Products')
-          .where('isFeatured', isEqualTo: true)
-          .limit(4)
-          .get();
+  Future<List<ProductModel>> getFavoriteProducts(List<String> productIds) async =>
+      (await _catalog()).where((product) => productIds.contains(product.id)).toList();
 
-      if (snapshot.docs.isNotEmpty) {
-        List<ProductModel> products = snapshot.docs
-            .map((document) => ProductModel.fromSnapshot(document))
-            .toList();
-        return products;
-      }
-
-      return [];
-      // return snapshot.docs.map((e) => ProductModel.fromSnapshot(e)).toList();
-    } on FirebaseException catch (e) {
-      throw UFirebaseException(e.code).message;
-    } on FormatException catch (_) {
-      throw UFormatException();
-    } on PlatformException catch (e) {
-      throw UPlatformException(e.code).message;
-    } catch (e) {
-      throw 'Something went wrong. Please try again';
-    }
-  }
-
-  // Get the latest products by date. Products without a date are not included
-  Future<List<ProductModel>> getLatestProducts({int limit = 10}) async {
-    try {
-      final snapshot = await _db
-          .collection('Products')
-          .orderBy('date', descending: true)
-          .limit(limit)
-          .get();
-      return snapshot.docs
-          .map((document) => ProductModel.fromSnapshot(document))
-          .toList();
-    } on FirebaseException catch (e) {
-      throw UFirebaseException(e.code).message;
-    } on PlatformException catch (e) {
-      throw UPlatformException(e.code).message;
-    } catch (e) {
-      throw 'Something went wrong. Please try again';
-    }
-  }
-
-  // Get limited All featured products
-  Future<List<ProductModel>> getAllFeaturedProducts() async {
-    try {
-      final snapshot = await _db
-          .collection('Products')
-          .where('isFeatured', isEqualTo: true)
-          .get();
-      return snapshot.docs
-          .map((document) => ProductModel.fromSnapshot(document))
-          .toList();
-    } on FirebaseException catch (e) {
-      throw UFirebaseException(e.code).message;
-    } on FormatException catch (_) {
-      throw UFormatException();
-    } on PlatformException catch (e) {
-      throw UPlatformException(e.code).message;
-    } catch (e) {
-      throw 'Something went wrong. Please try again';
-    }
-  }
-
-  //  Get Products based on the brand
-  Future<List<ProductModel>> fetchProductsByQuery(Query query) async {
-    try {
-      final querySnapshot = await query.get();
-      final List<ProductModel> productList = querySnapshot.docs
-          .map((doc) => ProductModel.fromQuerySnapshot(doc))
-          .toList();
-      return productList;
-    } on FirebaseException catch (e) {
-      throw UFirebaseException(e.code).message;
-    } on FormatException catch (_) {
-      throw UFormatException();
-    } on PlatformException catch (e) {
-      throw UPlatformException(e.code).message;
-    } catch (e) {
-      debugPrint('ERROR in ProductRepository. $e');
-      throw 'Something went wrong. Please try again';
-    }
-  }
-
-  // Get Products For Brand
-  Future<List<ProductModel>> getProductsForBrand({
-    required String brandId,
-    int limit = -1,
-  }) async {
-    try {
-      final querySnapshot = limit == -1
-          ? await _db
-                .collection('Products')
-                .where('Brand.id', isEqualTo: brandId)
-                .get()
-          : await _db
-                .collection('Products')
-                .where('Brand.id', isEqualTo: brandId)
-                .limit(limit)
-                .get();
-
-      final products = querySnapshot.docs
-          .map((doc) => ProductModel.fromSnapshot(doc))
-          .toList();
-      return products;
-    } on FirebaseException catch (e) {
-      throw UFirebaseException(e.code).message;
-    } on PlatformException catch (e) {
-      throw UPlatformException(e.code).message;
-    } catch (e) {
-      throw 'Something went wrong. Please try again';
-    }
-  }
-
-  // Upload Dummy data from local Assets
-  Future<void> uploadDummyData(List<ProductModel> products) async {
-    try {
-      // Upload all the products along with their images
-      final storage = Get.put(FirebaseStorageService());
-
-      // Loop through each product
-      for (var product in products) {
-        // get image data link from local assets
-        final thumbnail = await storage.getImageDataFromAssets(
-          product.thumbnail,
-        );
-
-        // Upload image and get its URL
-        final url = await storage.uploadImageData(
-          'Products/Images',
-          thumbnail,
-          product.thumbnail.toString(),
-        );
-
-        // Assign URL to product.thumbnail attribute
-        product.thumbnail = url;
-
-        // Product list of images
-        if (product.images != null && product.images!.isNotEmpty) {
-          List<String> imagesUrl = [];
-          for (var image in product.images!) {
-            // Get image data link from local assets
-            final assetImage = await storage.getImageDataFromAssets(image);
-
-            // Uploadimage and get its URL
-            final url = await storage.uploadImageData(
-              'Products.Images',
-              assetImage,
-              image,
-            );
-
-            // Assign URL to product.thumbnail attribute
-            imagesUrl.add(url);
-          }
-          product.images!.clear();
-          product.images!.addAll(imagesUrl);
-        }
-
-        // Upload Variation Images
-        if (product.productType == ProductType.variable.toString()) {
-          for (var variation in product.productVariations!) {
-            // Get Image data link from local assets
-            final assetImage = await storage.getImageDataFromAssets(
-              variation.image,
-            );
-
-            // Upload image and get its URL
-            final url = await storage.uploadImageData(
-              'Products/Images',
-              assetImage,
-              variation.image,
-            );
-
-            // Assign URL to product.thumbnail attribute
-            variation.image = url;
-          }
-        }
-        // Store product in Firestore
-        await _db.collection('Products').doc(product.id).set(product.toJson());
-      }
-    } on FirebaseException catch (e) {
-      throw e.message!;
-    } on SocketException catch (e) {
-      throw e.message!;
-    } on PlatformException catch (e) {
-      throw e.message!;
-    } catch (e) {
-      debugPrint('Error in ProductRepository');
-      throw e.toString();
-    }
-  }
-
-  // Get Products From Category
-  Future<List<ProductModel>> getProductsForCategory({
-    required String categoryId,
-    int limit = 4,
-  }) async {
-    try {
-      // Query to get all documents where productId matches the provided categoryId & Fecth limited or unlimited based on limit
-      QuerySnapshot productCategoryQuery = limit == -1
-          ? await _db
-                .collection('ProductCategory')
-                .where('categoryId', isEqualTo: categoryId)
-                .get()
-          : await _db
-                .collection('ProductCategory')
-                .where('categoryId', isEqualTo: categoryId)
-                .limit(limit)
-                .get();
-
-      // Extract productIds from the documents
-      List<String> productIds = productCategoryQuery.docs
-          .map((doc) => doc['productId'] as String)
-          .toList();
-
-      // Query to get all documents where the brandId is in the list od brandIds, FilePath.documentId to query documentss in collection
-      final productsQuery = await _db
-          .collection('Products')
-          .where(FieldPath.documentId, whereIn: productIds)
-          .get();
-
-      // Extract brand names or other relevant data from the documents
-      List<ProductModel> products = productsQuery.docs
-          .map((doc) => ProductModel.fromSnapshot(doc))
-          .toList();
-      return products;
-    } on FirebaseException catch (e) {
-      throw UFirebaseException(e.code).message;
-    } on PlatformException catch (e) {
-      throw UPlatformException(e.code).message;
-    } catch (e) {
-      throw 'Something went wrong. Please try again';
-    }
-  }
-
-  // Get limited featured products
-  Future<List<ProductModel>> getFavoriteProducts(
-    List<String> productIds,
-  ) async {
-    if (localData) {
-      final products = DummyData.products
-          .where((product) => productIds.contains(product.id))
-          .toList();
-      // await Future.delayed(const Duration(seconds: 2));
-      return products;
-    } else {
-      try {
-        final snapshot = await _db
-            .collection('Products')
-            .where(FieldPath.documentId, whereIn: productIds)
-            .get();
-        return snapshot.docs
-            .map((document) => ProductModel.fromSnapshot(document))
-            .toList();
-      } on FirebaseException catch (e) {
-        throw UFirebaseException(e.code).message;
-      } on FormatException catch (_) {
-        throw UFormatException();
-      } on PlatformException catch (e) {
-        throw UPlatformException(e.code).message;
-      } catch (e) {
-        debugPrint('ERROR in ProductRepository getFavoriteProducts. $e');
-        throw 'Something went wrong. Please try again';
-      }
-    }
-  }
+  List<ProductModel> _take(Iterable<ProductModel> products, int limit) =>
+      (limit == -1 ? products : products.take(limit)).toList();
 }

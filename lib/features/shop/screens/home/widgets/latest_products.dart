@@ -1,7 +1,6 @@
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_image.dart';
 import 'package:e_commerce/features/shop/controllers/product/product_controller.dart';
 import 'package:e_commerce/features/shop/screens/product_details/product_detail.dart';
-import 'package:e_commerce/global_config.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/gestures.dart';
@@ -44,7 +43,6 @@ class LatestProducts extends StatelessWidget {
                   borderRadius: USizes.borderRadiusLg,
                   backgroundColor: UColors.white,
                   imageUrl: product.thumbnail,
-                  isNetworkImage: GlobalConfig.instance.isNetworkImage,
                   onPressed: () => Get.to(() => ProductDetailScreen(product: product)),
                 ),
               );

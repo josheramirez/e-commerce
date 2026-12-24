@@ -1,10 +1,9 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
 import 'package:e_commerce/common/widgets/shimmer/shimmer_effect.dart';
 import 'package:e_commerce/features/shop/models/brand_model.dart';
 import 'package:e_commerce/features/shop/screens/brand/brand_products.dart';
 import 'package:e_commerce/features/shop/screens/store/store.dart';
-import 'package:e_commerce/global_config.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/helpers/helper_functions.dart';
@@ -48,7 +47,6 @@ class BrandShowcase extends StatelessWidget {
   }
 
   Widget brandTopProductImageWidget(String image, context) {
-    final isLocalImage = GlobalConfig.instance.isNetworkImage;
     return Expanded(
       child: URoundedContainer(
         height: 100,
@@ -58,15 +56,7 @@ class BrandShowcase extends StatelessWidget {
         margin: const EdgeInsets.only(right: USizes.sm),
         padding: const EdgeInsets.all(5),
         // child: Image(image: AssetImage(image), fit: BoxFit.contain),
-        child: isLocalImage
-            ? CachedNetworkImage(
-                fit: BoxFit.contain,
-                imageUrl: image,
-                progressIndicatorBuilder: (context, url, progress) =>
-                    const ShimmerEffect(width: 100, height: 100),
-                errorWidget: (context, url, error) => const Icon(Icons.error),
-              )
-            : Image.asset(image, fit: BoxFit.fitHeight,),
+        child: Image(image: sizedImage(context, appImage(image), 150), fit: BoxFit.contain),
       ),
     );
   }

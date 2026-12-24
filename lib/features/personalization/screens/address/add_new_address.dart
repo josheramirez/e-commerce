@@ -1,3 +1,4 @@
+import 'package:e_commerce/utils/constants/chile.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/features/personalization/controllers/address_controller.dart';
@@ -14,7 +15,7 @@ class AddNewAddressScreen extends StatelessWidget {
     final controller = AddressController.instance;
 
     return Scaffold(
-      appBar: UAppBar(showBackArrow: true, title: Text('Add new Address')),
+      appBar: UAppBar(showBackArrow: true, title: Text(controller.editing == null ? 'Nueva Dirección' : 'Editar Dirección')),
       body: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.all(USizes.defaultSpace),
@@ -26,7 +27,8 @@ class AddNewAddressScreen extends StatelessWidget {
                 // Name
                 TextFormField(
                   controller: controller.name,
-                  validator: (value) => Validator.validateEmptyText('Name', value),
+                  textInputAction: TextInputAction.next,
+                  validator: (value) => Validator.required(value, 'Ingresa un nombre'),
                   decoration: InputDecoration(prefixIcon: Icon(Iconsax.user_copy), labelText: 'Nombre', border: OutlineInputBorder()),
                 ),
                 SizedBox(height: USizes.spaceBtwInputFields),
@@ -34,17 +36,21 @@ class AddNewAddressScreen extends StatelessWidget {
                 // Phone
                 TextFormField(
                   controller: controller.phoneNumber,
+                  keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.next,
                   validator: Validator.validatePhoneNumber,
-                  decoration: InputDecoration(prefixIcon: Icon(Iconsax.mobile_copy),labelText: 'Telefono')),
+                  decoration: InputDecoration(prefixIcon: Icon(Iconsax.mobile_copy),labelText: 'Teléfono')),
                 SizedBox(height: USizes.spaceBtwInputFields),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start, // Aligned when one shows an error
                   children: [
 
                     // Street
                     Expanded(
                       child: TextFormField(
                         controller: controller.street,
-                        validator: (value) => Validator.validateEmptyText('Street', value), 
+                        textInputAction: TextInputAction.next,
+                        validator: (value) => Validator.required(value, 'Ingresa la calle'), 
                         decoration: const InputDecoration(prefixIcon: Icon(Iconsax.building_3_copy), border: OutlineInputBorder(), labelText: 'Calle'),
                       ),
                     ),
@@ -54,44 +60,41 @@ class AddNewAddressScreen extends StatelessWidget {
                     Expanded(
                       child: TextFormField(
                         controller: controller.postalCode,
-                        validator: (value) => Validator.validateEmptyText('Postal Code', value),
-                        decoration: const InputDecoration(prefixIcon: Icon(Iconsax.code_copy),border: OutlineInputBorder(), labelText: 'Postal Code', ),
+                        keyboardType: TextInputType.number,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(prefixIcon: Icon(Iconsax.code_copy),border: OutlineInputBorder(), labelText: 'Cód. Postal', helperText: 'Opcional'),
                       ),
                     ),
                   ],
                 ),
                 SizedBox(height: USizes.spaceBtwInputFields),
-                Row(
-                  children: [
-
-                    // City
-                    Expanded(
-                      child: TextFormField(
-                        controller: controller.city,
-                        validator: (value) => Validator.validateEmptyText('City', value),
-                        decoration: const InputDecoration(prefixIcon: Icon(Iconsax.building_4_copy),border: OutlineInputBorder(),labelText: 'City',),
+                // Region and commune: from a list, because the shipping cost depends on them
+                ValueListenableBuilder(
+                  valueListenable: controller.state,
+                  builder: (_, region, _) => Column(
+                    children: [
+                      _PlaceField(
+                        label: 'Región',
+                        icon: Iconsax.activity_copy,
+                        options: chileRegions.keys.toList(),
+                        value: region.text,
+                        error: 'Elige la región',
+                        onChanged: (value) {
+                          controller.city.clear();
+                          controller.state.text = value;
+                        },
                       ),
-                    ),
-                    SizedBox(width: USizes.spaceBtwInputFields),
-
-                    // State
-                    Expanded(
-                      child: TextFormField(
-                        controller: controller.state,
-                        validator: (value) => Validator.validateEmptyText('State', value),
-                        decoration: const InputDecoration( prefixIcon: Icon(Iconsax.activity_copy),border: OutlineInputBorder(),labelText: 'State',
-                        ),
+                      SizedBox(height: USizes.spaceBtwInputFields),
+                      _PlaceField(
+                        key: ValueKey(region.text), // Another region starts without commune
+                        label: 'Comuna',
+                        icon: Iconsax.building_4_copy,
+                        options: chileRegions[region.text] ?? const [],
+                        value: controller.city.text,
+                        error: 'Elige la comuna',
+                        onChanged: (value) => controller.city.text = value,
                       ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: USizes.spaceBtwInputFields),
-
-                // Country
-                TextFormField(
-                  controller: controller.country,
-                  validator: (value) => Validator.validateEmptyText('Country', value),
-                  decoration: InputDecoration(prefixIcon: Icon(Iconsax.global_copy), labelText: 'Country',border: OutlineInputBorder(),
+                    ],
                   ),
                 ),
                 SizedBox(height: USizes.defaultSpace),
@@ -100,7 +103,7 @@ class AddNewAddressScreen extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: controller.saveAddress,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: UColors.primary, // Button background color
                       foregroundColor: Colors.white, // Text and icon color
@@ -111,13 +114,48 @@ class AddNewAddressScreen extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), // Rounded corners
                       ),
                     ),
-                    child: Text('Save'),
+                    child: Text('Guardar'),
                   ),
                 ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _PlaceField extends StatelessWidget {
+  const _PlaceField({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.options,
+    required this.value,
+    required this.error,
+    required this.onChanged,
+  });
+
+  final String label, value, error;
+  final IconData icon;
+  final List<String> options;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String>(
+      initialValue: options.contains(value) ? value : null,
+      isExpanded: true,
+      menuMaxHeight: 420,
+      items: [for (final option in options) DropdownMenuItem(value: option, child: Text(option))],
+      onChanged: options.isEmpty ? null : (value) => onChanged(value!),
+      validator: (value) => value == null ? error : null,
+      decoration: InputDecoration(
+        prefixIcon: Icon(icon),
+        labelText: label,
+        border: const OutlineInputBorder(),
+        helperText: options.isEmpty ? 'Primero elige la región' : null,
       ),
     );
   }

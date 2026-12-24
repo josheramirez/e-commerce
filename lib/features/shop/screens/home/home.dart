@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:e_commerce/common/layout/grid_layout.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/circular_container.dart';
@@ -6,14 +7,12 @@ import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_image
 import 'package:e_commerce/common/widgets/products/product_cards/product_card_vertical.dart';
 import 'package:e_commerce/common/widgets/shimmer/shimmer_effect.dart';
 import 'package:e_commerce/common/widgets/shimmer/vertical_product_shimmer.dart';
-import 'package:e_commerce/dummy_data.dart';
 import 'package:e_commerce/features/shop/controllers/banner_controller.dart';
 import 'package:e_commerce/features/shop/controllers/product/product_controller.dart';
 import 'package:e_commerce/features/shop/screens/all_products/all_products.dart';
 import 'package:e_commerce/features/shop/screens/home/widgets/home_appbar.dart';
 import 'package:e_commerce/features/shop/screens/home/widgets/latest_products.dart';
 import 'package:e_commerce/features/shop/screens/home/widgets/news_ticker.dart';
-import 'package:e_commerce/global_config.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +24,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(ProductController());
+    final banners = Get.put(BannerController());
 
     return Scaffold(
       // backgroundColor: Colors.white,
@@ -70,7 +70,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 2.5),
 
                 // [NEWS] Full width
-                const NewsTicker(news: DummyData.news),
+                Obx(() => NewsTicker(news: banners.news.toList())),
                 const SizedBox(height: 2.5),
 
                 // [SLIDER]
@@ -82,6 +82,7 @@ class HomeScreen extends StatelessWidget {
                 // [POPULAR PRODUCTS]
                 Padding(
                   padding: const EdgeInsets.only(
+                    top: 5,
                     left: USizes.defaultSpace,
                     right: USizes.defaultSpace,
                     bottom: USizes.defaultSpace - 20,
@@ -95,7 +96,7 @@ class HomeScreen extends StatelessWidget {
                           () => AllProducts(
                             title: 'Productos Populares',
                             // query: FirebaseFirestore.instance.collection('Products').where('isFeatured', isEqualTo: true).limit(6),
-                            futureMethod: controller.fetchAllFeaturedProducts(),
+                            futureMethod: controller.getAllProducts(),
                           ),
                         ),
                       ),
@@ -110,7 +111,7 @@ class HomeScreen extends StatelessWidget {
                         if (controller.featuredProducts.isEmpty) {
                           return Center(
                             child: Text(
-                              'No Data Found',
+                              'No hay productos',
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           );
@@ -145,8 +146,17 @@ class PromoSlider extends StatelessWidget {
         return ShimmerEffect(width: double.infinity, height: 190);
 
       if (controller.banners.isEmpty) {
-        return Center(child: Text('No Data Found'));
+        return Center(child: Text('No hay productos'));
       } else {
+        // The other banners are downloaded now, so they are ready when it is their turn
+        for (final banner in controller.banners.skip(1)) {
+          precacheImage(
+            sizedImage(context, appImage(banner.imageUrl), MediaQuery.sizeOf(context).width),
+            context,
+            onError: (_, _) {}, // The banner itself shows the error
+          );
+        }
+
         return Column(
           children: [
             CarouselSlider(
@@ -164,7 +174,6 @@ class PromoSlider extends StatelessWidget {
                       fit: BoxFit.fill,
                       width: double.infinity,
                       imageUrl: banner.imageUrl,
-                      isNetworkImage: GlobalConfig.instance.isNetworkImage,
                       onPressed: () => Get.toNamed(banner.targetScreen),
                     ),
                   )

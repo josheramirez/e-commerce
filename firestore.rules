@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The catalog can be read by everyone, and is changed by the staff from the panel (admin/)
+    match /Products/{id} { allow read: if true; allow write: if isStaff(); }
+    match /Categories/{id} { allow read: if true; allow write: if isStaff(); }
+    match /Brands/{id} { allow read: if true; allow write: if isStaff(); }
+    match /Banners/{id} { allow read: if true; allow write: if isStaff(); }
+    match /News/{id} { allow read: if true; allow write: if isStaff(); }
+    match /ProductCategory/{id} { allow read: if true; allow write: if isStaff(); }
+    match /BrandCategory/{id} { allow read: if true; allow write: if isStaff(); }
+
+    match /Settings/{id} { allow read: if true; allow write: if role() == 'owner'; }
+    // Who can use the panel. The access itself is given by the server (functions/index.js)
+    match /Staff/{id} { allow read: if role() == 'owner'; }
+
+    // Each user can only see and change their own profile and addresses
+    match /Users/{userId} {
+      allow read, write: if isOwner(userId);
+      allow read: if isStaff();
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['firstName', 'lastName', 'phoneNumber']);
+      match /Addresses/{id} { allow read, write: if isOwner(userId); allow read: if isStaff(); }
+      // The orders are created by the server (functions/index.js), with the real prices and stock
+      match /Orders/{id} { allow read: if isOwner(userId); }
+    }
+    // The orders of all the customers, for the panel
+    match /{path=**}/Orders/{id} { allow read: if isStaff(); }
+
+    function role() {
+      return request.auth != null ? request.auth.token.get('role', '') : '';
+    }
+
+    function isStaff() {
+      return role() in ['owner', 'worker'];
+    }
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

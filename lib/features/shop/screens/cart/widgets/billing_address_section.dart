@@ -15,7 +15,7 @@ class BillingAddressSection extends StatelessWidget {
       () => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeading( title: 'Direcction de Envio',buttonTitle: 'Cambiar',onPressed: () => controller.selectNewAddressPopup(context)),
+          SectionHeading( title: 'Dirección de Envío',buttonTitle: 'Cambiar',onPressed: () => controller.selectNewAddressPopup(context)),
           controller.selectedAddress.value.id.isNotEmpty ?
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,14 +40,14 @@ class BillingAddressSection extends StatelessWidget {
                   Icon(Icons.location_history, color: Colors.grey, size: 16),
                   SizedBox(width: USizes.spaceBtwItems),
                   Expanded(
-                    child: Text( 'Avebida siempreN VIVA',style: Theme.of(context).textTheme.bodyMedium,softWrap: true),
+                    child: Text( '${controller.selectedAddress.value.street}, ${controller.selectedAddress.value.city}',style: Theme.of(context).textTheme.bodyMedium,softWrap: true),
                   ),
                 ],
               ),
               SizedBox(width: USizes.spaceBtwItems),
             ],
           )
-          : Text('Selecciona Direccion', style: Theme.of(context).textTheme.bodyMedium),
+          : Text('Selecciona una dirección', style: Theme.of(context).textTheme.bodyMedium),
         ],
       ),
     );

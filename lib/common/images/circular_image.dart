@@ -1,8 +1,6 @@
 import 'dart:math';
 
 import 'package:e_commerce/common/images/sized_image.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:e_commerce/common/widgets/shimmer/shimmer_effect.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +10,6 @@ class CircularImage extends StatelessWidget {
     super.key,
     this.fit = BoxFit.contain,
     required this.image,
-    this.isNetworkImage = false,
     this.overlayColor,
     this.backgroundColor,
     this.width = 56,
@@ -22,7 +19,6 @@ class CircularImage extends StatelessWidget {
 
   final BoxFit? fit;
   final String image;
-  final bool isNetworkImage;
   final Color? overlayColor;
   final Color? backgroundColor;
   final double width, height, padding;
@@ -50,18 +46,10 @@ class CircularImage extends StatelessWidget {
               borderRadius: BorderRadius.circular(16.0), // Add your radius here
             ),
             child: 
-              isNetworkImage ?
-              CachedNetworkImage(
-                fit: fit,
-                color: overlayColor,
-                imageUrl: image,
-                progressIndicatorBuilder: (context, url, downloadProgress) => ShimmerEffect(width: 55, height: 55),
-                errorWidget: (context, url, error) => Icon(Icons.error),
-              )
-              :
               Image(
                 fit: fit,
-                image: sizedImage(context, AssetImage(image), max(width, height) * 1.5),
+                image: sizedImage(context, appImage(image), max(width, height) * 1.5),
+                errorBuilder: (_, _, _) => const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
                 color: overlayColor,
               ),
           )

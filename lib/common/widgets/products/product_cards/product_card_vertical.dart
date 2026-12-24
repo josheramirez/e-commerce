@@ -12,7 +12,6 @@ import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
 import 'package:e_commerce/features/shop/controllers/product/product_controller.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
 import 'package:e_commerce/features/shop/screens/product_details/product_detail.dart';
-import 'package:e_commerce/global_config.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/enums.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
@@ -81,7 +80,6 @@ class ProductCardVertical extends StatelessWidget {
                           fit: BoxFit.contain, // Shows the whole product
                           imageUrl: product.thumbnail,
                           applyImageRadius: true,
-                          isNetworkImage: GlobalConfig.instance.isNetworkImage,
                         ),
                       ),
 
@@ -293,14 +291,14 @@ class BrandTitleWithLogo extends StatelessWidget {
           child: SizedBox(
             width: 15,
             height: 15,
-            child: Image(image: sizedImage(context, AssetImage(brandImage), 16)),
+            child: Image(image: sizedImage(context, appImage(brandImage), 16)),
           ),
         )
         :
         SizedBox(
             width: 15,
             height: 15,
-            child: Image(image: sizedImage(context, AssetImage(brandImage), 16)),
+            child: Image(image: sizedImage(context, appImage(brandImage), 16)),
         ),
         if(brandImage != '')
         SizedBox(width: 5,),

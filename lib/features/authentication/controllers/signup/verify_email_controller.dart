@@ -23,9 +23,9 @@ class VerifyEmailController extends GetxController {
   sendEmailVerification() async{
     try {
       await AuthenticationRepository.instance.sendEmailVerification();
-      Loaders.successSnackBar(title: 'Te Enviamos un Correo!', message: 'Por Favor revisa tu inbox y verifica tu Email.');
+      Loaders.successSnackBar(title: '¡Te enviamos un correo!', message: 'Revisa tu bandeja de entrada y verifica tu correo.');
     } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
     }
   }
 

@@ -44,12 +44,12 @@ class ProductVariationModel{
     return ProductVariationModel(
         id: data['id'] ?? '',
         description: data['description'] ?? '',
-        image: data['image'],
+        image: data['image'] ?? '',
         price: double.parse((data['price'] ?? 0.0).toString()),
         salePrice: double.parse((data['salePrice'] ?? 0.0).toString()),
         sku: data['sku'] ?? '',
         stock: data['stock'] ?? 0,
-        attributeValues: Map<String,String>.from(data['attributeValues'])
+        attributeValues: Map<String,String>.from(data['attributeValues'] ?? const {})
     );
   }
 }

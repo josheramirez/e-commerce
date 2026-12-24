@@ -37,7 +37,7 @@ class ProfileScreen extends StatelessWidget {
                       final image = networkImage.isNotEmpty ? networkImage : Images.user;
                       return controller.imageUploading.value
                         ? ShimmerEffect(width: 120, height: 120, radius: 120)
-                        : CircularImage(image: image, width: 110, height: 110, fit: BoxFit.cover, isNetworkImage: networkImage.isNotEmpty);
+                        : CircularImage(image: image, width: 110, height: 110, fit: BoxFit.cover);
 
                     }),
                     TextButton(onPressed: () => controller.uploadUserProfilePicture(), child: Text('Cambiar Foto Perfil'))
@@ -49,29 +49,29 @@ class ProfileScreen extends StatelessWidget {
               SizedBox(height: USizes.spaceBtwItems / 2 ),
               Divider(),
               SizedBox(height: USizes.spaceBtwItems),
-              SectionHeading(title: 'Profile Information', showActionButton: false),
+              SectionHeading(title: 'Información del Perfil', showActionButton: false),
               SizedBox(height: USizes.spaceBtwItems),
             
-              ProfileMenu(title: 'Name', value: controller.user.value.fullName, onPressed: () => Get.to(() => ChangeNameScreen())),
-              ProfileMenu(title: 'Username', value: controller.user.value.username, onPressed: (){}),
+              ProfileMenu(title: 'Nombre', value: controller.user.value.fullName, onPressed: () => Get.to(() => ChangeNameScreen())),
+              ProfileMenu(title: 'Usuario', value: controller.user.value.username, onPressed: (){}),
               SizedBox(height: USizes.spaceBtwItems),
               Divider(),
               SizedBox(height: USizes.spaceBtwItems),
               
-              SectionHeading(title: 'Personal Information', showActionButton: false),
+              SectionHeading(title: 'Información Personal', showActionButton: false),
               SizedBox(height: USizes.spaceBtwItems),
-              ProfileMenu(title: 'User Id', value: controller.user.value.id, onPressed: (){}, icon: Iconsax.copy_copy,),
-              ProfileMenu(title: 'Email', value: controller.user.value.email, onPressed: (){}),
-              ProfileMenu(title: 'Phone Number', value: controller.user.value.phoneNumber, onPressed: (){}),
-              ProfileMenu(title: 'Gender', value: "Male", onPressed: (){}),
-              ProfileMenu(title: 'Date of Birth', value: "6 July 2000", onPressed: (){}),
+              ProfileMenu(title: 'ID de usuario', value: controller.user.value.id, onPressed: (){}, icon: Iconsax.copy_copy,),
+              ProfileMenu(title: 'Correo', value: controller.user.value.email, onPressed: (){}),
+              ProfileMenu(title: 'Teléfono', value: controller.user.value.phoneNumber, onPressed: (){}),
+              ProfileMenu(title: 'Género', value: 'Sin especificar', onPressed: (){}),
+              ProfileMenu(title: 'Fecha de nacimiento', value: 'Sin especificar', onPressed: (){}),
               Divider(),
               SizedBox(height: USizes.spaceBtwItems),
 
               Center(
                 child: TextButton(
                   onPressed: () => controller.deleteAccountWarningPopup(), 
-                  child: Text('Close Account', style: TextStyle(color: Colors.red)),
+                  child: Text('Eliminar Cuenta', style: TextStyle(color: Colors.red)),
                 ),
               )
             ],

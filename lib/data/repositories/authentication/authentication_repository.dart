@@ -86,7 +86,7 @@ class AuthenticationRepository extends GetxController {
     } on PlatformException catch (e) {
       throw UPlatformException(e.code).message;
     } catch (e) {
-      throw 'Something went wrong, Please try again';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 
@@ -110,7 +110,7 @@ class AuthenticationRepository extends GetxController {
       throw UPlatformException(e.code).message;
     } catch (e) {
       debugPrint(e.toString());
-      throw 'Something went wrong, Please try again';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 
@@ -127,7 +127,7 @@ class AuthenticationRepository extends GetxController {
     } on PlatformException catch (e) {
       throw UPlatformException(e.code).message;
     } catch (e) {
-      throw 'Something went wrong, Please try again';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 
@@ -144,7 +144,7 @@ class AuthenticationRepository extends GetxController {
     } on PlatformException catch (e) {
       throw UPlatformException(e.code).message;
     } catch (e) {
-      throw 'Something went wrong, Please try again';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 
@@ -171,7 +171,7 @@ class AuthenticationRepository extends GetxController {
     } on PlatformException catch (e) {
       throw UPlatformException(e.code).message;
     } catch (e) {
-      throw 'Something went wrong, Please try again';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 
@@ -222,7 +222,7 @@ class AuthenticationRepository extends GetxController {
     } on PlatformException catch (e) {
       throw UPlatformException(e.code).message;
     } catch (e) {
-      throw 'Something went wrong, Please try again';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 
@@ -243,7 +243,7 @@ class AuthenticationRepository extends GetxController {
     } on PlatformException catch (e) {
       throw UPlatformException(e.code).message;
     } catch (e) {
-      throw 'Something went wrong, Please try again';
+      throw 'Algo salió mal. Inténtalo de nuevo.';
     }
   }
 }

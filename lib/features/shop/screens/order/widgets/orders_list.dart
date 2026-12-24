@@ -25,17 +25,19 @@ class OrdersListItems extends StatelessWidget {
         
         // Nothing Found Widget
         final empty = AnimationLoaderWidget(
-          text: 'Whops, No tienes Pedidos',
+          text: 'Aún no tienes pedidos',
           animation: Images.orderCompleteAnimation,
           showAction: true,
-          actionText: 'Haz un Pedido Aqui',
+          actionText: 'Haz tu primer pedido',
           onActionPressed: () => Get.off(() => const NavigationMenu()),
         );
 
-        if (snapshot.connectionState == ConnectionState.waiting) {return empty;}
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
         // if (snapshot.connectionState == ConnectionState.waiting) {return loader;}
         if (!snapshot.hasData || snapshot.data == null || snapshot.data!.isEmpty) {
-          return const Center(child: Text('No Hay Datos'));
+          return empty;
         }
         if (snapshot.hasError) return const Center(child: Text('Hubo un error.'));
     
@@ -97,7 +99,7 @@ class OrdersListItems extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Order',
+                                      Text('Pedido',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context).textTheme.labelMedium),
@@ -128,7 +130,7 @@ class OrdersListItems extends StatelessWidget {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context).textTheme.labelMedium),
-                                      Text(order.formattedDeliveryDate,
+                                      Text(order.deliveryDate == null ? 'Por confirmar' : order.formattedDeliveryDate,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context).textTheme.titleMedium),

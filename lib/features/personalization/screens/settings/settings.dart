@@ -44,7 +44,7 @@ class SettingsScreen extends StatelessWidget {
                         Obx(() {
                           final networkImage = controller.user.value.profilePicture;
                           final image = networkImage.isNotEmpty ? networkImage : Images.user;
-                          return CircularImage(image: image,  width: 50, height: 50, padding: 0, fit: BoxFit.cover, isNetworkImage: networkImage.isNotEmpty);
+                          return CircularImage(image: image,  width: 50, height: 50, padding: 0, fit: BoxFit.cover);
                         }),
                     title: Obx(() => Text(controller.user.value.fullName.toUpperCase(), style: Theme.of(context).textTheme.headlineSmall!.apply(color: UColors.white))),
                     subtitle: Text(controller.user.value.email, style: Theme.of(context).textTheme.labelSmall!.apply(color: UColors.white)),

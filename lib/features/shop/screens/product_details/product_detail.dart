@@ -12,7 +12,6 @@ import 'package:e_commerce/features/shop/screens/product_details/widgets/product
 import 'package:e_commerce/features/shop/screens/product_details/widgets/product_price_text.dart';
 import 'package:e_commerce/features/shop/screens/product_details/widgets/rating_and_share.dart';
 import 'package:e_commerce/features/shop/screens/product_reviews/widgets/product_reviews.dart';
-import 'package:e_commerce/global_config.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/enums.dart';
 import 'package:e_commerce/utils/constants/images.dart';
@@ -127,7 +126,7 @@ class ProductDetailScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           // mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const ProductTitleText(title: "Status: "),
+                            const ProductTitleText(title: "Estado: "),
                             const SizedBox(width: 5),
                             Text(
                               controller.getProductStockStatus(product.stock),
@@ -148,8 +147,6 @@ class ProductDetailScreen extends StatelessWidget {
                               image: product.brand != null
                                   ? product.brand!.image
                                   : '',
-                              isNetworkImage:
-                                  GlobalConfig.instance.isNetworkImage,
                               padding: 0,
                               width: 40,
                               height: 40,
@@ -189,13 +186,13 @@ class ProductDetailScreen extends StatelessWidget {
                           ),
                           fixedSize: const Size.fromHeight(55),
                         ),
-                        child: Text('Checkout'),
+                        child: Text('Ir al Carro'),
                       ),
                     ),
                     SizedBox(height: USizes.spaceBtwItems),
         
                     // Description
-                    SectionHeading(title: 'Description', showActionButton: false),
+                    SectionHeading(title: 'Descripción', showActionButton: false),
                     SizedBox(height: USizes.spaceBtwItems),
                     ReadMoreText(
                       product.description ?? '',

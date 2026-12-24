@@ -4,65 +4,65 @@ class UTexts{
 
   // -- GLOBAL Texts
 
-  static const String skip = "Skip";
-  static const String done = "Done";
-  static const String submit = "Submit";
+  static const String skip = 'Saltar';
+  static const String done = 'Listo';
+  static const String submit = 'Enviar';
   static const String appName = "Hk-Store";
-  static const String uContinue = "Continue";
+  static const String uContinue = 'Continuar';
 
   static const String currency = '\$';
 
-  static const String onBoardingTitle1 = 'Welcome to UP Store';
-  static const String onBoardingTitle2 = 'Shop Everything You Love!';
-  static const String onBoardingTitle3 = 'Fast & Reliable Delivery!';
+  static const String onBoardingTitle1 = 'Bienvenido a La Copiachina';
+  static const String onBoardingTitle2 = 'Compra lo que te gusta';
+  static const String onBoardingTitle3 = 'Despacho a tu casa';
 
-  static const String onBoardingSubTitle1 = 'Your one-stop destination for effortless and enjoyable shopping';
-  static const String onBoardingSubTitle2 = 'Discover top-quality products at the best prices with a seamless shopping experience';
-  static const String onBoardingSubTitle3 = 'Get your favorite items delivered to your doorstep, anytime, anywhere';
+  static const String onBoardingSubTitle1 = 'Todo lo que buscas en una sola tienda';
+  static const String onBoardingSubTitle2 = 'Encuentra productos de calidad a buen precio';
+  static const String onBoardingSubTitle3 = 'Recibe tus compras en la puerta de tu casa';
 
   // Login Screen
-  static const String loginTitle = 'Shop Smarter';
-  static const String loginSubTitle = 'Log in to Access Exclusive Deals and Simplify Your Shopping Experience';
-  static const String email = 'Email';
-  static const String password = 'Password';
-  static const String rememberMe = 'Remember Me';
-  static const String forgetPassword = 'Forget Password';
-  static const String signIn = 'Sign In';
-  static const String createAccount = 'Create Account';
-  static const String orSignInWith = 'Or Sign In With';
+  static const String loginTitle = 'La Copiachina';
+  static const String loginSubTitle = 'Inicia sesión para entrar a la tienda';
+  static const String email = 'Correo';
+  static const String password = 'Contraseña';
+  static const String rememberMe = 'Recordarme';
+  static const String forgetPassword = 'Olvidé mi contraseña';
+  static const String signIn = 'Iniciar Sesión';
+  static const String createAccount = 'Crear Cuenta';
+  static const String orSignInWith = 'O inicia sesión con';
 
   // SignUp Screen
-  static const String signupTitle = 'Let’s Get You Registered';
-  static const String firstName = 'First Name';
-  static const String lastName = 'Last Name';
-  static const String phoneNumber = 'Phone Number';
-  static const String iAgreeTo = 'I agree to';
-  static const String privacyPolicy = 'Privacy Policy';
-  static const String and = 'and';
-  static const String termsOfUse = 'Terms of use';
-  static const String orSignupWith = 'Or Sign up With';
+  static const String signupTitle = 'Crea tu cuenta';
+  static const String firstName = 'Nombre';
+  static const String lastName = 'Apellido';
+  static const String phoneNumber = 'Teléfono';
+  static const String iAgreeTo = 'Acepto la';
+  static const String privacyPolicy = 'Política de Privacidad';
+  static const String and = 'y los';
+  static const String termsOfUse = 'Términos de Uso';
+  static const String orSignupWith = 'O regístrate con';
 
   // Forget Password Screen
-  static const String forgetPasswordTitle = 'Forget Password';
-  static const String forgetPasswordSubTitle = 'No worries! Enter your registered email address, and we’ll help you reset your password';
+  static const String forgetPasswordTitle = 'Olvidé mi contraseña';
+  static const String forgetPasswordSubTitle = 'Escribe tu correo y te enviaremos un enlace para cambiar tu contraseña';
 
   // Reset Password Screen
-  static const String resetPasswordTitle = 'Password Reset Email Sent';
-  static const String resetPasswordSubTitle = 'We’ve sent a password reset link to your email. Please check your inbox and follow the instructions to reset your password';
+  static const String resetPasswordTitle = 'Correo enviado';
+  static const String resetPasswordSubTitle = 'Te enviamos un enlace para cambiar tu contraseña. Revisa tu bandeja de entrada y sigue las instrucciones';
 
   // Verify Email Screen
-  static const String verifyEmailTitle = 'Verify your email address!';
-  static const String verifyEmailSubTitle = 'We’ve sent a verification link to your email. Please check your inbox and click the link to verify your account';
-  static const String resendEmail = 'Resend Email';
+  static const String verifyEmailTitle = 'Verifica tu correo';
+  static const String verifyEmailSubTitle = 'Te enviamos un enlace de verificación. Revisa tu bandeja de entrada y ábrelo para activar tu cuenta';
+  static const String resendEmail = 'Reenviar Correo';
 
   // Account Created Successfully Screen
-  static const String accountCreatedTitle = 'Your account successfully created';
-  static const String accountCreatedSubTitle = 'Congratulations! Your account has been successfully created. You can now explore all the amazing features, start personalizing your experience, and enjoy seamless access to our services. Let’s get started!';
+  static const String accountCreatedTitle = 'Tu cuenta fue creada';
+  static const String accountCreatedSubTitle = 'Ya puedes entrar y comprar en la tienda.';
 
-  static const String homeAppBarTitle = 'Good Morning';
+  static const String homeAppBarTitle = 'Hola';
   static const String homeAppBarSubTitle = 'Unknown Pro';
-  static const String searchBarTitle = 'Search in Store';
-  static const String popularCategories = 'Popular Categories';
+  static const String searchBarTitle = 'Buscar en la tienda';
+  static const String popularCategories = 'Categorías Populares';
 
 // 'Account'
 // 'Account Settings'

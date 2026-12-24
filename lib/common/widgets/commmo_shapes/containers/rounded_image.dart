@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
@@ -19,7 +18,6 @@ class RoundedImage extends StatelessWidget {
     this.padding, 
     this.onPressed, 
     this.borderRadius = USizes.md, 
-    this.isNetworkImage = true,
   });
 
   final double? width, height;
@@ -29,7 +27,6 @@ class RoundedImage extends StatelessWidget {
   final Color backgroundColor;
   final BoxFit? fit;
   final EdgeInsetsGeometry? padding;
-  final bool isNetworkImage;
   final VoidCallback? onPressed;
   final double borderRadius;
 
@@ -62,10 +59,15 @@ class RoundedImage extends StatelessWidget {
           child: Image(
             image: sizedImage(
               context,
-              isNetworkImage ? CachedNetworkImageProvider(imageUrl) : AssetImage(imageUrl) as ImageProvider,
+              appImage(imageUrl),
               _decodeSide(context),
             ),
             fit: fit,
+            // Soft background while the photo is downloaded
+            frameBuilder: (_, child, frame, loadedNow) => loadedNow || frame != null
+                ? child
+                : const SizedBox.expand(child: ColoredBox(color: Color(0x11888888))),
+            errorBuilder: (_, _, _) => const Center(child: Icon(Icons.image_not_supported_outlined, color: Colors.grey)),
           ),
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:e_commerce/features/shop/controllers/product/variation_controller.dart';
+import 'package:e_commerce/data/repositories/order/order_repository.dart';
 import 'package:e_commerce/features/shop/models/cart_item_model.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
 import 'package:e_commerce/utils/constants/enums.dart';
@@ -26,26 +27,35 @@ class CartController extends GetxController {
   void addToCart(ProductModel product){
     // Quantity Check
     if (productQuantityInCart.value < 1) {
-      Loaders.customToast(message: 'Cantidad Seleccionada');
+      Loaders.customToast(message: 'Selecciona la cantidad');
       return;
     }
 
     // Variation Selected?
     if (product.productType == ProductType.variable.toString() && variationController.selectedVariation.value.id.isEmpty) {
-      Loaders.customToast(message: 'Variante Seleccionada');
+      Loaders.customToast(message: 'Selecciona una variante');
+      return;
     }
 
     // Out of Stock Status
     if (product.productType == ProductType.variable.toString()) {
       if(variationController.selectedVariation.value.stock < 1){
-        Loaders.warningSnackBar(title: 'Oh No!', message: 'Esta Variante no tiene Stock');
+        Loaders.warningSnackBar(title: 'Sin stock', message: 'Esta Variante no tiene Stock');
         return;
       }
     }else{
       if (product.stock < 1) {
-        Loaders.warningSnackBar(title: 'Oh No!', message: 'El Producto seleccionado no tiene Stock');
+        Loaders.warningSnackBar(title: 'Sin stock', message: 'El Producto seleccionado no tiene Stock');
         return;
       }
+    }
+
+    final stock = product.productType == ProductType.variable.toString()
+        ? variationController.selectedVariation.value.stock
+        : product.stock;
+    if (productQuantityInCart.value > stock) {
+      Loaders.warningSnackBar(title: 'Stock insuficiente', message: 'Solo quedan $stock unidades.');
+      return;
     }
 
     // Convert the ProductModel to a CartItemModel with the given quantity
@@ -57,12 +67,13 @@ class CartController extends GetxController {
     if(index >= 0){
       // This quantity is already addes or Updated/Removed from the design (Cart)(-)
       cartItems[index].quantity = selectedCartItem.quantity;
+      cartItems[index].weight = selectedCartItem.weight;
     }else{
       cartItems.add(selectedCartItem);
     }
   
     updateCart();
-    Loaders.customToast(message: 'Tu Productor ha sido agregado al Carro.');
+    Loaders.customToast(message: 'Tu producto ha sido agregado al carro.');
   }
 
   void addOneToCart(CartItemModel item) {
@@ -143,11 +154,26 @@ class CartController extends GetxController {
       title: product.title,
       price: price,
       quantity: quantity,
+      weight: product.weight,
       variationId: variation.id,
       image: isVariation ? variation.image : product.thumbnail,
       brandName: product.brand != null ? product.brand!.name : '',
       selectedVariation: isVariation ? variation.attributeValues : null,
     );
+  }
+
+  /// Corrects the cart with the prices, stock and weights of the server
+  void applyCurrentItems(List<CurrentItem> currentItems) {
+    for (final current in currentItems) {
+      for (final item in cartItems) {
+        if (item.productId != current.productId || item.variationId != current.variationId) continue;
+        item.price = current.price;
+        item.weight = current.weight;
+        if (item.quantity > current.stock) item.quantity = current.stock;
+      }
+    }
+    cartItems.removeWhere((item) => item.quantity < 1);
+    updateCart();
   }
 
   void updateCart() {

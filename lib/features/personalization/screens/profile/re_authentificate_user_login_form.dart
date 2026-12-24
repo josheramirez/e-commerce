@@ -13,7 +13,7 @@ class ReAuthentificateLoginForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = UserController.instance;
     return Scaffold(
-      appBar: AppBar(title: Text('Re-Authenticate User')),
+      appBar: AppBar(title: Text('Confirma tu identidad')),
       body: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.all(USizes.defaultSpace),
@@ -35,7 +35,7 @@ class ReAuthentificateLoginForm extends StatelessWidget {
                   () => TextFormField(
                     obscureText: controller.hidePassword.value,
                     controller: controller.verifyPassword,
-                    validator: (value) => Validator.validateEmptyText('Password', value),
+                    validator: (value) => Validator.required(value, 'Ingresa tu contraseña'),
                     decoration: InputDecoration(
                       prefixIcon: Icon(Iconsax.password_check_copy), 
                       labelText: UTexts.password,
@@ -53,7 +53,7 @@ class ReAuthentificateLoginForm extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () => controller.reAuthenticateEmailAndPasswordUser(),
-                    child: Text('Verify'),
+                    child: Text('Verificar'),
                   ),
                 )
               ],

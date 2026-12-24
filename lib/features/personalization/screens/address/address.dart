@@ -1,6 +1,5 @@
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/features/personalization/controllers/address_controller.dart';
-import 'package:e_commerce/features/personalization/screens/address/add_new_address.dart';
 import 'package:e_commerce/features/personalization/screens/address/widgets/single_address.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
@@ -26,12 +25,13 @@ class _UserAddressScreenState extends State<UserAddressScreen> {
       // Button
       floatingActionButton: FloatingActionButton(
         backgroundColor: UColors.primary,
-        onPressed: () => Get.to(() => AddNewAddressScreen()),
+        tooltip: 'Agregar dirección',
+        onPressed: () => controller.openForm(),
         child: Icon(Iconsax.add_copy, color: UColors.white),
       ),
 
       // AppBar
-      appBar: UAppBar(showBackArrow: true, title: Text('Addresses', style: Theme.of(context).textTheme.headlineSmall)),
+      appBar: UAppBar(showBackArrow: true, title: Text('Mis Direcciones', style: Theme.of(context).textTheme.headlineSmall)),
       
       // Addresses
       body: SingleChildScrollView(
@@ -44,12 +44,15 @@ class _UserAddressScreenState extends State<UserAddressScreen> {
               key: Key(controller.refreshData.value.toString()),
               future: controller.myFuture,
               builder: (context, snapshot){
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
                 
                 // const loader = VerticalProductShimmer();
             
                 // if (snapshot.connectionState == ConnectionState.waiting) {return loader;}
                 if (!snapshot.hasData || snapshot.data == null || snapshot.data!.isEmpty) {
-                  return const Center(child: Text('No Hay Datos'));
+                  return const Center(child: Text('No tienes direcciones guardadas'));
                 }
                 if (snapshot.hasError) return const Center(child: Text('Hubo un error.'));
             
@@ -57,10 +60,13 @@ class _UserAddressScreenState extends State<UserAddressScreen> {
             
                 return ListView.builder(
                     shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(), // The screen scrolls
                     itemCount: addresses.length,
                     itemBuilder: (_, index) => SingleAddress(
                       address: addresses[index],
                       onTap: () => controller.selectAddress(addresses[index]),
+                      onEdit: () => controller.openForm(addresses[index]),
+                      onDelete: () => controller.confirmDelete(addresses[index]),
                     )
                 );
             

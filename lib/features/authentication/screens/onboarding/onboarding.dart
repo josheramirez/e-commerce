@@ -50,7 +50,7 @@ class OnboardingScreen extends StatelessWidget {
             right: USizes.defaultSpace,
             child: TextButton(
               onPressed: () => OnBoardingController.instance.skipPage(),
-              child: Text('Skip'),
+              child: Text('Saltar'),
             ),
           ),
 
