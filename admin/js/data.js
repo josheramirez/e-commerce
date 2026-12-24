@@ -27,6 +27,9 @@ export function useOrders(days = 90) {
 export const STATUS = {
   pending: 'Pendiente', processing: 'En preparación', shipped: 'En camino', delivered: 'Entregado', cancelled: 'Cancelado',
 };
+export const PAYMENT = { waiting: 'Sin pagar', pending: 'Pago en revisión', paid: 'Pagado', rejected: 'Pago rechazado', expired: 'Sin pagar', refunded: 'Pago devuelto' };
+/** State of the payment with Mercado Pago, or null if the order is paid in another way */
+export const paymentOf = (order) => (order.paymentMethod === 'Mercado Pago' ? (PAYMENT[order.payment?.status] ? order.payment.status : 'waiting') : null);
 export const statusOf = (order) => { const status = String(order.status).split('.')[1]; return STATUS[status] ? status : 'pending'; };
 
 export const isVariable = (product) => product.productType === 'ProductType.variable';

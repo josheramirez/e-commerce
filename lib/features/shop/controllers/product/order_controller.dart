@@ -1,3 +1,4 @@
+import 'package:e_commerce/features/shop/screens/payment/payment.dart';
 import 'package:e_commerce/common/widgets/success_screen/success_screen.dart';
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
 import 'package:e_commerce/data/repositories/order/order_repository.dart';
@@ -72,12 +73,14 @@ class OrderController extends GetxController {
       return;
     }
 
+    final orderId = _orderId ??= '${DateTime.now().millisecondsSinceEpoch}';
+    final paymentMethod = checkoutController.selectedPaymentMethod.value.name;
     FullScreenLoader.openLoadingDialog('Procesando tu pedido', Images.pencilAnimation);
     try {
       await orderRepository.placeOrder(
-        orderId: _orderId ??= '${DateTime.now().millisecondsSinceEpoch}',
+        orderId: orderId,
         addressId: addressId,
-        paymentMethod: checkoutController.selectedPaymentMethod.value.name,
+        paymentMethod: paymentMethod,
         expectedTotal: totalAmount,
         items: cartController.cartItems.toList(),
       );
@@ -101,6 +104,10 @@ class OrderController extends GetxController {
     ProductRepository.instance.refreshCatalog(); // The stock changed
     FullScreenLoader.stopLoading();
     cartController.clearCart();
+    if (paymentMethod == 'Mercado Pago') {
+      Get.off(() => PaymentScreen(orderId: orderId, total: totalAmount));
+      return;
+    }
     Get.off(() => SuccessScreen(
       image: Images.orderCreatedIcon,
       title: 'Pedido Realizado',
