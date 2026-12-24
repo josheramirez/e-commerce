@@ -82,6 +82,7 @@ class HomeScreen extends StatelessWidget {
                 // [POPULAR PRODUCTS]
                 Padding(
                   padding: const EdgeInsets.only(
+                    top: 5,
                     left: USizes.defaultSpace,
                     right: USizes.defaultSpace,
                     bottom: USizes.defaultSpace - 20,
