@@ -46,3 +46,10 @@ app.*.map.json
 /android
 
 /ios
+# Server
+functions/node_modules/
+
+# Passwords
+.env
+functions/.env*
+functions/.secret.local
