@@ -11,11 +11,11 @@ import 'package:e_commerce/features/shop/controllers/banner_controller.dart';
 import 'package:e_commerce/features/shop/controllers/product/product_controller.dart';
 import 'package:e_commerce/features/shop/screens/all_products/all_products.dart';
 import 'package:e_commerce/features/shop/screens/home/widgets/home_appbar.dart';
+import 'package:e_commerce/features/shop/screens/home/widgets/home_categories.dart';
 import 'package:e_commerce/features/shop/screens/home/widgets/latest_products.dart';
 import 'package:e_commerce/features/shop/screens/home/widgets/news_ticker.dart';
 import 'package:e_commerce/global_config.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
-import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -66,23 +66,34 @@ class HomeScreen extends StatelessWidget {
 
             // [BODY / banner and list of products]
             // Moved up over the empty 20px that the curved edge leaves below the header
-            SliverToBoxAdapter(child: Transform.translate(offset: const Offset(0, -20), child: Padding(
+            SliverToBoxAdapter(child: Transform.translate(offset: const Offset(0, -20), child: Column(
+              children: [
+                const SizedBox(height: 5),
+
+                // [NEWS] Full width
+                const NewsTicker(news: DummyData.news),
+                const SizedBox(height: 5),
+
+                // [SLIDER]
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: USizes.defaultSpace),
+                  child: PromoSlider(),
+                ),
+                const SizedBox(height: 20),
+
+                // [CATEGORIES]
+                const HomeCategories(),
+                const SizedBox(height: USizes.sm),
+
+                // [POPULAR PRODUCTS]
+                Padding(
                   padding: const EdgeInsets.only(
-                    top: 5,
                     left: USizes.defaultSpace,
                     right: USizes.defaultSpace,
                     bottom: USizes.defaultSpace - 20,
                   ),
                   child: Column(
                     children: [
-                      // [NEWS]
-                      const NewsTicker(news: DummyData.news),
-                      const SizedBox(height: 5),
-
-                      // [SLIDER]
-                      PromoSlider(),
-                      SizedBox(height: USizes.sm),
-
                       // Heading
                       SectionHeading(
                         title: 'Productos Populares',
@@ -118,6 +129,8 @@ class HomeScreen extends StatelessWidget {
                       }),
                     ],
                   ),
+                ),
+              ],
             ))),
           ],
       ),
@@ -186,71 +199,6 @@ class PromoSlider extends StatelessWidget {
         );
       }
     });
-  }
-}
-
-class VerticalImageText extends StatelessWidget {
-  const VerticalImageText({
-    super.key,
-    required this.image,
-    required this.title,
-    this.textColor = UColors.white,
-    this.backgroundColor = UColors.white,
-    this.onTap,
-  });
-
-  final String image, title;
-  final Color textColor;
-  final Color? backgroundColor;
-  final void Function()? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.only(right: USizes.spaceBtwItems),
-        child: Column(
-          children: [
-            // Icon
-            Container(
-              width: 56,
-              height: 56,
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(
-                color: UColors.white,
-                borderRadius: BorderRadius.circular(100),
-              ),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 0.0),
-                  child: Image(
-                    image: AssetImage(image.isEmpty ? Images.nullIcon : image),
-                    fit: BoxFit.fill,
-                    color: UColors.dark,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: USizes.spaceBtwItems / 2),
-
-            // Text
-            SizedBox(
-              width: 55,
-              child: Text(
-                title,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium!.apply(color: UColors.white),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 

@@ -1,12 +1,10 @@
 import 'dart:math';
 
-import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
-import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-/// News bar like the ones on TV, with the news moving to the left.
+/// News bar like the ones on TV, with an arcade font and the news moving to the left.
 class NewsTicker extends StatefulWidget {
   const NewsTicker({super.key, required this.news, this.speed = 45});
 
@@ -59,31 +57,31 @@ class _NewsTickerState extends State<NewsTicker> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     if (widget.news.isEmpty) return const SizedBox();
 
-    const textStyle = TextStyle(color: UColors.white, fontSize: 13, height: 1.2);
+    final colors = Theme.of(context).colorScheme;
 
     return Semantics(
       label: 'Noticias: ${widget.news.join('. ')}',
       excludeSemantics: true,
       child: RepaintBoundary(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(USizes.borderRadiusMd),
-          child: Container(
-            height: height,
-            // Lighter in dark mode, to stand out from the background
-            color: HelperFunctions.isDarkMode(context) ? UColors.darkerGrey : UColors.black,
-            // The news are repeated without end
-            child: ListView.builder(
-              controller: scrollController,
-              scrollDirection: Axis.horizontal,
-              physics: MediaQuery.disableAnimationsOf(context) ? null : const NeverScrollableScrollPhysics(),
-              itemBuilder: (_, index) => Row(
-                children: [
-                  const SizedBox(width: USizes.md),
-                  Text(widget.news[index % widget.news.length], style: textStyle),
-                  const SizedBox(width: USizes.md),
-                  const Icon(Icons.circle, size: 6, color: UColors.secondary),
-                ],
-              ),
+        child: Container(
+          height: height,
+          color: Theme.of(context).scaffoldBackgroundColor,
+          // The news are repeated without end
+          child: ListView.builder(
+            controller: scrollController,
+            scrollDirection: Axis.horizontal,
+            physics: MediaQuery.disableAnimationsOf(context) ? null : const NeverScrollableScrollPhysics(),
+            itemBuilder: (_, index) => Row(
+              children: [
+                const SizedBox(width: USizes.md),
+                Text(
+                  widget.news[index % widget.news.length],
+                  style: TextStyle(fontFamily: 'PressStart2P', fontSize: 10, color: colors.onSurface),
+                ),
+                const SizedBox(width: USizes.md),
+                // Square, like the pixels of the font
+                Container(width: 6, height: 6, color: colors.primary),
+              ],
             ),
           ),
         ),

@@ -58,7 +58,12 @@ class NavigationMenu extends StatelessWidget {
 }
 
 class NavigationController extends GetxController {
+  static NavigationController get instance => Get.find();
+
   RxInt selectedIndex = 0.obs;
+
+  // Tienda is the second screen of the menu
+  void openStore() => selectedIndex.value = 1;
 
   List<Widget> screens = [
     HomeScreen(),
