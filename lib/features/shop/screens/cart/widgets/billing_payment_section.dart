@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
 import 'package:e_commerce/features/shop/controllers/product/checkout_controller.dart';
 import 'package:e_commerce/features/shop/screens/home/home.dart';
@@ -30,7 +31,7 @@ class BillingPaymentSection extends StatelessWidget {
                 height: 40,
                 backgroundColor: dark ? UColors.light : UColors.white,
                 padding: EdgeInsets.all(5),
-                child: Image(image: AssetImage(controller.selectedPaymentMethod.value.image), fit:  BoxFit.contain),
+                child: Image(image: sizedImage(context, AssetImage(controller.selectedPaymentMethod.value.image), 60), fit:  BoxFit.contain),
               ),
               SizedBox(width: USizes.spaceBtwItems / 2),
               Text(controller.selectedPaymentMethod.value.name, style: Theme.of(context).textTheme.bodyLarge),

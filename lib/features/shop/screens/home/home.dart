@@ -11,7 +11,6 @@ import 'package:e_commerce/features/shop/controllers/banner_controller.dart';
 import 'package:e_commerce/features/shop/controllers/product/product_controller.dart';
 import 'package:e_commerce/features/shop/screens/all_products/all_products.dart';
 import 'package:e_commerce/features/shop/screens/home/widgets/home_appbar.dart';
-import 'package:e_commerce/features/shop/screens/home/widgets/home_categories.dart';
 import 'package:e_commerce/features/shop/screens/home/widgets/latest_products.dart';
 import 'package:e_commerce/features/shop/screens/home/widgets/news_ticker.dart';
 import 'package:e_commerce/global_config.dart';
@@ -68,22 +67,17 @@ class HomeScreen extends StatelessWidget {
             // Moved up over the empty 20px that the curved edge leaves below the header
             SliverToBoxAdapter(child: Transform.translate(offset: const Offset(0, -20), child: Column(
               children: [
-                const SizedBox(height: 5),
+                const SizedBox(height: 2.5),
 
                 // [NEWS] Full width
                 const NewsTicker(news: DummyData.news),
-                const SizedBox(height: 5),
+                const SizedBox(height: 2.5),
 
                 // [SLIDER]
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: USizes.defaultSpace),
                   child: PromoSlider(),
                 ),
-                const SizedBox(height: 20),
-
-                // [CATEGORIES]
-                const HomeCategories(),
-                const SizedBox(height: USizes.sm),
 
                 // [POPULAR PRODUCTS]
                 Padding(
@@ -105,6 +99,8 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                       ),
+
+                      const SizedBox(height: 6),
 
                       // Popular Products
                       Obx(() {
@@ -141,9 +137,6 @@ class HomeScreen extends StatelessWidget {
 class PromoSlider extends StatelessWidget {
   const PromoSlider({super.key});
 
-  // Width / height of the banner images, so they are not deformed
-  static const double bannerRatio = 1.615;
-
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(BannerController());
@@ -160,7 +153,6 @@ class PromoSlider extends StatelessWidget {
               options: CarouselOptions(
                 padEnds: false,
                 viewportFraction: 1,
-                aspectRatio: bannerRatio,
                 autoPlay: controller.banners.length > 1,
                 autoPlayInterval: const Duration(seconds: 5),
                 onPageChanged: (index, _) =>
@@ -169,7 +161,7 @@ class PromoSlider extends StatelessWidget {
               items: controller.banners
                   .map(
                     (banner) => RoundedImage(
-                      fit: BoxFit.cover,
+                      fit: BoxFit.fill,
                       width: double.infinity,
                       imageUrl: banner.imageUrl,
                       isNetworkImage: GlobalConfig.instance.isNetworkImage,
@@ -178,7 +170,7 @@ class PromoSlider extends StatelessWidget {
                   )
                   .toList(),
             ),
-            SizedBox(height: 12),
+            SizedBox(height: 7.5),
 
             // Its own Obx, so changing the dots doesn't rebuild the moving carousel
             Obx(() => Row(
@@ -238,7 +230,9 @@ class SectionHeading extends StatelessWidget {
                   overlayColor: Colors.transparent,
                   padding: EdgeInsets.symmetric(horizontal: 0.0, vertical: 0.0),
                   // Without the default width, the text lines up with the cards
-                  minimumSize: const Size(0, 40),
+                  minimumSize: const Size(0, 36),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.standard,
                 ),
                 onPressed: onPressed, 
                 child: 

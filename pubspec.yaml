@@ -112,13 +112,12 @@ flutter:
     - assets/animations/
     - assets/logo/                                                          
     - assets/product_market/
-    - .env
     - assets/fonts/OFL.txt
 
   fonts:
-    - family: PressStart2P
+    - family: VT323
       fonts:
-        - asset: assets/fonts/PressStart2P-Regular.ttf
+        - asset: assets/fonts/VT323-Regular.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

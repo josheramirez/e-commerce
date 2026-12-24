@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
 import 'package:e_commerce/features/shop/controllers/product/checkout_controller.dart';
 import 'package:e_commerce/features/shop/models/payment_method_model.dart';
@@ -28,7 +29,7 @@ class PaymentTitle extends StatelessWidget {
         height: 40,
         backgroundColor: HelperFunctions.isDarkMode(context) ? UColors.light : UColors.white,
         padding: const EdgeInsets.all(USizes.sm),
-        child: Image(image: AssetImage(paymentMethod.image), fit: BoxFit.contain),
+        child: Image(image: sizedImage(context, AssetImage(paymentMethod.image), 60), fit: BoxFit.contain),
       ),
       title: Text(paymentMethod.name),
       trailing: const Icon(Iconsax.arrow_right_3_copy),

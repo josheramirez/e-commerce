@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/features/authentication/controllers/login/login_controller.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/images.dart';
@@ -24,7 +25,7 @@ class SocialButtons extends StatelessWidget {
           child: IconButton(
             onPressed: () => controller.googleSignIn(),
             icon: Image(
-              image: AssetImage(Images.googleIcon),
+              image: sizedImage(context, AssetImage(Images.googleIcon), USizes.iconMd),
               height: USizes.iconMd,
               width: USizes.iconMd,
             ),

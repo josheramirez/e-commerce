@@ -4,7 +4,7 @@ import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-/// News bar like the ones on TV, with an arcade font and the news moving to the left.
+/// News bar like the ones on TV, with a retro pixel font and the news moving to the left.
 class NewsTicker extends StatefulWidget {
   const NewsTicker({super.key, required this.news, this.speed = 45});
 
@@ -33,11 +33,32 @@ class _NewsTickerState extends State<NewsTicker> with SingleTickerProviderStateM
     }
   }
 
+  /// Scroll of the screen that contains the bar
+  ScrollPosition? screenScroll;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Without movement if the user turned off animations on the device. The news can be swiped
-    final animate = !MediaQuery.disableAnimationsOf(context);
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position != screenScroll) {
+      screenScroll?.removeListener(onScreenScroll);
+      screenScroll = position?..addListener(onScreenScroll);
+    }
+    updateTicker();
+  }
+
+  /// Waits for the frame to be drawn, because until then the bar is in its old position
+  void onScreenScroll() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) updateTicker();
+    });
+  }
+
+  /// The news only move while the bar can be seen, to save work
+  void updateTicker() {
+    final box = context.findRenderObject();
+    final onScreen = box is! RenderBox || !box.hasSize || box.localToGlobal(Offset.zero).dy > -height;
+    final animate = onScreen && !MediaQuery.disableAnimationsOf(context);
     if (animate && !ticker.isActive) {
       lastTick = Duration.zero;
       ticker.start();
@@ -48,6 +69,7 @@ class _NewsTickerState extends State<NewsTicker> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    screenScroll?.removeListener(onScreenScroll);
     ticker.dispose();
     scrollController.dispose();
     super.dispose();
@@ -65,6 +87,7 @@ class _NewsTickerState extends State<NewsTicker> with SingleTickerProviderStateM
       child: RepaintBoundary(
         child: Container(
           height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           color: Theme.of(context).scaffoldBackgroundColor,
           // The news are repeated without end
           child: ListView.builder(
@@ -76,7 +99,7 @@ class _NewsTickerState extends State<NewsTicker> with SingleTickerProviderStateM
                 const SizedBox(width: USizes.md),
                 Text(
                   widget.news[index % widget.news.length],
-                  style: TextStyle(fontFamily: 'PressStart2P', fontSize: 10, color: colors.onSurface),
+                  style: TextStyle(fontFamily: 'VT323', fontSize: 16, fontStyle: FontStyle.italic, height: 1, color: colors.onSurface),
                 ),
                 const SizedBox(width: USizes.md),
                 // Square, like the pixels of the font

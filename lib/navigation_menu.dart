@@ -1,4 +1,5 @@
 
+import 'package:e_commerce/common/layout/lazy_indexed_stack.dart';
 import 'package:e_commerce/features/personalization/screens/settings/settings.dart';
 
 import 'package:e_commerce/features/shop/screens/store/store.dart';
@@ -19,7 +20,9 @@ class NavigationMenu extends StatelessWidget {
     final dark = HelperFunctions.isDarkMode(context);
     
     return Scaffold(
-      body: Obx(() => controller.screens[controller.selectedIndex.value]),
+      body: Obx(
+        () => LazyIndexedStack(index: controller.selectedIndex.value, children: controller.screens),
+      ),
       bottomNavigationBar: Obx(
         () => NavigationBar(
           elevation: 0,
@@ -58,12 +61,7 @@ class NavigationMenu extends StatelessWidget {
 }
 
 class NavigationController extends GetxController {
-  static NavigationController get instance => Get.find();
-
   RxInt selectedIndex = 0.obs;
-
-  // Tienda is the second screen of the menu
-  void openStore() => selectedIndex.value = 1;
 
   List<Widget> screens = [
     HomeScreen(),
