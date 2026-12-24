@@ -53,6 +53,9 @@ class USizes{
   // Grid view spacing
   static const double gridViewSpacing = 16.0;
 
+  // Content below the app bar in the Inicio and Cuenta headers
+  static const double headerContentHeight = 76.0;
+
   // Card Sizes
   static const double homePrimaryHeaderHeight = 320.0; // 320
   static const double storePrimaryHeaderHeight = 170.0; // 170

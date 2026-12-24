@@ -1,4 +1,5 @@
 
+import 'package:e_commerce/common/layout/lazy_indexed_stack.dart';
 import 'package:e_commerce/features/personalization/screens/settings/settings.dart';
 
 import 'package:e_commerce/features/shop/screens/store/store.dart';
@@ -19,12 +20,13 @@ class NavigationMenu extends StatelessWidget {
     final dark = HelperFunctions.isDarkMode(context);
     
     return Scaffold(
-      body: Obx(() => controller.screens[controller.selectedIndex.value]),
+      body: Obx(
+        () => LazyIndexedStack(index: controller.selectedIndex.value, children: controller.screens),
+      ),
       bottomNavigationBar: Obx(
         () => NavigationBar(
           elevation: 0,
           backgroundColor: dark? UColors.dark : UColors.light,
-          indicatorColor: dark? UColors.white.withValues(alpha: 0.1): UColors.black.withValues(alpha: 0.1),
           selectedIndex: controller.selectedIndex.value,
           onDestinationSelected: (index) {
             controller.selectedIndex.value = index;

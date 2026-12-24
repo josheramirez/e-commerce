@@ -43,7 +43,6 @@ class UserModel{
 
     String camelCaseUsername = "$firstName$lastName";
     String usernameWithPrefix = "cwt_$camelCaseUsername";
-    print("usernameWithPrefix : $usernameWithPrefix");
     return usernameWithPrefix;
   }
 

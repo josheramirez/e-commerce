@@ -1,3 +1,4 @@
+import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -15,7 +16,7 @@ class RatingAndShare extends StatelessWidget {
         // Ratting
         Row(
           children: [
-            const Icon(Iconsax.star, color: Colors.amber, size: 24),
+            const Icon(Iconsax.star, color: UColors.secondary, size: 24),
             SizedBox(width: USizes.spaceBtwItems / 2),
             Text.rich(
               TextSpan(

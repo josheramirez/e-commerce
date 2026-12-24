@@ -25,7 +25,7 @@ class _UserAddressScreenState extends State<UserAddressScreen> {
       
       // Button
       floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.blue,
+        backgroundColor: UColors.primary,
         onPressed: () => Get.to(() => AddNewAddressScreen()),
         child: Icon(Iconsax.add_copy, color: UColors.white),
       ),

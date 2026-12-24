@@ -73,6 +73,26 @@ class ProductRepository extends GetxController {
     }
   }
 
+  // Get the latest products by date. Products without a date are not included
+  Future<List<ProductModel>> getLatestProducts({int limit = 10}) async {
+    try {
+      final snapshot = await _db
+          .collection('Products')
+          .orderBy('date', descending: true)
+          .limit(limit)
+          .get();
+      return snapshot.docs
+          .map((document) => ProductModel.fromSnapshot(document))
+          .toList();
+    } on FirebaseException catch (e) {
+      throw UFirebaseException(e.code).message;
+    } on PlatformException catch (e) {
+      throw UPlatformException(e.code).message;
+    } catch (e) {
+      throw 'Something went wrong. Please try again';
+    }
+  }
+
   // Get limited All featured products
   Future<List<ProductModel>> getAllFeaturedProducts() async {
     try {

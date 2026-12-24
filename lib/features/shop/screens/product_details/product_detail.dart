@@ -156,7 +156,7 @@ class ProductDetailScreen extends StatelessWidget {
                               overlayColor: dark ? null : null,
                             ),
                             SizedBox(width: 7,),
-                            BrandTitleWithVerifiedIcon(
+                            BrandTitleWithLogo(
                               title: product.brand != null
                                   ? product.brand!.name
                                   : '',
@@ -180,7 +180,7 @@ class ProductDetailScreen extends StatelessWidget {
                       child: ElevatedButton(
                         onPressed: () => Get.to(() => CartScreen()),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue, // Button background color
+                          backgroundColor: UColors.primary, // Button background color
                           foregroundColor: Colors.white, // Text and icon color
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(

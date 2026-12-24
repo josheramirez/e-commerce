@@ -35,12 +35,17 @@ class CartItemModel{
     };
   }
 
+  /// The product photos are now WebP: carts and orders saved before have the old file name
+  static String? _currentImage(String? image) => image != null && image.startsWith('assets/products/')
+      ? image.replaceFirst(RegExp(r'\.(jpe?g|png)$', caseSensitive: false), '.webp')
+      : image;
+
   factory CartItemModel.fromJson(Map<String, dynamic> json){
     return CartItemModel(
         productId: json['productId'],
         title: json['title'],
         price: json['price'],
-        image: json['image'],
+        image: _currentImage(json['image']),
         quantity: json['quantity'],
         variationId: json['variationId'],
         brandName: json['brandName'],

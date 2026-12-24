@@ -50,16 +50,13 @@ class AuthenticationRepository extends GetxController {
         // Initialize User Specific Storage
         await LocalStorage.init(user.uid);
 
-        Get.off(() => NavigationMenu());
+        // offAll, because off() does nothing if the address is already /NavigationMenu
+        Get.offAll(() => NavigationMenu());
       } else {
-        Get.off(() => VerifyEmailScreen(email: _auth.currentUser?.email));
+        Get.offAll(() => VerifyEmailScreen(email: _auth.currentUser?.email));
       }
     } else {
       // Local Storage
-      if (kDebugMode) {
-        print('=== GET STORAGE Auth Repo ===');
-        print(deviceStorage.read('isFirstTime'));
-      }
       deviceStorage.writeIfNull('isFirstTime', true);
 
       deviceStorage.read('isFirstTime') != true
@@ -112,7 +109,7 @@ class AuthenticationRepository extends GetxController {
     } on PlatformException catch (e) {
       throw UPlatformException(e.code).message;
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
       throw 'Something went wrong, Please try again';
     }
   }
@@ -181,16 +178,13 @@ class AuthenticationRepository extends GetxController {
   // GoogleAuthentication - GOOGLE
   Future<UserCredential?> signInWithGoogle() async {
     try {
-      print('In AUthenticationRepository.signInWithGoogle');
       // Trigger the authentication flow
       final GoogleSignInAccount? userAccount = await GoogleSignIn().signIn();
 
-      print('pass GoogleSignInAccount? userAccount');
       // Obtain the auth details from the request
       final GoogleSignInAuthentication? googleAuth =
           await userAccount?.authentication;
 
-      print('GoogleSignInAuthentication? googleAuth');
       // Create new Credential
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth?.accessToken,
@@ -208,7 +202,7 @@ class AuthenticationRepository extends GetxController {
     } on PlatformException catch (e) {
       throw UPlatformException(e.code).message;
     } catch (e) {
-      if (kDebugMode) print('Something is went wrong: $e');
+      debugPrint('Something is went wrong: $e');
       return null;
     }
   }
@@ -218,8 +212,6 @@ class AuthenticationRepository extends GetxController {
     try {
       // await GoogleSignIn().signOut();
       await FirebaseAuth.instance.signOut();
-      print("LOGOUT...");
-      print(FirebaseAuth.instance.currentUser);
       Get.offAll(() => const LoginScreen());
     } on FirebaseAuthException catch (e) {
       throw UFirebaseAuthException(e.code).message;

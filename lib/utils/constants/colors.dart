@@ -4,8 +4,14 @@ class UColors{
 
   UColors._();
 
-  // Primary Color
-  static const Color primary = Color(0xFF0857A0);
+  // Inicio header gradient: red to amber
+  static const Color headerRed = Color(0xFFD80404);
+  static const Color secondary = Color(0xFFFDB81A);
+
+  // Main color: between the two header colors, closer to the red
+  static const Color primary = Color(0xFFDE1F07);
+  // Darker tone of the main color, for small text on a white background
+  static const Color primaryDark = Color(0xFFC01E05);
 
   // Text colors
   static const Color textPrimary = Color(0xFF333333);
@@ -17,7 +23,7 @@ class UColors{
   static const Color dark = Color(0xFF272727);
 
   // Button colors
-  static const Color buttonPrimary = Color(0xFF0857A0);
+  static const Color buttonPrimary = primary;
   static const Color buttonDisabled = Color(0xFFC4C4C4);
 
   // Border colors
@@ -30,7 +36,7 @@ class UColors{
   static const Color warning = Color(0xFFF57C00);
   static const Color info = Color(0xFF1976D2);
 
-  static const Color yellow = Color(0xFFFFE24B);
+  static const Color yellow = secondary;
 
   // Neutral Shades
   static const Color black = Color(0xFF232323);

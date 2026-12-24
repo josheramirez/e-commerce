@@ -94,7 +94,8 @@ class LoginController extends GetxController {
       // Google Authentication
       final userCredentials = await AuthenticationRepository.instance.signInWithGoogle();
 
-print('serCredentials?.user: ${userCredentials!.user?.uid}');
+      // The user closed the Google window
+      if (userCredentials == null) throw 'Inicio de sesión cancelado';
 
 
       // Save User Record
@@ -118,7 +119,7 @@ print('serCredentials?.user: ${userCredentials!.user?.uid}');
     try {
       return await FirebaseAuth.instance.signInWithPopup(googleProvider);
     } catch (e) {
-      print("Sign-in failed: $e");
+      debugPrint("Sign-in failed: $e");
       return null;
     }
   }

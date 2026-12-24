@@ -1,3 +1,7 @@
+import 'dart:math';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +33,15 @@ class RoundedImage extends StatelessWidget {
   final VoidCallback? onPressed;
   final double borderRadius;
 
+  double _decodeSide(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    // Without a width the image is inside a grid card, about half the screen
+    final shownWidth = width == null ? screenWidth / 2 : min(width!, screenWidth);
+    final side = max(shownWidth, height ?? 0.0);
+    // "cover" crops the image, so it needs some extra pixels to stay sharp
+    return fit == BoxFit.cover ? side * 1.5 : side;
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +59,14 @@ class RoundedImage extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: applyImageRadius? BorderRadius.circular(borderRadius) : BorderRadius.zero,
-          child: Image(image: isNetworkImage ? NetworkImage(imageUrl) : AssetImage(imageUrl) as ImageProvider ,fit: fit),
+          child: Image(
+            image: sizedImage(
+              context,
+              isNetworkImage ? CachedNetworkImageProvider(imageUrl) : AssetImage(imageUrl) as ImageProvider,
+              _decodeSide(context),
+            ),
+            fit: fit,
+          ),
         ),
       ),
     );

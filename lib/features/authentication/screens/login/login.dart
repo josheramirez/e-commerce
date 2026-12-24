@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/common/widgets/login_signup/form_divider.dart';
 import 'package:e_commerce/common/widgets/login_signup/social_buttons.dart';
 import 'package:e_commerce/features/authentication/controllers/login/login_controller.dart';
@@ -45,8 +46,10 @@ class LoginScreen extends StatelessWidget {
                     Center(
                       child: Image(
                         height: 170,
-                        image: AssetImage(
-                          dark ? Images.logoAppWhite : Images.logoAppBlack,
+                        image: sizedImage(
+                          context,
+                          AssetImage(dark ? Images.logoAppWhite : Images.logoAppBlack),
+                          170,
                         ),
                       ),
                     ),
@@ -147,10 +150,6 @@ class LoginScreen extends StatelessWidget {
                             // backgroundColor: Colors.indigo,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.0),
-                              side: const BorderSide(
-                                color: Colors.blueGrey,
-                                width: 1.5,
-                              ), // Change your radius here
                             ),
                             // fixedSize: const Size(120, 30),
                             // padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 5.0) ,// Size(width, height)
@@ -185,10 +184,6 @@ class LoginScreen extends StatelessWidget {
                             // backgroundColor: Colors.indigo,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.0),
-                              side: const BorderSide(
-                                color: Colors.blueGrey,
-                                width: 1.5,
-                              ), // Change your radius here
                             ),
                             // fixedSize: const Size(120, 30),
                             // padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 5.0) ,// Size(width, height)

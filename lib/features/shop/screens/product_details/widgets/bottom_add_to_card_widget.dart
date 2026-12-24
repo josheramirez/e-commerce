@@ -64,7 +64,7 @@ class BottomAddToCard extends StatelessWidget {
                 SizedBox(width: USizes.spaceBtwItems),
                 UCircularIcon(
                   icon: Iconsax.add_copy,
-                  backgroundColor: UColors.black,
+                  backgroundColor: UColors.primary,
                   width: 40,
                   height: 40,
                   color: UColors.white,
@@ -79,7 +79,7 @@ class BottomAddToCard extends StatelessWidget {
                   : () => controller.addToCart(product),
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.all(USizes.md),
-                backgroundColor: Colors.black,     // Button background color
+                backgroundColor: UColors.primary,     // Button background color
                 foregroundColor: Colors.white,    // Text and icon color
                 
                 disabledBackgroundColor: Colors.grey.shade300,

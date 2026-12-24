@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -20,7 +21,6 @@ class UserRepository extends GetxController {
   Future<void> saveUserRecord(UserModel user) async{
     try{
       await _db.collection("Users").doc(user.id).set(user.toJson());
-      print("usuario guardado");
     } on FirebaseException catch(e){
       throw UFirebaseException(e.code).message;
     } on FormatException catch(_){
@@ -28,7 +28,7 @@ class UserRepository extends GetxController {
     } on PlatformException catch(e){
       throw UPlatformException(e.code).message;
     } catch (e) {
-      print('error $e');
+      debugPrint('error $e');
       throw 'Something went wrong, Please try again';
     }
   }
@@ -118,7 +118,7 @@ class UserRepository extends GetxController {
     } on PlatformException catch(e){
       throw UPlatformException(e.code).message;
     } catch (e) {
-      print(e.toString());
+      debugPrint(e.toString());
       throw 'Something went wrong, Please try again $e';
     }
   }

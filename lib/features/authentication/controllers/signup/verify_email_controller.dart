@@ -32,7 +32,6 @@ class VerifyEmailController extends GetxController {
   // Timer to automatically redirect on Email Verification
   setTimerForAutoRedirect(){
     Timer.periodic(Duration(seconds: 1), (timer) async {
-      print("in setTimerForAutoRedirect");
       await FirebaseAuth.instance.currentUser?.reload();
       final user = FirebaseAuth.instance.currentUser;
       if(user?.emailVerified ?? false){

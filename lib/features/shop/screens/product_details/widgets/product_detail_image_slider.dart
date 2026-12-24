@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_image.dart';
@@ -65,7 +66,7 @@ class ProductImageSlider extends StatelessWidget {
                         // Image.asset(image)
                         ClipRRect(
                           borderRadius: BorderRadius.circular(16.0), // Adjust corner roundness here
-                          child: Image.asset(image),
+                          child: Image(image: sizedImage(context, AssetImage(image), 400)),
                         ),
                         
                     );

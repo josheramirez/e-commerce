@@ -13,7 +13,7 @@ class URatingBarIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RatingBarIndicator(
-      itemBuilder: (_,  __) => Icon(Iconsax.star, color: UColors.primary),
+      itemBuilder: (_,  __) => Icon(Iconsax.star, color: UColors.secondary),
       rating: rating,
       itemSize: 20,
       unratedColor: UColors.grey,

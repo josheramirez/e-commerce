@@ -17,7 +17,6 @@ class UPrimaryHeaderContainer extends StatelessWidget {
       clipper: UCustomRounderEdges(),
       child: Container(
         // height: UDeviceHelper.getScreenHeight(context) * 0.4,
-        color: Colors.green,
         child: Stack(
           children: [
             Container(
@@ -28,9 +27,8 @@ class UPrimaryHeaderContainer extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                   const Color(0xffd80404),
-                   const Color(0xfffdb81a)
-                   
+                    UColors.headerRed,
+                    UColors.secondary,
                   ],
                 )
               ),

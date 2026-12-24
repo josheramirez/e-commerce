@@ -4,145 +4,90 @@ import 'package:e_commerce/common/widgets/commmo_shapes/containers/circular_cont
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/primary_header_container.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_image.dart';
 import 'package:e_commerce/common/widgets/products/product_cards/product_card_vertical.dart';
-import 'package:e_commerce/common/widgets/shimmer/horizontal_product_shimmer.dart';
 import 'package:e_commerce/common/widgets/shimmer/shimmer_effect.dart';
 import 'package:e_commerce/common/widgets/shimmer/vertical_product_shimmer.dart';
+import 'package:e_commerce/dummy_data.dart';
 import 'package:e_commerce/features/shop/controllers/banner_controller.dart';
 import 'package:e_commerce/features/shop/controllers/product/product_controller.dart';
-import 'package:e_commerce/features/shop/models/product_model.dart';
 import 'package:e_commerce/features/shop/screens/all_products/all_products.dart';
 import 'package:e_commerce/features/shop/screens/home/widgets/home_appbar.dart';
-import 'package:e_commerce/features/shop/screens/home/widgets/home_categories.dart';
+import 'package:e_commerce/features/shop/screens/home/widgets/latest_products.dart';
+import 'package:e_commerce/features/shop/screens/home/widgets/news_ticker.dart';
 import 'package:e_commerce/global_config.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
-import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
-import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final dark = HelperFunctions.isDarkMode(context);
     final controller = Get.put(ProductController());
-    RxString searchText = ''.obs;
-    // RxBool searchResponse = false.obs;
 
     return Scaffold(
       // backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
+      body: CustomScrollView(
+          slivers: [
             // [HEADER]
-            UPrimaryHeaderContainer(
+            SliverToBoxAdapter(child: UPrimaryHeaderContainer(
               child: Column(
                 children: [
                   // [APP BAR]
                   HomeAppbar(),
-                  // SizedBox(height: USizes.spaceBtwSections / 2),
 
-                  // SeachContainer(text: "Search in Store"),
-
-                  // [SEARCH BAR]
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: USizes.defaultSpace,
-                    ),
-                    child: Container(
-                      // color: Colors.white,
-                      decoration: BoxDecoration(
-                        color: dark? UColors.dark : UColors.white,
-                        borderRadius: BorderRadius.circular(
-                          USizes.cardRadiusLg,
-                        ),
-                        border: null,
-                      ),
-                      child: TextFormField(
-                        decoration: InputDecoration(
-                          prefixIcon: Icon(Iconsax.search_normal_1_copy),
-                          contentPadding: EdgeInsets.symmetric(
-                            vertical: 20.0,
-                            horizontal: 10,
-                          ), // Adjust height here
-                          border: OutlineInputBorder(),
-                          hintText: 'Buscar',
-                          hintStyle: TextStyle(
-                            color: UColors
-                                .darkGrey, // Change this to your preferred color
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12.0),
-                            borderSide: BorderSide(
-                              color: Colors.grey,
-                              width: 1.0,
-                            ),
-                          ),
-                          // The border color when the field IS focused 🌟
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12.0),
-                            borderSide: BorderSide(
-                              color: Colors.grey,
-                              width: 1.0,
-                            ),
+                  // [LATEST PRODUCTS]
+                  // Same height as the profile card, so both headers match
+                  Container(
+                    height: USizes.headerContentHeight,
+                    padding: const EdgeInsets.symmetric(horizontal: USizes.defaultSpace),
+                    alignment: Alignment.centerLeft,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Nuevos Productos',
+                          style: Theme.of(context).textTheme.labelLarge!.copyWith(
+                            color: UColors.white,
+                            height: 1.2,
                           ),
                         ),
-                        onChanged: (value) => searchText.value = value,
-                      ),
+                        const LatestProducts(),
+                      ],
                     ),
                   ),
-                  SizedBox(height: 20),
-
-                  // [CATEGORIES]
-                  // Obx(() {
-                  //   if (searchText.value.isEmpty ||
-                  //       searchText.value.length < 3) {
-                  //     return Padding(
-                  //       padding: const EdgeInsets.only(
-                  //         left: USizes.defaultSpace,
-                  //       ),
-                  //       child: Column(
-                  //         children: [
-                  //           // Heading
-                  //           SectionHeading(
-                  //             title: 'Categorias',
-                  //             showActionButton: false,
-                  //             textColor: UColors.white,
-                  //           ),
-                  //           SizedBox(height: USizes.spaceBtwSections / 2),
-
-                  //           // Categories
-                  //           HomeCategories(),
-                  //         ],
-                  //       ),
-                  //     );
-                  //   }
-                  //   return SizedBox(height: 0);
-                  // }),
                   SizedBox(height: USizes.spaceBtwSections),
                 ],
               ),
-            ),
+            )),
 
             // [BODY / banner and list of products]
-            Obx(() {
-              if (searchText.value.isEmpty || searchText.value.length < 3) {
-                return Padding(
+            // Moved up over the empty 20px that the curved edge leaves below the header
+            SliverToBoxAdapter(child: Transform.translate(offset: const Offset(0, -20), child: Column(
+              children: [
+                const SizedBox(height: 2.5),
+
+                // [NEWS] Full width
+                const NewsTicker(news: DummyData.news),
+                const SizedBox(height: 2.5),
+
+                // [SLIDER]
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: USizes.defaultSpace),
+                  child: PromoSlider(),
+                ),
+
+                // [POPULAR PRODUCTS]
+                Padding(
                   padding: const EdgeInsets.only(
-                    top: USizes.defaultSpace / 2,
                     left: USizes.defaultSpace,
                     right: USizes.defaultSpace,
-                    bottom: USizes.defaultSpace,
+                    bottom: USizes.defaultSpace - 20,
                   ),
                   child: Column(
                     children: [
-                      // [SLIDER]
-                      PromoSlider(),
-                      SizedBox(height: USizes.spaceBtwSections / 2),
-
                       // Heading
                       SectionHeading(
                         title: 'Productos Populares',
@@ -154,7 +99,8 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: USizes.spaceBtwItems / 2),
+
+                      const SizedBox(height: 6),
 
                       // Popular Products
                       Obx(() {
@@ -179,72 +125,10 @@ class HomeScreen extends StatelessWidget {
                       }),
                     ],
                   ),
-                );
-              }
-              return
-              // SizedBox(height: 0);
-              FutureBuilder(
-                future: ProductController.intance.getAllProducts(),
-                builder: ((context, snapshot) {
-                  const loader = HorizontalProductShimmer();
-
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return loader;
-                  }
-                  if (!snapshot.hasData ||
-                      snapshot.data == null ||
-                      snapshot.data!.isEmpty) {
-                    return const Center(child: Text('No Hay Datos'));
-                  }
-                  if (snapshot.hasError)
-                    return const Center(child: Text('Hubo un error.'));
-
-                  // Records Found !
-                  final products = snapshot.data!;
-
-                  final filteredProducts = products
-                      .where(
-                        (product) => product.title.toLowerCase().contains(
-                          searchText.value.toLowerCase(),
-                        ),
-                      )
-                      .toList();
-
-                  // Create a copy so you don't mess up the original list order
-                  List<ProductModel> randomItems = List.from(products)
-                    ..shuffle();
-
-                  // Select the first 3 items from the shuffled list
-                  List<ProductModel> selection = randomItems.take(6).toList();
-
-                  return filteredProducts.isNotEmpty
-                      ? GridLayout(
-                          itemCount: filteredProducts.length,
-                          itemBuilder: (_, index) => ProductCardVertical(
-                            product: filteredProducts[index],
-                          ),
-                        )
-                      : Column(
-                          // crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(left: 10),
-                              child: Text('Sin Resultados...'),
-                            ),
-
-                            GridLayout(
-                              itemCount: selection.length,
-                              itemBuilder: (_, index) => ProductCardVertical(
-                                product: selection[index],
-                              ),
-                            ),
-                          ],
-                        );
-                }),
-              );
-            }),
+                ),
+              ],
+            ))),
           ],
-        ),
       ),
     );
   }
@@ -269,6 +153,8 @@ class PromoSlider extends StatelessWidget {
               options: CarouselOptions(
                 padEnds: false,
                 viewportFraction: 1,
+                autoPlay: controller.banners.length > 1,
+                autoPlayInterval: const Duration(seconds: 5),
                 onPageChanged: (index, _) =>
                     controller.updatePageIndicator(index),
               ),
@@ -284,92 +170,27 @@ class PromoSlider extends StatelessWidget {
                   )
                   .toList(),
             ),
-            SizedBox(height: USizes.spaceBtwItems),
+            SizedBox(height: 7.5),
 
-            // Obx(() =>
-            Row(
+            // Its own Obx, so changing the dots doesn't rebuild the moving carousel
+            Obx(() => Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 for (int i = 0; i < controller.banners.length; i++)
                   UCircularContainer(
                     width: 20,
                     height: 5,
-                    margin: EdgeInsets.only(right: 10),
+                    margin: EdgeInsets.symmetric(horizontal: 4),
                     backgroundColor: controller.carouselCurrentIndex.value == i
                         ? UColors.primary
                         : Colors.grey,
                   ),
               ],
-            ),
-            // ),
+            )),
           ],
         );
       }
     });
-  }
-}
-
-class VerticalImageText extends StatelessWidget {
-  const VerticalImageText({
-    super.key,
-    required this.image,
-    required this.title,
-    this.textColor = UColors.white,
-    this.backgroundColor = UColors.white,
-    this.onTap,
-  });
-
-  final String image, title;
-  final Color textColor;
-  final Color? backgroundColor;
-  final void Function()? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.only(right: USizes.spaceBtwItems),
-        child: Column(
-          children: [
-            // Icon
-            Container(
-              width: 56,
-              height: 56,
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(
-                color: UColors.white,
-                borderRadius: BorderRadius.circular(100),
-              ),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 0.0),
-                  child: Image(
-                    image: AssetImage(image.isEmpty ? Images.nullIcon : image),
-                    fit: BoxFit.fill,
-                    color: UColors.dark,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: USizes.spaceBtwItems / 2),
-
-            // Text
-            SizedBox(
-              width: 55,
-              child: Text(
-                title,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium!.apply(color: UColors.white),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 
@@ -408,6 +229,10 @@ class SectionHeading extends StatelessWidget {
                 style: TextButton.styleFrom(
                   overlayColor: Colors.transparent,
                   padding: EdgeInsets.symmetric(horizontal: 0.0, vertical: 0.0),
+                  // Without the default width, the text lines up with the cards
+                  minimumSize: const Size(0, 36),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.standard,
                 ),
                 onPressed: onPressed, 
                 child: 

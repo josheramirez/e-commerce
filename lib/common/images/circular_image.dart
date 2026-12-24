@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:e_commerce/common/widgets/shimmer/shimmer_effect.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
@@ -58,7 +61,7 @@ class CircularImage extends StatelessWidget {
               :
               Image(
                 fit: fit,
-                image: AssetImage(image),
+                image: sizedImage(context, AssetImage(image), max(width, height) * 1.5),
                 color: overlayColor,
               ),
           )

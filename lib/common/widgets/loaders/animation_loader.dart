@@ -1,7 +1,7 @@
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
+import 'package:lottie/lottie.dart' deferred as lottie;
 
 // A widget for displaying an animated loading indicator with optional text and action button
 class AnimationLoaderWidget extends StatelessWidget {
@@ -29,7 +29,7 @@ class AnimationLoaderWidget extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Lottie.asset(animation, width: MediaQuery.of(context).size.width * 0.8),
+          _Animation(asset: animation, side: MediaQuery.of(context).size.width * 0.8),
           SizedBox(height: USizes.defaultSpace),
           Text(text, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
           SizedBox(height: USizes.defaultSpace),
@@ -49,6 +49,35 @@ class AnimationLoaderWidget extends StatelessWidget {
             : SizedBox(),
         ],
       ),
+    );
+  }
+}
+
+/// Lottie (.json) or animated image. On the web, the Lottie library is only downloaded
+/// the first time it is needed, so it doesn't delay the start of the app.
+class _Animation extends StatefulWidget {
+  const _Animation({required this.asset, required this.side});
+
+  final String asset;
+  final double side;
+
+  @override
+  State<_Animation> createState() => _AnimationState();
+}
+
+class _AnimationState extends State<_Animation> {
+  late final bool isLottie = widget.asset.endsWith('.json');
+  late final Future<void>? library = isLottie ? lottie.loadLibrary() : null;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isLottie) return Image.asset(widget.asset, width: widget.side);
+
+    return FutureBuilder(
+      future: library,
+      builder: (_, snapshot) => snapshot.connectionState == ConnectionState.done && !snapshot.hasError
+          ? lottie.Lottie.asset(widget.asset, width: widget.side)
+          : SizedBox.square(dimension: widget.side),
     );
   }
 }

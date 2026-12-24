@@ -18,7 +18,6 @@ class VariationController extends GetxController {
 
 
   void getAttributesMap(ProductModel product){
-    print('GETATTRIBUTEMAP');
     attributesMap.clear();
     selectedAttributes.clear();
     attributesMap.addAll(product.productAttributes!.map((attribute) => attribute.name!));
@@ -26,9 +25,6 @@ class VariationController extends GetxController {
 
   // Selected Attribute and Variation
   void onAttributeSelected(ProductModel product, attributeName, attributeValue){
-    print('ONATTRIBUTESELECTED');
-    print('attributeName: $attributeName');
-    print('attributeValue: $attributeValue');
 
     // if (attributesMap.isEmpty) {
     //   attributesMap.addAll(product.productAttributes!.map((attribute) => attribute.name!));
@@ -40,14 +36,12 @@ class VariationController extends GetxController {
     selectedAttributes[attributeName] = attributeValue;
     this.selectedAttributes[attributeName] = attributeValue;
 
-    print('selectedAttributes: $selectedAttributes');
 
     final selectedVariation = product.productVariations!.firstWhere(
       (variation) => isSameAttributeValues(variation.attributeValues, selectedAttributes),
       orElse: () => ProductVariationModel.empty(),
     );
 
-     print('selectedVariation: ${selectedVariation.toJson()}');
 
 
     // Show the selected Variation image as a Main Image
@@ -108,7 +102,6 @@ class VariationController extends GetxController {
       .map((variation) => variation.attributeValues[attributeName])
       .toSet();
 
-    print('availableVariationAttributeValues: $availableVariationAttributeValues for attribute: $attributeName');
     return availableVariationAttributeValues;
   }
 
@@ -129,40 +122,29 @@ class VariationController extends GetxController {
   }
 
   void disableOption(ProductModel product, attributeName, attributeValue){
-    print('DISABLE OPTION');
     var otherAttributes = product.productAttributes?.where((attribute) => attribute.name != attributeName);
 
-    for (var element in otherAttributes!) {
-      print('ATRIBUTTE ${element.toJson()}');
-    }
     
     for (var attribute in otherAttributes!) {
       final thisAttributeName = attribute.name;
       final thisAttributeValues = attribute.values;
 
-      print('this attribute value check ${attribute.name}');
 
       final attributeOptions = product.productVariations?.where(
         (variation) => variation.attributeValues[attributeName] == attributeValue 
         // && variation.attributeValues[attribute.name] == thisAttributeValue
       ).map((variation) => variation.attributeValues[attribute.name]).toSet();
         
-      print('attributeOptions $attributeOptions');
 
        final difference =  thisAttributeValues?.toSet().difference(attributeOptions!).toList();
-       print('ATRIBUTTE $attributeName');
-       print('diferences $difference');
       
       if(difference != null && difference.isNotEmpty){
         for (var value in difference) {
-          print('DISABLE OPTION $attributeName: $attributeValue with ${attribute.name}: $value');
-          final disabledOption = '$attributeName:$attributeValue:${attribute.name}:$value';
 
           bool duplicateValue = false;
 
           disabledOptions.forEach(( option) {
             if (option['$attributeName'] == attributeValue && option['${attribute.name}'] == value) {
-              print('DISABLED OPTION ALREADY EXISTS: $disabledOption');
               duplicateValue = true;
               return;
             }
@@ -186,14 +168,11 @@ class VariationController extends GetxController {
           // });
 
           
-          print('DISABLED OPTION: disabledOptions: $disabledOptions');
 
           // for (var disabledOption in disabledOptions) {
           //   print(disabledOption.toString() == '{Color: Cyan, Model: Con Microfono}');
           // }
         }
-      }else{
-        print('NO DIFFERENCE');
       }
 
     }

@@ -30,7 +30,7 @@ class SingleAddress extends StatelessWidget {
           width: double.infinity,
           showBorder: true,
           backgroundColor: selectedAddress
-              ? Colors.blue.withValues(alpha: 0.5)
+              ? UColors.secondary.withValues(alpha: 0.3)
               : Colors.transparent,
           borderColor: selectedAddress
               ? Colors.transparent

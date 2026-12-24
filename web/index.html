@@ -33,6 +33,17 @@
 
   <title>e_commerce</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Files needed to start: requested now, instead of one after another -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preload" href="main.dart.js" as="script">
+  <link rel="preload" href="assets/FontManifest.json" as="fetch" crossorigin>
+  <!-- Same version that firebase_core uses (firebaseJsVersion). If it changes and this doesn't,
+       the app still works, but these files are downloaded twice -->
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.9.1/firebase-storage.js">
   
   
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">

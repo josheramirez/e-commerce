@@ -1,5 +1,6 @@
 import 'package:e_commerce/common/layout/grid_layout.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
+import 'package:e_commerce/common/widgets/empty_state/empty_state.dart';
 import 'package:e_commerce/common/widgets/icons/circular_icons.dart';
 import 'package:e_commerce/common/widgets/products/product_cards/product_card_vertical.dart';
 import 'package:e_commerce/common/widgets/shimmer/vertical_product_shimmer.dart';
@@ -25,36 +26,38 @@ class WishlistScreen extends StatelessWidget {
           // UCircularIcon(icon: Iconsax.add_copy, onPressed: () => Get.to(HomeScreen())),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(USizes.defaultSpace),
-
-          child: Obx(
+      body: CustomScrollView(
+        slivers: [
+          Obx(
             () => FutureBuilder(
-              future: controller.getFavoriteProducts(), 
-              builder: (context, snapshot){
-            
-                const loader = VerticalProductShimmer(itemCount: 6);
-            
-                if (snapshot.connectionState == ConnectionState.waiting) {return loader;}
-                if (!snapshot.hasData || snapshot.data == null || snapshot.data!.isEmpty) {
-                  return const Center(child: Text('No Hay Datos'));
+              future: controller.getFavoriteProducts(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const SliverPadding(
+                    padding: EdgeInsets.all(USizes.defaultSpace),
+                    sliver: SliverToBoxAdapter(child: VerticalProductShimmer(itemCount: 6)),
+                  );
                 }
-                if (snapshot.hasError) return const Center(child: Text('Hubo un error.'));
-                 
-                // Record Found !
-                final products = snapshot.data!;
-                 
-                return GridLayout(
-                  itemCount: products.length,
-                  itemBuilder: (_, index) => ProductCardVertical(
-                    product: products[index],
+                if (snapshot.hasError) {
+                  return const SliverToBoxAdapter(child: Center(child: Text('Hubo un error.')));
+                }
+
+                final products = snapshot.data ?? [];
+                if (products.isEmpty) {
+                  return const SliverFillRemaining(hasScrollBody: false, child: EmptyState());
+                }
+
+                return SliverPadding(
+                  padding: const EdgeInsets.all(USizes.defaultSpace),
+                  sliver: SliverGridLayout(
+                    itemCount: products.length,
+                    itemBuilder: (_, index) => ProductCardVertical(product: products[index]),
                   ),
                 );
-              }
+              },
             ),
           ),
-        ),
+        ],
       ),
     );
   }

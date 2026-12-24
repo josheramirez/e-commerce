@@ -56,8 +56,6 @@ class UserController extends GetxController{
         profileLoading.value = true;
         final user = await userRepository.fetchUserDetails();
         this.user(user);
-              print('user: ${user.toJson()}');
-              print('profileLoading.value: ${profileLoading.value}');
       } catch (e) {
         user(UserModel.empty());
       } finally{
@@ -74,22 +72,15 @@ class UserController extends GetxController{
       // Refresh user record
       await fetchUserRecord();
       
-      print('user.value.id.isEmpty: ${user.value.id.isEmpty}');
 
       if(user.value.id.isEmpty){
         if (userCredentials != null) {
           // Convert Name to First and Last Name
-          print('userCredentials.user!.displayName ${userCredentials.user!.displayName}');
-print('userCredentials.user ${userCredentials.user!}');
-print('userCredentials ${userCredentials}');
-print('userCredentials ${userCredentials.additionalUserInfo!.profile?['given_name']}');
-print('userCredentials ${userCredentials.additionalUserInfo!.profile?['family_name']}');
 
           final nameParts = UserModel.nameParts(userCredentials.user!.displayName ?? '');
           // final username = UserModel.generateUsername(userCredentials.user!.displayName ?? '');
 
 
-print('nameParts : $nameParts');
 // print('username : ${username.toString()}');
 
           // Map Data
@@ -103,7 +94,6 @@ print('nameParts : $nameParts');
             profilePicture: userCredentials.user!.photoURL ?? ''
           );
 
-          print('user este: ${user.toJson()}');
 
           // Save user Data
           await UserRepository.instance.saveUserRecord(user);
@@ -267,7 +257,6 @@ print('nameParts : $nameParts');
       // }
 
       }else {
-        print('movil_plattaform');
         final image = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 70, maxHeight: 512, maxWidth: 512);
         
         if (image != null) {
@@ -282,7 +271,6 @@ print('nameParts : $nameParts');
           user.value.profilePicture = imageUrl;
           user.refresh();
 
-          print('user nuevo valor : ${user.value.toJson()}');
           
           Loaders.successSnackBar(title: 'Congratulations', message: 'Your Profile Image has been updated');
         }
