@@ -1,5 +1,6 @@
 /* Colors of the app (lib/utils/constants/colors.dart) */
-@font-face { font-family: VT323; src: url(VT323-Regular.ttf); font-display: swap; }
+/* The same font customers see in the app */
+@font-face { font-family: Roboto; src: url(fonts/roboto.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 :root {
   color-scheme: light dark;
   --bg: #f7f5f3; --surface: #fff; --text: #2b2625; --muted: #6b6360; --line: #e4dedb; --hover: #f3efec;
@@ -42,7 +43,7 @@ summary { cursor: pointer; padding: 6px 0; color: var(--red-text); font-weight: 
 .shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
 aside { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--line); overflow-y: auto; }
 .brand { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: linear-gradient(100deg, #d80404 35%, #f08a10); color: #fff; }
-.brand img { width: 40px; height: 40px; object-fit: contain; } .brand strong { font: 25px/1 VT323, monospace; }
+.brand img { width: 40px; height: 40px; object-fit: contain; } .brand strong { font-size: 18px; line-height: 1.1; }
 nav { display: flex; flex-direction: column; gap: 2px; padding: 12px 10px; flex: 1; }
 nav a { display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 9px; color: inherit; text-decoration: none; }
 nav a:hover { background: var(--hover); } nav a[aria-current] { background: var(--red-soft); color: var(--red-text); font-weight: 600; }
@@ -93,7 +94,7 @@ dialog footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12
 
 .login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
 .login form { width: min(380px, 100%); display: flex; flex-direction: column; gap: 13px; padding: 0 24px 22px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
-.login .brand { margin: 0 -24px 6px; justify-content: center; padding: 16px; } .login .brand img { width: 56px; height: 56px; } .login .brand strong { font-size: 32px; } .login h1 { font-size: 20px; } .login form > h1:first-child { margin-top: 22px; }
+.login .brand { margin: 0 -24px 6px; justify-content: center; padding: 16px; } .login .brand img { width: 56px; height: 56px; } .login .brand strong { font-size: 24px; } .login h1 { font-size: 20px; } .login form > h1:first-child { margin-top: 22px; }
 #toast { position: fixed; left: 50%; bottom: 24px; z-index: 9; max-width: min(520px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 10px; background: #2b2625; color: #fff; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .18s; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); } #toast.error { background: #a91a05; }
 
