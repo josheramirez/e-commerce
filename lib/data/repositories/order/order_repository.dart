@@ -10,6 +10,9 @@ import 'package:get/get.dart';
 /// The real price, stock and weight of a product of the cart
 typedef CurrentItem = ({String productId, String variationId, double price, int stock, int weight});
 
+/// [checkoutUrl] is only given when the order can be paid
+typedef PaymentInfo = ({PaymentStatus status, Uri? checkoutUrl});
+
 /// The order was not created because a price or the stock changed
 class CartChanged implements Exception {
   CartChanged(this.items);
@@ -88,6 +91,29 @@ class OrderRepository extends GetxController {
     } catch (e) {
       debugPrint('Place order: $e');
       throw 'No se pudo hacer el pedido. Inténtalo de nuevo.';
+    }
+  }
+
+  /// Prepares the payment of an order with Mercado Pago
+  Future<PaymentInfo> startPayment(String orderId) => _payment('startPayment', orderId);
+
+  /// Asks if an order was paid
+  Future<PaymentInfo> checkPayment(String orderId) => _payment('checkPayment', orderId);
+
+  Future<PaymentInfo> _payment(String function, String orderId) async {
+    try {
+      final result = await FirebaseFunctions.instanceFor(region: 'southamerica-west1')
+          .httpsCallable(function, options: HttpsCallableOptions(timeout: const Duration(seconds: 30)))
+          .call<dynamic>({'orderId': orderId});
+      final url = Uri.tryParse('${result.data['checkoutUrl'] ?? ''}');
+      return (
+        status: PaymentStatus.fromName(result.data['status']),
+        checkoutUrl: url != null && url.isScheme('https') ? url : null,
+      );
+    } catch (e) {
+      debugPrint('$function: $e');
+      if (e is FirebaseFunctionsException && const {'invalid-argument', 'unauthenticated'}.contains(e.code)) throw e.message!;
+      throw 'No se pudo conectar con Mercado Pago. Tu pedido está guardado: inténtalo de nuevo.';
     }
   }
 

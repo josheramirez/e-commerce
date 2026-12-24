@@ -4,10 +4,11 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
-import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import nodemailer from 'nodemailer';
 import { InvalidOrder, PAYMENT_METHODS, orderEmail, priceOrder, readLines } from './order.js';
+import { MERCADO_PAGO, attemptKey, cancelPayment, createPayment, getPayment, paymentRequest, paymentStatus, validSignature } from './payment.js';
 import { orderWeight, shippingCost } from './shipping.js';
 import { ROLES, STATUSES, restock, roleOf } from './staff.js';
 
@@ -73,6 +74,90 @@ export const placeOrder = onCall(async ({ auth, data }) => {
     });
     return { orderId, totalAmount: order.total };
   });
+});
+
+// ---------- Mercado Pago
+
+// Set with: firebase functions:secrets:set MP_ACCESS_TOKEN   (and MP_WEBHOOK_SECRET)
+const mpToken = defineSecret('MP_ACCESS_TOKEN');
+const mpWebhookSecret = defineSecret('MP_WEBHOOK_SECRET');
+
+/**
+ * Asks Mercado Pago for a payment and saves its state in the order. Payments/{id of Mercado Pago} says which order it is.
+ * Returns the order, or null if the payment is not of this store.
+ */
+async function syncPayment(id) {
+  const link = await db.collection('Payments').doc(id).get();
+  if (!link.exists) return null;
+  const payment = await getPayment(mpToken.value().trim(), id);
+  const ref = db.doc(link.get('order'));
+  return db.runTransaction(async (transaction) => {
+    const order = (await transaction.get(ref)).data();
+    if (!order) return null;
+    const status = paymentStatus(payment, order);
+    if (!status) {
+      logger.error('Payment not recognized', { id, status: payment.status, paid: payment.total_paid_amount });
+      return order;
+    }
+    // An old attempt doesn't change the current one, unless it was the one that was paid
+    const saved = order.payment ?? {};
+    if (saved.status === status && saved.id === id) return order;
+    if (saved.id !== id && (status !== 'paid' || saved.status === 'paid')) {
+      if (status === 'paid') logger.error('Order paid twice', { id, other: saved.id, order: order.id });
+      return order;
+    }
+    const changed = { ...saved, id, status, ...(status === 'paid' && { paidAt: new Date() }) };
+    transaction.update(ref, { payment: changed });
+    return { ...order, payment: changed };
+  });
+}
+
+const paymentInfo = (order) => ({
+  status: order.payment?.status ?? 'waiting',
+  checkoutUrl: order.payment?.status === 'waiting' ? order.payment.checkoutUrl : null,
+});
+
+async function readOwnOrder(auth, data) {
+  if (!auth) throw new HttpsError('unauthenticated', 'Debes iniciar sesión para pagar.');
+  if (!isId(data?.orderId)) throw new HttpsError('invalid-argument', 'El pedido no es válido.');
+  const ref = db.doc(`Users/${auth.uid}/Orders/${data.orderId}`);
+  const order = (await ref.get()).data();
+  if (order?.paymentMethod !== MERCADO_PAGO) throw new HttpsError('invalid-argument', 'Este pedido no se paga con Mercado Pago.');
+  return { ref, order: (order.payment?.id && await syncPayment(order.payment.id)) || order };
+}
+
+/** Address of Mercado Pago to pay an order. A rejected or expired payment is replaced by a new one. */
+export const startPayment = onCall({ secrets: [mpToken] }, async ({ auth, data }) => {
+  const { ref, order } = await readOwnOrder(auth, data);
+  if (order.payment && !['rejected', 'expired'].includes(order.payment.status)) return paymentInfo(order);
+  if (order.status === 'OrderStatus.cancelled') throw new HttpsError('invalid-argument', 'Este pedido está cancelado.');
+  const email = auth.token.email ?? order.customerEmail;
+  if (!email) throw new HttpsError('invalid-argument', 'Tu cuenta no tiene correo. Agrégalo para pagar con Mercado Pago.');
+
+  const attempt = (order.payment?.attempt ?? 0) + 1;
+  const created = await createPayment(mpToken.value().trim(), paymentRequest(order, email), attemptKey(auth.uid, order.id, attempt));
+  const payment = { id: created.id, status: 'waiting', checkoutUrl: created.checkout_url, attempt };
+  await db.batch().set(db.collection('Payments').doc(created.id), { order: ref.path }).update(ref, { payment }).commit();
+  return paymentInfo({ payment });
+});
+
+/** For the app, when the customer comes back from Mercado Pago */
+export const checkPayment = onCall({ secrets: [mpToken] }, async ({ auth, data }) => paymentInfo((await readOwnOrder(auth, data)).order));
+
+/** Notifications of Mercado Pago. They only say that something changed: the state is always asked to its API. */
+export const mercadoPagoWebhook = onRequest({ secrets: [mpToken, mpWebhookSecret] }, async (request, response) => {
+  const id = request.query['data.id'];
+  const valid = validSignature({
+    signature: request.get('x-signature'), requestId: request.get('x-request-id'), dataId: id, secret: mpWebhookSecret.value().trim(),
+  });
+  if (!valid) { response.sendStatus(401); return; }
+  try {
+    if (isId(id)) await syncPayment(id);
+    response.sendStatus(200);
+  } catch (error) {
+    logger.error('Notification of Mercado Pago', { id, message: error.message });
+    response.sendStatus(500); // It is sent again later
+  }
 });
 
 // ---------- Admin panel (admin/)
@@ -146,7 +231,7 @@ export const manageUser = onCall(async ({ auth, data }) => {
 });
 
 /** Changes the state of an order. Cancelling returns the stock, and can't be undone. */
-export const updateOrder = onCall(async ({ auth, data }) => {
+export const updateOrder = onCall({ secrets: [mpToken] }, async ({ auth, data }) => {
   requireRole(auth, 'owner', 'worker');
   const { userId, orderId, status, deliveryDate = null } = data ?? {};
   if (!isId(userId) || !isId(orderId) || !STATUSES.includes(status)) throw new HttpsError('invalid-argument', 'El pedido no es válido.');
@@ -154,7 +239,7 @@ export const updateOrder = onCall(async ({ auth, data }) => {
   if (date && Number.isNaN(date.getTime())) throw new HttpsError('invalid-argument', 'La fecha no es válida.');
 
   const ref = db.doc(`Users/${userId}/Orders/${orderId}`);
-  await db.runTransaction(async (transaction) => {
+  const payment = await db.runTransaction(async (transaction) => {
     const order = await transaction.get(ref);
     if (!order.exists) throw new HttpsError('not-found', 'El pedido ya no existe.');
     if (order.get('status') === 'OrderStatus.cancelled') throw new HttpsError('failed-precondition', 'El pedido está cancelado.');
@@ -170,7 +255,14 @@ export const updateOrder = onCall(async ({ auth, data }) => {
       updatedBy: auth.token.email ?? auth.uid,
       updatedAt: FieldValue.serverTimestamp(),
     });
+    return order.get('payment');
   });
+  if (status === 'cancelled' && payment?.status === 'waiting') {
+    // So the customer can't pay it any more. If they are paying right now, the panel shows it as paid.
+    await cancelPayment(mpToken.value().trim(), payment.id, attemptKey(userId, orderId, `cancel-${payment.attempt}`))
+      .then(() => syncPayment(payment.id))
+      .catch((error) => logger.error('Payment not cancelled', { id: payment.id, message: error.message }));
+  }
   return {};
 });
 

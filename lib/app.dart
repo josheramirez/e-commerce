@@ -1,4 +1,5 @@
 import 'package:e_commerce/bindings/general_bindings.dart';
+import 'package:e_commerce/common/layout/system_buttons_area.dart';
 import 'package:e_commerce/common/widgets/loaders/loading_screen.dart';
 import 'package:e_commerce/routes/app_routes.dart';
 import 'package:e_commerce/utils/theme/theme.dart';
@@ -46,6 +47,7 @@ class App extends StatelessWidget {
       darkTheme: AppTheme.darkTheme,
       initialBinding: GeneralBindings(),
       getPages: AppRoutes.pages,
+      builder: (_, child) => SystemButtonsArea(child: child!),
       home: const LoadingScreen(),
     );
   }

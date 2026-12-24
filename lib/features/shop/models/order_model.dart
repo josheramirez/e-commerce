@@ -6,6 +6,18 @@ import '../../../utils/helpers/helper_functions.dart';
 import '../../personalization/models/address_model.dart';
 import 'cart_item_model.dart';
 
+/// State of a payment with Mercado Pago (functions/payment.js)
+enum PaymentStatus {
+  waiting,
+  pending,
+  paid,
+  rejected,
+  expired,
+  refunded;
+
+  static PaymentStatus fromName(dynamic name) => values.asNameMap()[name] ?? waiting;
+}
+
 class OrderModel{
   final String id;
   final String userId;
@@ -17,6 +29,9 @@ class OrderModel{
   final DateTime? deliveryDate;
   final List<CartItemModel> items;
 
+  /// Null if the order is not paid with Mercado Pago
+  final PaymentStatus? payment;
+
   OrderModel({
     required this.id,
     this.userId = '',
@@ -26,7 +41,8 @@ class OrderModel{
     required this.orderDate,
     this.paymentMethod = 'Paypal',
     this.address,
-    this.deliveryDate
+    this.deliveryDate,
+    this.payment,
   });
 
   String get formattedOrderDate => HelperFunctions.getFormattedDate(orderDate);
@@ -40,6 +56,19 @@ class OrderModel{
     OrderStatus.delivered => 'Entregado',
     OrderStatus.cancelled => 'Cancelado',
   };
+
+  String? get paymentText => switch (payment) {
+    null => null,
+    PaymentStatus.waiting || PaymentStatus.expired => 'Sin pagar',
+    PaymentStatus.pending => 'Pago en revisión',
+    PaymentStatus.paid => 'Pagado',
+    PaymentStatus.rejected => 'Pago rechazado',
+    PaymentStatus.refunded => 'Pago devuelto',
+  };
+
+  bool get canBePaid =>
+      status == OrderStatus.pending &&
+      const {PaymentStatus.waiting, PaymentStatus.expired, PaymentStatus.rejected}.contains(payment);
 
   Map<String, dynamic> toJson(){
     return {
@@ -71,6 +100,7 @@ class OrderModel{
         address: data['address'] == null ? null : AddressModel.fromMap(data['address']),
         deliveryDate: (data['deliveryDate'] as Timestamp?)?.toDate(),
         items: [for (final item in data['items'] ?? const []) CartItemModel.fromJson(item)],
+        payment: data['paymentMethod'] == 'Mercado Pago' ? PaymentStatus.fromName((data['payment'] as Map?)?['status']) : null,
     );
   }
 }

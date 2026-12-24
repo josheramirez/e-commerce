@@ -1,6 +1,7 @@
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
 import 'package:e_commerce/common/widgets/loaders/animation_loader.dart';
 import 'package:e_commerce/features/shop/controllers/product/order_controller.dart';
+import 'package:e_commerce/features/shop/screens/payment/payment.dart';
 import 'package:e_commerce/navigation_menu.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/images.dart';
@@ -72,13 +73,21 @@ class OrdersListItems extends StatelessWidget {
                               order.orderStatusText,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.bodyLarge!.apply(color: Theme.of(context).colorScheme.primary, fontWeightDelta: 1)),
+                            if (order.paymentText != null) Text(order.paymentText!, style: Theme.of(context).textTheme.labelMedium),
                             Text(order.formattedOrderDate, style: Theme.of(context).textTheme.bodyLarge),
                           ],
                         ),
                       ),
             
-                      // Icon
-                      IconButton(onPressed: (){}, icon: Icon(Iconsax.arrow_right_3_copy, size: USizes.iconSm)),
+                      // Payment
+                      if (order.canBePaid)
+                        ElevatedButton(
+                          onPressed: () => Get.to(() => PaymentScreen(orderId: order.id, total: order.totalAmount)),
+                          style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: USizes.md, vertical: USizes.sm)),
+                          child: const Text('Pagar'),
+                        )
+                      else
+                        IconButton(onPressed: (){}, icon: Icon(Iconsax.arrow_right_3_copy, size: USizes.iconSm)),
                     ],
                   ),
                   SizedBox(height: USizes.spaceBtwItems),

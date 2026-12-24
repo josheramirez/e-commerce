@@ -49,5 +49,9 @@
             <action android:name="intent.action.VIEW" />
             <data android:scheme="https" android:host="wa.me" />
         </intent>
+        <!-- To open Mercado Pago inside the app -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
     </queries>
 </manifest>

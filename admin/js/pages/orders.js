@@ -1,6 +1,6 @@
 import { callServer } from '../firebase.js';
 import { Badge, Dialog, Empty, Field, Page, Select, Thumb, confirmDialog, formatDate, html, matches, money, pending, useAction, useState } from '../ui.js';
-import { STATUS, statusOf, useOrders } from '../data.js';
+import { PAYMENT, STATUS, paymentOf, statusOf, useOrders } from '../data.js';
 
 const PERIODS = [['30', 'Últimos 30 días'], ['90', 'Últimos 90 días'], ['365', 'Último año'], ['3650', 'Todos']];
 
@@ -9,7 +9,7 @@ export const OrderTable = ({ orders, onOpen }) => html`<div class="table"><table
   <tbody>${orders.map((o) => html`<tr key=${o.path}>
     <td><button class="link" onClick=${() => onOpen(o)}>${o.id}</button></td>
     <td>${o.address?.Name || '—'}<small>${o.customerEmail}</small></td>
-    <td class="date">${formatDate(o.orderDate?.toDate(), true)}</td><td class="num">${money(o.totalAmount)}</td>
+    <td class="date">${formatDate(o.orderDate?.toDate(), true)}</td><td class="num">${money(o.totalAmount)}${paymentOf(o) && html`<small>${PAYMENT[paymentOf(o)]}</small>`}</td>
     <td><${Badge} type=${statusOf(o)}>${STATUS[statusOf(o)]}<//></td></tr>`)}</tbody></table></div>`;
 
 export function Orders() {
@@ -64,7 +64,8 @@ export function OrderDialog({ order, onClose }) {
 
   return html`<${Dialog} title=${`Pedido ${order.id}`} onClose=${onClose} dirty=${dirty} wide>
     <form onSubmit=${save}><div class="body">
-      <p class="muted">${formatDate(order.orderDate?.toDate(), true)} · ${order.paymentMethod}</p>
+      <p class="muted">${formatDate(order.orderDate?.toDate(), true)} · ${order.paymentMethod}${paymentOf(order) && html` · <strong>${PAYMENT[paymentOf(order)]}</strong>`}</p>
+      ${order.payment?.id && html`<p class="muted">Pago ${order.payment.id}${order.payment.paidAt && `, recibido el ${formatDate(order.payment.paidAt.toDate(), true)}`}</p>`}
       <ul class="rows">${(order.items ?? []).map((item, i) => html`<li key=${i}><${Thumb} src=${item.image} />
         <span>${item.title}<small>${Object.entries(item.selectedVariation ?? {}).map(([k, v]) => `${k}: ${v}`).join(', ')}</small></span>
         <span>${item.quantity} × ${money(item.price)}</span><strong>${money(item.quantity * item.price)}</strong></li>`)}</ul>
@@ -74,7 +75,7 @@ export function OrderDialog({ order, onClose }) {
         ${[address.Street, address.City ?? address.city, address.State, address.PostalCode, address.Country].filter(Boolean).join(', ')}<br />
         ${phone}${link && html` · <a href=${link} target="_blank" rel="noreferrer">WhatsApp</a>`}
         ${order.customerEmail && html`<br /><a href=${`mailto:${order.customerEmail}`}>${order.customerEmail}</a>`}</p></section>
-      ${cancelled ? html`<p><${Badge} type="cancelled">Cancelado<//> Los productos volvieron al stock.</p>` : html`<div class="grid no-print">
+      ${cancelled ? html`<p><${Badge} type="cancelled">Cancelado<//> Los productos volvieron al stock.${paymentOf(order) === 'paid' && ' El cliente ya pagó: devuelve el dinero desde tu cuenta de Mercado Pago.'}</p>` : html`<div class="grid no-print">
         <${Field} label="Estado"><${Select} value=${status} onChange=${setStatus} options=${Object.entries(STATUS)} /><//>
         <${Field} label="Fecha de entrega" hint="El cliente la ve en Mis Pedidos"><input type="date" value=${date} onInput=${(e) => setDate(e.target.value)} /><//></div>`}
       ${order.updatedBy && html`<p class="muted no-print">Último cambio: ${order.updatedBy}, ${formatDate(order.updatedAt?.toDate(), true)}</p>`}
