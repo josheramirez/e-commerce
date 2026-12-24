@@ -15,10 +15,11 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 class ProductImageSlider extends StatelessWidget {
   const ProductImageSlider({
-    super.key, required this.product,
+    super.key, required this.product, this.height = 400,
   });
 
   final ProductModel product;
+  final double height;
   
   @override
   Widget build(BuildContext context) {
@@ -37,7 +38,7 @@ class ProductImageSlider extends StatelessWidget {
               
               // Main Large Image
               SizedBox(
-                height: 400,
+                height: height,
                 child: Padding(
                   padding: const EdgeInsets.all(USizes.productImageRadius * 2),
                   child: Center(child: Obx((){
@@ -47,7 +48,7 @@ class ProductImageSlider extends StatelessWidget {
                       child: 
                         ClipRRect(
                           borderRadius: BorderRadius.circular(16.0), // Adjust corner roundness here
-                          child: Image(image: sizedImage(context, appImage(image), 400)),
+                          child: Image(image: sizedImage(context, appImage(image), height)),
                         ),
                         
                     );

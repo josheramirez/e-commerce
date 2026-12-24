@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ class UAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.leadingIcon,
     this.actions,
     this.leadingOnPressed,
+    this.maxWidth = double.infinity,
   });
 
   final Widget? title;
@@ -19,11 +21,14 @@ class UAppBar extends StatelessWidget implements PreferredSizeWidget {
   final IconData? leadingIcon;
   final List<Widget>? actions;
   final VoidCallback? leadingOnPressed;
+  /// To line up the title with the content on wide windows
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
     final dark = HelperFunctions.isDarkMode(context);
-    return Padding(
+    return PagePadding(
+      maxWidth: maxWidth,
       padding: const EdgeInsets.only(
         top: 5,
         bottom: 10,

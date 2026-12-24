@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/circular_image.dart';
 import 'package:e_commerce/common/layout/grid_layout.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
@@ -37,6 +38,7 @@ class StoreScreen extends StatelessWidget {
     return Scaffold(
       // [APP BAR]
       appBar: UAppBar(
+        maxWidth: USizes.pageWidth,
         title: Text('Tienda', style: Theme.of(context).textTheme.headlineMedium),
         actions: [CardCounterIcon(iconColor: dark ? Colors.white : Colors.black)],
       ),
@@ -46,7 +48,14 @@ class StoreScreen extends StatelessWidget {
         children: [
           const _SearchRow(),
           const SizedBox(height: USizes.sm),
-          const _CategoryChips(),
+          // Lined up with the search on computers
+          if (isWideScreen(context))
+            const PagePadding(
+              maxWidth: USizes.pageWidth,
+              child: Align(alignment: Alignment.centerLeft, heightFactor: 1, child: _CategoryChips()),
+            )
+          else
+            const _CategoryChips(),
           Expanded(
             child: CustomScrollView(
               controller: controller.scrollController,
@@ -70,7 +79,8 @@ class _SearchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = StoreController.instance;
 
-    return Padding(
+    return PagePadding(
+      maxWidth: USizes.pageWidth,
       padding: const EdgeInsets.only(left: USizes.defaultSpace, right: USizes.defaultSpace / 2),
       child: Row(
         children: [
@@ -164,7 +174,8 @@ class _ResultsBar extends StatelessWidget {
     return Obx(() {
       final count = controller.visibleProducts.length;
 
-      return Padding(
+      return PagePadding(
+        maxWidth: USizes.pageWidth,
         padding: const EdgeInsets.symmetric(horizontal: USizes.defaultSpace),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -207,7 +218,7 @@ class _ProductsGrid extends StatelessWidget {
 
     return Obx(() {
       if (controller.isLoading.value) {
-        return const SliverPadding(
+        return const SliverPagePadding(
           padding: EdgeInsets.symmetric(horizontal: USizes.defaultSpace),
           sliver: SliverToBoxAdapter(child: VerticalProductShimmer()),
         );
@@ -223,7 +234,7 @@ class _ProductsGrid extends StatelessWidget {
         );
       }
 
-      return SliverPadding(
+      return SliverPagePadding(
         padding: const EdgeInsets.fromLTRB(USizes.defaultSpace, 0, USizes.defaultSpace, USizes.defaultSpace),
         sliver: SliverGridLayout(
           itemCount: products.length,

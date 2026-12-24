@@ -41,6 +41,7 @@ class App extends StatelessWidget {
     // );
 
     return GetMaterialApp(
+      title: 'La Copiachina', // Name of the browser tab
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.system,
       theme: AppTheme.lightTheme,

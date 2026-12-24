@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
 import 'package:e_commerce/features/authentication/controllers/signup/verify_email_controller.dart';
@@ -35,13 +36,14 @@ class VerifyEmailScreen extends StatelessWidget {
         ],
       ),
       body: SingleChildScrollView(
-        child: Padding(
+        child: PagePadding(
+          maxWidth: USizes.formWidth,
           padding: EdgeInsets.all(USizes.defaultSpace),
           child: Column(
             children: [
               
               // Image
-              Image(image: sizedImage(context, AssetImage(Images.mailSentImage), HelperFunctions.screenWidth()), width: HelperFunctions.screenWidth() * 0.6),
+              Image(image: sizedImage(context, AssetImage(Images.mailSentImage), HelperFunctions.screenWidth()), width: HelperFunctions.pictureWidth(0.6)),
               SizedBox(height: USizes.spaceBtwItems),
 
               // Title and subtitle

@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/circular_image.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/primary_header_container.dart';
@@ -34,11 +35,12 @@ class SettingsScreen extends StatelessWidget {
               child: Column(
                 children: [
                   UAppBar(
+                    maxWidth: USizes.contentWidth,
                     title: Text(TextsSpanish.accountSectionName, style: Theme.of(context).textTheme.headlineMedium!.apply(color: UColors.white)),
                   ),
 
                   // User Profile Card
-                  ListTile(
+                  PagePadding(child: ListTile(
                     minTileHeight: USizes.headerContentHeight,
                     leading: 
                         Obx(() {
@@ -52,14 +54,14 @@ class SettingsScreen extends StatelessWidget {
                       onPressed: () => Get.to(() => ProfileScreen()),
                       icon: Icon(Iconsax.edit_copy, color: UColors.white),
                     ),
-                  ),
+                  )),
                   SizedBox(height: USizes.spaceBtwSections),
                 ],
               ),
             ),
 
             // Body
-            Padding(
+            PagePadding(
               padding: EdgeInsets.all(USizes.defaultSpace),
               child: Column(
                 children: [

@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_image.dart';
 import 'package:e_commerce/common/widgets/products/product_cards/product_card_horizontal.dart';
@@ -26,7 +27,8 @@ class SubCategoriesScreen extends StatelessWidget {
       appBar: UAppBar(title: Text(category.name), showBackArrow: true),
       
       body: SingleChildScrollView(
-        child: Padding(
+        child: PagePadding(
+          maxWidth: USizes.pageWidth,
           padding: EdgeInsets.all(USizes.defaultSpace),
           child: Column(
             children: [

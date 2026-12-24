@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/features/personalization/controllers/update_name_controller.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
@@ -19,7 +20,8 @@ class ChangeNameScreen extends StatelessWidget {
         showBackArrow: true,
         title: Text('Cambiar Nombre', style: Theme.of(context).textTheme.headlineSmall),
       ),
-      body: Padding(
+      body: PagePadding(
+          maxWidth: USizes.formWidth,
         padding: EdgeInsets.all(USizes.defaultSpace),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

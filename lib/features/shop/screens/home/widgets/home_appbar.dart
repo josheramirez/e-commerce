@@ -4,6 +4,7 @@ import 'package:e_commerce/common/widgets/shimmer/shimmer_effect.dart';
 import 'package:e_commerce/data/repositories/user/user_repository.dart';
 import 'package:e_commerce/features/personalization/controllers/user_controller.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
+import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -15,6 +16,7 @@ class HomeAppbar extends StatelessWidget {
     final controller = Get.put(UserController());
     
     return UAppBar(
+      maxWidth: USizes.pageWidth,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/features/personalization/controllers/address_controller.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
@@ -44,7 +45,7 @@ class CheckoutScreen extends StatelessWidget {
       appBar: UAppBar(showBackArrow: true, title: Text('Pedido', style: Theme.of(context).textTheme.headlineSmall)),
       
       body: SingleChildScrollView(
-        child: Padding(
+        child: PagePadding(
           // padding: EdgeInsets.all(USizes.defaultSpace),
           padding: EdgeInsets.only(
             top: 0,
@@ -93,7 +94,7 @@ class CheckoutScreen extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: Padding(
+      bottomNavigationBar: PagePadding(
         // padding: const EdgeInsets.all(USizes.defaultSpace),
          padding: const EdgeInsets.only(
                 top: USizes.defaultSpace / 2,

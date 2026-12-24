@@ -53,6 +53,13 @@ class USizes{
   // Grid view spacing
   static const double gridViewSpacing = 16.0;
 
+  // Wide windows (computers): from this width the menu is at the side
+  static const double wideScreen = 900.0;
+  // Widest that the content gets
+  static const double pageWidth = 1200.0; // products
+  static const double contentWidth = 760.0; // lists: cart, orders, account
+  static const double formWidth = 480.0; // login and other short forms
+
   // Content below the app bar in the Inicio and Cuenta headers
   static const double headerContentHeight = 76.0;
 

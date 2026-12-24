@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/products/sortable_products/sortable_products.dart';
 import 'package:e_commerce/common/widgets/shimmer/vertical_product_shimmer.dart';
@@ -18,7 +19,7 @@ class BrandProducts extends StatelessWidget {
     return Scaffold(
       appBar: UAppBar(title: Text(brand.name),showBackArrow: true),
       body: CustomScrollView(
-        slivers: [SliverPadding(
+        slivers: [SliverPagePadding(
           padding: const EdgeInsets.all(USizes.defaultSpace),
           sliver: SliverMainAxisGroup(
             slivers: [

@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/layout/grid_layout.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/empty_state/empty_state.dart';
@@ -21,6 +22,7 @@ class WishlistScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: UAppBar(
+        maxWidth: USizes.pageWidth,
         title: Text('Favoritos', style: Theme.of(context).textTheme.headlineMedium),
         actions: [
           // UCircularIcon(icon: Iconsax.add_copy, onPressed: () => Get.to(HomeScreen())),
@@ -33,7 +35,7 @@ class WishlistScreen extends StatelessWidget {
               future: controller.getFavoriteProducts(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const SliverPadding(
+                  return const SliverPagePadding(
                     padding: EdgeInsets.all(USizes.defaultSpace),
                     sliver: SliverToBoxAdapter(child: VerticalProductShimmer(itemCount: 6)),
                   );
@@ -47,7 +49,7 @@ class WishlistScreen extends StatelessWidget {
                   return const SliverFillRemaining(hasScrollBody: false, child: EmptyState());
                 }
 
-                return SliverPadding(
+                return SliverPagePadding(
                   padding: const EdgeInsets.all(USizes.defaultSpace),
                   sliver: SliverGridLayout(
                     itemCount: products.length,

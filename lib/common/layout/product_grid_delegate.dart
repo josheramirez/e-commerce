@@ -6,7 +6,10 @@ import 'package:flutter/rendering.dart';
 /// Grid for product cards: a square photo with the title, brand and price below.
 /// Two columns on phones and more on wide screens.
 class ProductGridDelegate extends SliverGridDelegate {
-  const ProductGridDelegate();
+  const ProductGridDelegate({this.itemHeight});
+
+  /// Without it, the items are as tall as a product card
+  final double? itemHeight;
 
   /// Height of the card below the photo
   static const double infoHeight = 122;
@@ -23,10 +26,10 @@ class ProductGridDelegate extends SliverGridDelegate {
       crossAxisCount: columns,
       mainAxisSpacing: spacing,
       crossAxisSpacing: spacing,
-      mainAxisExtent: cardWidth + infoHeight,
+      mainAxisExtent: itemHeight ?? cardWidth + infoHeight,
     ).getLayout(constraints);
   }
 
   @override
-  bool shouldRelayout(ProductGridDelegate oldDelegate) => false;
+  bool shouldRelayout(ProductGridDelegate oldDelegate) => oldDelegate.itemHeight != itemHeight;
 }

@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/products/sortable_products/sortable_products.dart';
 import 'package:e_commerce/common/widgets/shimmer/vertical_product_shimmer.dart';
@@ -21,7 +22,7 @@ class AllProducts extends StatelessWidget {
     return Scaffold(
       appBar: UAppBar(title: Text(title), showBackArrow: true),
       body: CustomScrollView(
-        slivers: [SliverPadding(
+        slivers: [SliverPagePadding(
           padding: const EdgeInsets.all(USizes.defaultSpace),
           sliver: FutureBuilder(
             future: futureMethod,

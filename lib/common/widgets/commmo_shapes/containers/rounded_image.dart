@@ -32,8 +32,8 @@ class RoundedImage extends StatelessWidget {
 
   double _decodeSide(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    // Without a width the image is inside a grid card, about half the screen
-    final shownWidth = width == null ? screenWidth / 2 : min(width!, screenWidth);
+    // Without a width the image is inside a grid card, about half the screen on phones
+    final shownWidth = width == null ? min(screenWidth / 2, 320.0) : min(width!, screenWidth);
     final side = max(shownWidth, height ?? 0.0);
     // "cover" crops the image, so it needs some extra pixels to stay sharp
     return fit == BoxFit.cover ? side * 1.5 : side;
@@ -42,7 +42,9 @@ class RoundedImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return MouseRegion(
+      cursor: onPressed == null ? MouseCursor.defer : SystemMouseCursors.click,
+      child: GestureDetector(
       onTap: onPressed,
       child: Container(
         width: width,
@@ -71,6 +73,6 @@ class RoundedImage extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }

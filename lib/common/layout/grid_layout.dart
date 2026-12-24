@@ -1,5 +1,4 @@
 import 'package:e_commerce/common/layout/product_grid_delegate.dart';
-import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 
 class GridLayout extends StatelessWidget {
@@ -22,12 +21,7 @@ class GridLayout extends StatelessWidget {
       itemCount: itemCount,
       padding: EdgeInsets.zero,
       physics: NeverScrollableScrollPhysics(),
-      gridDelegate: mainAxisExtent == null ? const ProductGridDelegate() : SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: USizes.gridViewSpacing,
-        crossAxisSpacing: USizes.gridViewSpacing,
-        mainAxisExtent: mainAxisExtent,
-      ),
+      gridDelegate: ProductGridDelegate(itemHeight: mainAxisExtent),
 
       //  itemBuilder:(context, index) {
       //     return ProductCardVertical();
@@ -55,12 +49,7 @@ class SliverGridLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverGrid.builder(
       itemCount: itemCount,
-      gridDelegate: mainAxisExtent == null ? const ProductGridDelegate() : SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: USizes.gridViewSpacing,
-        crossAxisSpacing: USizes.gridViewSpacing,
-        mainAxisExtent: mainAxisExtent,
-      ),
+      gridDelegate: ProductGridDelegate(itemHeight: mainAxisExtent),
       itemBuilder: itemBuilder,
     );
   }

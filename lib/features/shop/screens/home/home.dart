@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:e_commerce/common/layout/grid_layout.dart';
@@ -39,7 +40,7 @@ class HomeScreen extends StatelessWidget {
 
                   // [LATEST PRODUCTS]
                   // Same height as the profile card, so both headers match
-                  Container(
+                  PagePadding(maxWidth: USizes.pageWidth, child: Container(
                     height: USizes.headerContentHeight,
                     padding: const EdgeInsets.symmetric(horizontal: USizes.defaultSpace),
                     alignment: Alignment.centerLeft,
@@ -57,7 +58,7 @@ class HomeScreen extends StatelessWidget {
                         const LatestProducts(),
                       ],
                     ),
-                  ),
+                  )),
                   SizedBox(height: USizes.spaceBtwSections),
                 ],
               ),
@@ -74,13 +75,18 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 2.5),
 
                 // [SLIDER]
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: USizes.defaultSpace),
-                  child: PromoSlider(),
+                PagePadding(
+                  maxWidth: USizes.pageWidth,
+                  // On computers each banner has its own space at the sides
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isWideScreen(context) ? USizes.defaultSpace - USizes.sm : USizes.defaultSpace,
+                  ),
+                  child: const PromoSlider(),
                 ),
 
                 // [POPULAR PRODUCTS]
-                Padding(
+                PagePadding(
+                  maxWidth: USizes.pageWidth,
                   padding: const EdgeInsets.only(
                     top: 5,
                     left: USizes.defaultSpace,
@@ -157,12 +163,16 @@ class PromoSlider extends StatelessWidget {
           );
         }
 
+        // On computers, one banner would fill the whole window: two are shown side by side
+        final sideBySide = isWideScreen(context);
+
         return Column(
           children: [
             CarouselSlider(
               options: CarouselOptions(
-                padEnds: false,
-                viewportFraction: 1,
+                padEnds: sideBySide && controller.banners.length == 1, // A single one is centered
+                aspectRatio: sideBySide ? 32 / 9 : 16 / 9,
+                viewportFraction: sideBySide ? 0.5 : 1,
                 autoPlay: controller.banners.length > 1,
                 autoPlayInterval: const Duration(seconds: 5),
                 onPageChanged: (index, _) =>
@@ -170,11 +180,14 @@ class PromoSlider extends StatelessWidget {
               ),
               items: controller.banners
                   .map(
-                    (banner) => RoundedImage(
-                      fit: BoxFit.fill,
-                      width: double.infinity,
-                      imageUrl: banner.imageUrl,
-                      onPressed: () => Get.toNamed(banner.targetScreen),
+                    (banner) => Padding(
+                      padding: EdgeInsets.symmetric(horizontal: sideBySide ? USizes.sm : 0),
+                      child: RoundedImage(
+                        fit: BoxFit.fill,
+                        width: double.infinity,
+                        imageUrl: banner.imageUrl,
+                        onPressed: () => Get.toNamed(banner.targetScreen),
+                      ),
                     ),
                   )
                   .toList(),

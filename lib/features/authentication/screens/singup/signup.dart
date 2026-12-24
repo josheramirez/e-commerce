@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/widgets/login_signup/form_divider.dart';
 import 'package:e_commerce/common/widgets/login_signup/social_buttons.dart';
 import 'package:e_commerce/features/authentication/controllers/signup/signup_controller.dart';
@@ -18,7 +19,8 @@ class SignupScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(),
       body: SingleChildScrollView(
-        child: Padding(
+        child: PagePadding(
+          maxWidth: USizes.formWidth,
           padding: EdgeInsets.all(USizes.defaultSpace),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

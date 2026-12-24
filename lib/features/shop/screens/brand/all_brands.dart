@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/layout/grid_layout.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/shimmer/brands_shimmer.dart';
@@ -20,7 +21,8 @@ class AllBrandsScreen extends StatelessWidget {
     return Scaffold(
       appBar: UAppBar(title: Text('Marcas'), showBackArrow: true),
       body: SingleChildScrollView(
-        child: Padding(
+        child: PagePadding(
+          maxWidth: USizes.pageWidth,
           padding: EdgeInsets.all(USizes.defaultSpace),
           child: Column(
             children: [

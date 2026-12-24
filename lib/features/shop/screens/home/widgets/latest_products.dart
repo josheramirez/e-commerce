@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_image.dart';
 import 'package:e_commerce/features/shop/controllers/product/product_controller.dart';
 import 'package:e_commerce/features/shop/screens/product_details/product_detail.dart';
@@ -14,13 +15,16 @@ class LatestProducts extends StatelessWidget {
   static const double cardSize = 50;
   static const double spacing = USizes.sm;
   static const int visibleCards = 4;
+  static const int visibleCardsWide = 10; // Computers
 
   @override
   Widget build(BuildContext context) {
     final controller = ProductController.intance;
 
+    final cards = isWideScreen(context) ? visibleCardsWide : visibleCards;
+
     return SizedBox(
-      width: cardSize * visibleCards + spacing * (visibleCards - 1),
+      width: cardSize * cards + spacing * (cards - 1),
       height: cardSize,
       // On the web, lists can't be dragged with the mouse by default
       child: ScrollConfiguration(
