@@ -1,3 +1,4 @@
+import 'package:e_commerce/features/personalization/controllers/address_controller.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
 import 'package:e_commerce/common/widgets/success_screen/success_screen.dart';
@@ -104,7 +105,7 @@ class CheckoutScreen extends StatelessWidget {
             //  ElevatedButton(onPressed: (){}, child: Text('Checkout \$ 235')),
             Obx(() {
               final subTotal = cartController.totalCartPrice.value;
-              final totalAmount = PricingCalculator.calculateTotalPrice(subTotal, 'Cl');
+              final totalAmount = PricingCalculator.total(subTotal, AddressController.instance.selectedAddress.value);
               return ElevatedButton(
               onPressed: subTotal > 0
               ? () => orderController.processOrder(totalAmount)

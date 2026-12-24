@@ -3,6 +3,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
 import 'package:e_commerce/features/shop/models/cart_item_model.dart';
 import 'package:e_commerce/features/shop/models/order_model.dart';
+import 'package:e_commerce/features/shop/models/shipping_rates.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
@@ -11,18 +12,17 @@ typedef CurrentItem = ({String productId, String variationId, double price, int 
 
 /// The order was not created because a price or the stock changed
 class CartChanged implements Exception {
-  CartChanged(this.items, this.shippingCost);
+  CartChanged(this.items);
   final List<CurrentItem> items;
-  final double? shippingCost;
 }
 
 class OrderRepository extends GetxController {
   static OrderRepository get instance => Get.find();
 
-  /// The shipping cost set in the panel, or null if there isn't one
-  Future<double?> fetchShippingCost() async {
+  /// The shipping prices set in the panel
+  Future<ShippingRates> fetchShippingRates() async {
     final settings = await FirebaseFirestore.instance.doc('Settings/store').get();
-    return (settings.data()?['shippingCost'] as num?)?.toDouble();
+    return ShippingRates.fromMap(settings.data() ?? const {});
   }
 
   // Get all the orders of the current user, the newest first
@@ -76,7 +76,7 @@ class OrderRepository extends GetxController {
               price: (item['price'] as num).toDouble(),
               stock: (item['stock'] as num).toInt(),
             ),
-        ], (details['shippingCost'] as num?)?.toDouble());
+        ]);
       }
       // Only these messages are written for the customer
       if (const {'invalid-argument', 'unauthenticated'}.contains(e.code) ||

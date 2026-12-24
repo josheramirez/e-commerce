@@ -29,15 +29,14 @@ class OrderController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _loadShippingCost();
+    _loadShippingRates();
   }
 
-  Future<void> _loadShippingCost() async {
+  Future<void> _loadShippingRates() async {
     try {
-      final cost = await orderRepository.fetchShippingCost();
-      if (cost != null) PricingCalculator.shippingCost.value = cost;
+      PricingCalculator.shippingRates.value = await orderRepository.fetchShippingRates();
     } catch (e) {
-      debugPrint('Shipping cost: $e'); // The server sends the right one when ordering
+      debugPrint('Shipping rates: $e'); // The server rejects a wrong total, and they are downloaded again
     }
   }
 
@@ -59,9 +58,17 @@ class OrderController extends GetxController {
       Loaders.warningSnackBar(title: 'Inicia sesión', message: 'Debes iniciar sesión para hacer un pedido.');
       return;
     }
-    final addressId = addressController.selectedAddress.value.id;
+    final address = addressController.selectedAddress.value;
+    final addressId = address.id;
     if (addressId.isEmpty) {
       Loaders.warningSnackBar(title: 'Falta la dirección', message: 'Selecciona una dirección de envío para continuar.');
+      return;
+    }
+
+    if (PricingCalculator.shippingCost(cartController.totalCartPrice.value, address) == null) {
+      // Saved when the region and commune were written by hand
+      addressController.openForm(address);
+      Loaders.warningSnackBar(title: 'Completa tu dirección', message: 'Elige la región y la comuna para calcular el envío.');
       return;
     }
 
@@ -75,13 +82,13 @@ class OrderController extends GetxController {
         items: cartController.cartItems.toList(),
       );
     } on CartChanged catch (change) {
+      await _loadShippingRates();
       FullScreenLoader.stopLoading();
       _orderId = null;
       cartController.applyCurrentItems(change.items);
-      if (change.shippingCost != null) PricingCalculator.shippingCost.value = change.shippingCost!;
       Loaders.warningSnackBar(
         title: 'Tu carro cambió',
-        message: 'Actualizamos el precio o las unidades disponibles. Revisa el total antes de continuar.',
+        message: 'Actualizamos los precios, el envío o las unidades disponibles. Revisa el total antes de continuar.',
       );
       return;
     } catch (e) {

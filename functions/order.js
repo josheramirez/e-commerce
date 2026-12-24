@@ -1,8 +1,8 @@
 // Calculations of an order, without Firebase, so they can be tested alone.
 
+import { DEFAULT_SHIPPING_COST } from './shipping.js';
 import { totalStock } from './staff.js';
 
-export const DEFAULT_SHIPPING_COST = 5000; // Until the owner sets it in the panel
 export const PAYMENT_METHODS = ['Paypal', 'Tarjeta Credito', 'Webpay', 'Mercado Pago', 'BitCoins', 'Transferencia'];
 const MAX_LINES = 50;
 const MAX_QUANTITY = 99;
@@ -30,9 +30,9 @@ export function readLines(items) {
 /**
  * Calculates the order with the stored products (Map of id -> data).
  * `current` has the real price and the stock of each line, for the app to correct its cart.
- * `stockChanges` has the new fields of each product.
+ * `stockChanges` has the new fields of each product. `shippingFor` gives the shipping cost for a subtotal.
  */
-export function priceOrder(lines, products, shippingCost = DEFAULT_SHIPPING_COST) {
+export function priceOrder(lines, products, shippingFor = () => DEFAULT_SHIPPING_COST) {
   const items = [];
   const current = [];
   const stockChanges = new Map();
@@ -72,7 +72,8 @@ export function priceOrder(lines, products, shippingCost = DEFAULT_SHIPPING_COST
       stockChanges.set(productId, { stock: stock - quantity });
     }
   }
-  return { items, current, stockChanges, enoughStock, subtotal, total: subtotal + shippingCost };
+  const shippingCost = shippingFor(subtotal);
+  return { items, current, stockChanges, enoughStock, subtotal, shippingCost, total: subtotal + shippingCost };
 }
 
 const pesos = (value) => `$${String(Math.round(value)).replace(/\B(?=(\d{3})+$)/g, '.')}`;

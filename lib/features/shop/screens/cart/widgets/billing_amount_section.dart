@@ -1,3 +1,4 @@
+import 'package:e_commerce/features/personalization/controllers/address_controller.dart';
 import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/helpers/pricing_calculator.dart';
@@ -21,6 +22,8 @@ final chileanPesoFormat = NumberFormat.currency(
 
     return Obx(() {
       final subTotal = controller.totalCartPrice.value;
+      final address = AddressController.instance.selectedAddress.value;
+      final shipping = PricingCalculator.shippingCost(subTotal, address);
       return Column(
       children: [
 
@@ -39,7 +42,14 @@ final chileanPesoFormat = NumberFormat.currency(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('Costo de Envío', style: Theme.of(context).textTheme.bodyMedium),
-            Text('\$${chileanPesoFormat.format(int.parse(PricingCalculator.calculateShippingCost(subTotal, 'CL')))}', style: Theme.of(context).textTheme.bodyMedium),
+            Text(
+              switch (shipping) {
+                null => 'Falta la comuna',
+                0 => 'Gratis',
+                _ => '\$${chileanPesoFormat.format(shipping)}',
+              },
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ],
         ),
         SizedBox(height: USizes.spaceBtwItems/2),
@@ -49,7 +59,7 @@ final chileanPesoFormat = NumberFormat.currency(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('Impuestos Adicionales', style: Theme.of(context).textTheme.bodyMedium),
-             Text('\$${chileanPesoFormat.format(int.parse(PricingCalculator.calculateTax(subTotal, 'CL')))}', style: Theme.of(context).textTheme.bodyMedium),
+             Text('\$${chileanPesoFormat.format(PricingCalculator.tax(subTotal))}', style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
         SizedBox(height: USizes.spaceBtwItems/2),
@@ -59,7 +69,7 @@ final chileanPesoFormat = NumberFormat.currency(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('Total', style: Theme.of(context).textTheme.bodyMedium),
-             Text('\$${chileanPesoFormat.format(PricingCalculator.calculateTotalPrice(subTotal, 'CL'))}', style: Theme.of(context).textTheme.bodyMedium),
+             Text('\$${chileanPesoFormat.format(PricingCalculator.total(subTotal, address))}', style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
         SizedBox(height: USizes.spaceBtwItems/2),

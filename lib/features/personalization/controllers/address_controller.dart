@@ -22,8 +22,6 @@ class AddressController extends GetxController {
   final postalCode = TextEditingController();
   final city = TextEditingController();
   final state = TextEditingController();
-  static const defaultCountry = 'Chile';
-  final country = TextEditingController(text: defaultCountry);
   GlobalKey<FormState> addressFormKey = GlobalKey<FormState>();
 
   RxBool refreshData = true.obs;
@@ -97,7 +95,6 @@ class AddressController extends GetxController {
       city.text = address.city;
       state.text = address.state;
       postalCode.text = address.postalCode;
-      country.text = address.country;
     }
     Get.to(() => const AddNewAddressScreen());
   }
@@ -146,7 +143,7 @@ class AddressController extends GetxController {
         city: city.text.trim(),
         state: state.text.trim(),
         postalCode: postalCode.text.trim(),
-        country: country.text.trim(),
+        country: 'Chile',
         selectedAddress: edited?.selectedAddress ?? true,
       );
       if (edited == null) {
@@ -176,7 +173,6 @@ class AddressController extends GetxController {
     city.clear();
     state.clear();
     postalCode.clear();
-    country.text = defaultCountry;
   }
 
   // Show Addresses ModalBottomSheet at Checkout

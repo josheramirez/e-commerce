@@ -87,9 +87,15 @@ void main() {
 
   Future<void> fill(WidgetTester tester) async {
     for (final (label, text) in [
-      ('Nombre', ' Casa '), ('Teléfono', '912345678'), ('Calle', '19 de mayo 900'), ('Ciudad', 'Copiapó'), ('Región', 'Atacama'),
+      ('Nombre', ' Casa '), ('Teléfono', '912345678'), ('Calle', '19 de mayo 900'),
     ]) {
       await tester.enterText(find.widgetWithText(TextFormField, label), text);
+    }
+    for (final (label, option) in [('Región', 'Atacama'), ('Comuna', 'Copiapó')]) {
+      await tester.tap(find.widgetWithText(DropdownButtonFormField<String>, label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
     }
   }
 
@@ -113,6 +119,7 @@ void main() {
 
     expect(repository.saved.single.name, 'Casa');
     expect(repository.saved.single.country, 'Chile');
+    expect((repository.saved.single.state, repository.saved.single.city), ('Atacama', 'Copiapó'));
     expect(controller.selectedAddress.value.id, 'nueva');
     expect(find.text('Anterior'), findsOneWidget);
     expect(find.byType(AddNewAddressScreen), findsNothing);
@@ -174,6 +181,21 @@ void main() {
     expect(repository.saved.single.id, '2');
     expect(controller.selectedAddress.value.id, '2');
     await closeMessages(tester);
+  });
+
+  testWidgets('an old address with a commune written by hand has to choose it', (tester) async {
+    await openForm(tester);
+    Get.back();
+    await tester.pumpAndSettle();
+    final old = AddressModel(
+      id: '1', name: 'Casa', phoneNumber: '912345678', street: 'Calle', city: 'santiago', state: '', postalCode: '', country: 'Chile',
+    );
+    repository.saved.add(old);
+    controller.openForm(old);
+    await tester.pumpAndSettle();
+    await save(tester);
+    expect(find.text('Elige la región'), findsOneWidget);
+    expect(repository.saved.single, old);
   });
 
   test('phones', () {
