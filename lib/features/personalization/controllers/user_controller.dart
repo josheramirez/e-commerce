@@ -90,8 +90,8 @@ class UserController extends GetxController{
       }
     } catch (e) {
       Loaders.warningSnackBar(
-        title: 'Data not saved', 
-        message: 'Something went wrong while saving your information. You can re-save your data in your Profile.'
+        title: 'Datos no guardados', 
+        message: 'No se pudieron guardar tus datos. Puedes guardarlos de nuevo en tu perfil.'
       );
     }
   }
@@ -100,16 +100,16 @@ class UserController extends GetxController{
   void deleteAccountWarningPopup(){
     Get.defaultDialog(
       contentPadding: EdgeInsets.all(USizes.md),
-      title: 'Delete Account',
-      middleText: 'Are you sure you want to delete your account permanently? This action is not reversible and all your data will be remove permanently.',
+      title: 'Eliminar Cuenta',
+      middleText: '¿Quieres eliminar tu cuenta? Se borrarán tus datos y no se puede deshacer.',
       confirm: ElevatedButton(
         onPressed: () async => deleteUserAccount(),
         style: ElevatedButton.styleFrom(backgroundColor: Colors.red, side: BorderSide(color: Colors.red)),
-        child: Padding(padding: EdgeInsets.symmetric(horizontal:  USizes.lg), child: Text('Delete'))
+        child: Padding(padding: EdgeInsets.symmetric(horizontal:  USizes.lg), child: Text('Eliminar'))
       ),
       cancel: OutlinedButton(
         onPressed: () => Navigator.of(Get.overlayContext!).pop(), 
-        child: Text('Cancel')
+        child: Text('Cancelar')
       )
     );
   }
@@ -117,7 +117,7 @@ class UserController extends GetxController{
   // Delete User Account
   void deleteUserAccount() async {
     try {
-      FullScreenLoader.openLoadingDialog('Processing', Images.loadingAnimation);
+      FullScreenLoader.openLoadingDialog('Procesando', Images.loadingAnimation);
 
       // First re-authenticate user
       final auth = AuthenticationRepository.instance;
@@ -136,14 +136,14 @@ class UserController extends GetxController{
       }
     } catch (e) {
       FullScreenLoader.stopLoading();
-      Loaders.warningSnackBar(title: 'Oh Snap', message: e.toString());
+      Loaders.warningSnackBar(title: 'Ocurrió un problema', message: e.toString());
     }
   }
 
   // RE-AUTHENTICATE before deleting
   Future<void> reAuthenticateEmailAndPasswordUser() async{
     try {
-      FullScreenLoader.openLoadingDialog('Processing', Images.loadingAnimation);
+      FullScreenLoader.openLoadingDialog('Procesando', Images.loadingAnimation);
 
       // Check Internet Connectivity
       final isConnected = await NetworkManager.instance.isConnected();
@@ -167,7 +167,7 @@ class UserController extends GetxController{
       
     } catch (e) {
         FullScreenLoader.stopLoading();
-        Loaders.warningSnackBar(title: 'Oh Snap', message: e.toString());
+        Loaders.warningSnackBar(title: 'Ocurrió un problema', message: e.toString());
     }
   }
 
@@ -239,7 +239,7 @@ class UserController extends GetxController{
       //   user.value.profilePicture = imageUrl;
       //   user.refresh();
         
-      //   Loaders.successSnackBar(title: 'Congratulations', message: 'Your Profile Image has been updated');
+      //   Loaders.successSnackBar(title: 'Listo', message: 'Tu foto de perfil fue actualizada.');
       // } else {
       //   // User canceled the picker
       //   print("User canceled the picker");
@@ -261,11 +261,11 @@ class UserController extends GetxController{
           user.refresh();
 
           
-          Loaders.successSnackBar(title: 'Congratulations', message: 'Your Profile Image has been updated');
+          Loaders.successSnackBar(title: 'Listo', message: 'Tu foto de perfil fue actualizada.');
         }
       }
     } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap', message: 'Something went wrong: $e');
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: 'No se pudo cambiar la foto. Inténtalo de nuevo.');
     } finally {
       imageUploading.value = false;
     }

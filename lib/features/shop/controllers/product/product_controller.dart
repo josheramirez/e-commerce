@@ -29,7 +29,7 @@ class ProductController extends GetxController{
     try {
       return await productRepository.getAllProducts();
     } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
       return [];
     }
   }
@@ -40,7 +40,7 @@ class ProductController extends GetxController{
       isLoading.value = true;
       featuredProducts.assignAll(await productRepository.getFeaturedProducts());
     } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
     } finally {
       isLoading.value = false;
     }
@@ -113,6 +113,6 @@ class ProductController extends GetxController{
   }
 
   String getProductStockStatus(int stock){
-    return stock > 0 ? 'In Stock' : 'Out of Stock';
+    return stock > 0 ? 'En Stock' : 'Sin Stock';
   }
 }

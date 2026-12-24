@@ -76,7 +76,7 @@ class AddressModel{
 
   @override
   String toString() {
-    return '$street, $city, $state, $postalCode, $country, $selectedAddress';
+    return [street, city, state, postalCode, country].where((part) => part.isNotEmpty).join(', ');
   }
 
 

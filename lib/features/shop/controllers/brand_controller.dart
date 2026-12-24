@@ -25,7 +25,7 @@ class BrandController extends GetxController{
       allBrands.assignAll(await brandRepository.getAllBrands());
       featuredBrands.assignAll(allBrands.where((brand) => brand.isFeatured ?? false).take(4));
     } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
     } finally {
       isLoading.value = false;
     }
@@ -35,7 +35,7 @@ class BrandController extends GetxController{
     try {
       return await brandRepository.getBrandsForCategory(categoryId);
     } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
       return [];
     }
   }
@@ -45,7 +45,7 @@ class BrandController extends GetxController{
     try {
       return await ProductRepository.instance.getProductsForBrand(brandId: brandId, limit: limit);
     } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
       return [];
     }
   }

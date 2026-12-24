@@ -28,8 +28,6 @@ class CheckoutScreen extends StatelessWidget {
     final dark = HelperFunctions.isDarkMode(context);
     final cartController = CartController.instance;
     final orderController = Get.put(OrderController());
-    final subTotal = cartController.totalCartPrice.value;
-    final totalAmount = PricingCalculator.calculateTotalPrice(subTotal, 'Cl');
 
 
     // 2. Create the CLP formatter
@@ -42,7 +40,7 @@ class CheckoutScreen extends StatelessWidget {
 
     return Scaffold(
 
-      appBar: UAppBar(showBackArrow: true, title: Text('Orden', style: Theme.of(context).textTheme.headlineSmall)),
+      appBar: UAppBar(showBackArrow: true, title: Text('Pedido', style: Theme.of(context).textTheme.headlineSmall)),
       
       body: SingleChildScrollView(
         child: Padding(
@@ -104,7 +102,10 @@ class CheckoutScreen extends StatelessWidget {
               ),
         child:
             //  ElevatedButton(onPressed: (){}, child: Text('Checkout \$ 235')),
-            ElevatedButton(
+            Obx(() {
+              final subTotal = cartController.totalCartPrice.value;
+              final totalAmount = PricingCalculator.calculateTotalPrice(subTotal, 'Cl');
+              return ElevatedButton(
               onPressed: subTotal > 0
               ? () => orderController.processOrder(totalAmount)
               : () => Loaders.warningSnackBar(title: 'El Carro esta Vacio', message: 'Agrega algunos articulos para continuar.'),
@@ -135,8 +136,9 @@ class CheckoutScreen extends StatelessWidget {
                 ),
               ),
               // child: Text('Checkout \$$totalAmount'),
-              child: Text('Checkout  \$${clpCurrency.format(totalAmount)}'),
-            ),
+              child: Text('Pagar  \$${clpCurrency.format(totalAmount)}'),
+            );
+            }),
       ),
     );
   }

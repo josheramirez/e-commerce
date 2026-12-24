@@ -2,6 +2,7 @@ import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/helpers/pricing_calculator.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 class BillingAmountSection extends StatelessWidget {
@@ -10,7 +11,6 @@ class BillingAmountSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = CartController.instance;
-    final subTotal = controller.totalCartPrice.value;
 
 final chileanPesoFormat = NumberFormat.currency(
   locale: 'es_CL',
@@ -19,7 +19,9 @@ final chileanPesoFormat = NumberFormat.currency(
 );
 
 
-    return Column(
+    return Obx(() {
+      final subTotal = controller.totalCartPrice.value;
+      return Column(
       children: [
 
         // SubTotal
@@ -36,7 +38,7 @@ final chileanPesoFormat = NumberFormat.currency(
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Costo Envio', style: Theme.of(context).textTheme.bodyMedium),
+            Text('Costo de Envío', style: Theme.of(context).textTheme.bodyMedium),
             Text('\$${chileanPesoFormat.format(int.parse(PricingCalculator.calculateShippingCost(subTotal, 'CL')))}', style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
@@ -46,7 +48,7 @@ final chileanPesoFormat = NumberFormat.currency(
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Impuesto Adicionales', style: Theme.of(context).textTheme.bodyMedium),
+            Text('Impuestos Adicionales', style: Theme.of(context).textTheme.bodyMedium),
              Text('\$${chileanPesoFormat.format(int.parse(PricingCalculator.calculateTax(subTotal, 'CL')))}', style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
@@ -63,5 +65,6 @@ final chileanPesoFormat = NumberFormat.currency(
         SizedBox(height: USizes.spaceBtwItems/2),
       ],
     );
+    });
   }
 }

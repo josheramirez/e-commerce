@@ -24,6 +24,8 @@ class ProductRepository extends GetxController {
     return snapshot.docs.map(ProductCategoryModel.fromSnapshot).toList();
   }));
 
+  void refreshCatalog() => _catalog.clear();
+
   /// All the products, the newest first
   Future<List<ProductModel>> getAllProducts() async => [...await _catalog()];
 

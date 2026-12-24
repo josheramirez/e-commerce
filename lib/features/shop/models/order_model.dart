@@ -33,13 +33,12 @@ class OrderModel{
 
   String get formattedDeliveryDate => deliveryDate != null ? HelperFunctions.getFormattedDate(deliveryDate!) : '';
 
-  String get orderStatusText => status == OrderStatus.delivered
-      ? 'Delivered'
-      : status == OrderStatus.pending ? 'Pending'
-      : status == OrderStatus.processing ? 'Processing'
-      : status == OrderStatus.shipped
-          ? 'Shipment on the way'
-          : 'Processing';
+  String get orderStatusText => switch (status) {
+    OrderStatus.pending => 'Pendiente',
+    OrderStatus.processing => 'En preparación',
+    OrderStatus.shipped => 'En camino',
+    OrderStatus.delivered => 'Entregado',
+  };
 
   Map<String, dynamic> toJson(){
     return {

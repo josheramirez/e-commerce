@@ -21,7 +21,7 @@ class BillingPaymentSection extends StatelessWidget {
     
     return Column(
       children: [
-        SectionHeading(title: 'Metodo de Pago', buttonTitle: 'Cambiar', onPressed: () => controller.selectPaymentMethod(context)),
+        SectionHeading(title: 'Método de Pago', buttonTitle: 'Cambiar', onPressed: () => controller.selectPaymentMethod(context)),
         SizedBox(height: USizes.spaceBtwItems / 2),
         Obx(
           () => Row(

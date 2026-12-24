@@ -19,7 +19,7 @@ class FirebaseStorageService extends GetxController {
       final imageData = byteData.buffer.asUint8List(byteData.offsetInBytes, byteData.lengthInBytes);
       return imageData;
     } catch (e) {
-        throw 'Error loading image data: $e';
+        throw 'No se pudo cargar la imagen.';
     }
   }
 
@@ -34,13 +34,13 @@ class FirebaseStorageService extends GetxController {
     } catch (e) {
         // Handle exception gracefully
         if (e is FirebaseException) {
-          throw 'Firebase Exception: $e.message';
+          throw 'No se pudo subir la imagen. Inténtalo de nuevo.';
         }else if(e is SocketException){
-          throw 'Network Error: ${e.message}';
+          throw 'No hay conexión a internet.';
         }else if(e is PlatformException){
-          throw 'Platform Exception: ${e.message}';
+          throw 'No se pudo subir la imagen. Inténtalo de nuevo.';
         }else {
-          throw 'Something Went Wrong! Please try again';
+          throw 'Algo salió mal. Inténtalo de nuevo.';
         }
     }
   }
@@ -56,13 +56,13 @@ class FirebaseStorageService extends GetxController {
     } catch (e) {
         // Handle exception gracefully
         if (e is FirebaseException) {
-          throw 'Firebase Exception: $e.message';
+          throw 'No se pudo subir la imagen. Inténtalo de nuevo.';
         }else if(e is SocketException){
-          throw 'Network Error: ${e.message}';
+          throw 'No hay conexión a internet.';
         }else if(e is PlatformException){
-          throw 'Platform Exception: ${e.message}';
+          throw 'No se pudo subir la imagen. Inténtalo de nuevo.';
         }else {
-          throw 'Something Went Wrong! Please try again';
+          throw 'Algo salió mal. Inténtalo de nuevo.';
         }
     }
   }

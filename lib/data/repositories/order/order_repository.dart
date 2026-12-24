@@ -1,33 +1,88 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
+import 'package:e_commerce/features/shop/models/cart_item_model.dart';
 import 'package:e_commerce/features/shop/models/order_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
-class OrderRepository extends GetxController{
+/// The real price and stock of a product of the cart
+typedef CurrentItem = ({String productId, String variationId, double price, int stock});
+
+/// The order was not created because a price or the stock changed
+class CartChanged implements Exception {
+  CartChanged(this.items);
+  final List<CurrentItem> items;
+}
+
+class OrderRepository extends GetxController {
   static OrderRepository get instance => Get.find();
 
-  final _db = FirebaseFirestore.instance;
-
-  // Get all order realated to current user
-  Future<List<OrderModel>> fetchUserOrders() async{
+  // Get all the orders of the current user, the newest first
+  Future<List<OrderModel>> fetchUserOrders() async {
     try {
       final userId = AuthenticationRepository.instance.currentUser!.uid;
-      if(userId.isEmpty) throw 'No se pudo encontrar informacion del usuario, intentale en unos minutos.';
-
-      final result =  await _db.collection('Users').doc(userId).collection('Orders').orderBy('orderDate', descending: true).get();
-      return result.docs.map((documentSnapshot) => OrderModel.fromSnapshot(documentSnapshot)).toList();
+      final result = await FirebaseFirestore.instance
+          .collection('Users')
+          .doc(userId)
+          .collection('Orders')
+          .orderBy('orderDate', descending: true)
+          .get();
+      return result.docs.map(OrderModel.fromSnapshot).toList();
     } catch (e) {
-      throw 'Something went wrong while fetching Order Information. Try again later';
+      debugPrint('Orders: $e');
+      throw 'No se pudieron cargar tus pedidos. Inténtalo de nuevo.';
     }
   }
 
-  // Store new user order
-  Future<void> saveOrder(OrderModel order, String userId) async {
+  /// Creates the order in the server (functions/index.js), which checks the prices and discounts the stock.
+  /// Calling it again with the same [orderId] doesn't repeat the order.
+  Future<void> placeOrder({
+    required String orderId,
+    required String addressId,
+    required String paymentMethod,
+    required double expectedTotal,
+    required List<CartItemModel> items,
+  }) async {
     try {
-      await _db.collection('Users').doc(userId).collection('Orders').add(order.toJson());
+      await FirebaseFunctions.instanceFor(region: 'southamerica-west1')
+          .httpsCallable('placeOrder', options: HttpsCallableOptions(timeout: const Duration(seconds: 30)))
+          .call<dynamic>({
+            'orderId': orderId,
+            'addressId': addressId,
+            'paymentMethod': paymentMethod,
+            'expectedTotal': expectedTotal,
+            'items': [
+              for (final item in items)
+                {'productId': item.productId, 'variationId': item.variationId, 'quantity': item.quantity},
+            ],
+          });
+    } on FirebaseFunctionsException catch (e) {
+      debugPrint('Place order: ${e.code} ${e.message}');
+      final details = e.details;
+      if (e.code == 'failed-precondition' && details is Map) {
+        throw CartChanged([
+          for (final item in details['items'] as List)
+            (
+              productId: item['productId'] as String,
+              variationId: item['variationId'] as String,
+              price: (item['price'] as num).toDouble(),
+              stock: (item['stock'] as num).toInt(),
+            ),
+        ]);
+      }
+      // Only these messages are written for the customer
+      if (const {'invalid-argument', 'unauthenticated'}.contains(e.code) ||
+          (e.code == 'not-found' && addressMissing(e.message))) {
+        throw e.message!;
+      }
+      throw 'No se pudo hacer el pedido. Inténtalo de nuevo.';
     } catch (e) {
-      throw 'Something went wrong while saving Order Information. Try again later';
+      debugPrint('Place order: $e');
+      throw 'No se pudo hacer el pedido. Inténtalo de nuevo.';
     }
   }
+
+  // 'not-found' is also the code when the function is not published
+  static bool addressMissing(String? message) => message?.contains('dirección') ?? false;
 }

@@ -126,7 +126,7 @@ class ProductDetailScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           // mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const ProductTitleText(title: "Status: "),
+                            const ProductTitleText(title: "Estado: "),
                             const SizedBox(width: 5),
                             Text(
                               controller.getProductStockStatus(product.stock),
@@ -186,13 +186,13 @@ class ProductDetailScreen extends StatelessWidget {
                           ),
                           fixedSize: const Size.fromHeight(55),
                         ),
-                        child: Text('Checkout'),
+                        child: Text('Ir al Carro'),
                       ),
                     ),
                     SizedBox(height: USizes.spaceBtwItems),
         
                     // Description
-                    SectionHeading(title: 'Description', showActionButton: false),
+                    SectionHeading(title: 'Descripción', showActionButton: false),
                     SizedBox(height: USizes.spaceBtwItems),
                     ReadMoreText(
                       product.description ?? '',

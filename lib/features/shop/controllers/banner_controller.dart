@@ -32,7 +32,7 @@ class BannerController extends GetxController {
       isLoading.value = true;
       banners.assignAll(await _bannerRepository.getAllBanners());
     } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
     } finally {
       isLoading.value = false;
     }

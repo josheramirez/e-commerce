@@ -4,7 +4,7 @@ class UFormatException implements Exception {
   final String message;
 
   /// Default constructor with a generic error message.
-  const UFormatException([this.message = 'An unexpected format error occurred. Please check your input.']);
+  const UFormatException([this.message = 'Revisa los datos ingresados.']);
 
   /// Create a format exception from a specific error message.
   factory UFormatException.fromMessage(String message) {
@@ -18,17 +18,17 @@ class UFormatException implements Exception {
   factory UFormatException.fromCode(String code) {
     switch (code) {
       case 'invalid-email-format':
-        return const UFormatException('The email address format is invalid. Please enter a valid email.');
+        return const UFormatException('El correo no es válido.');
       case 'invalid-phone-number-format':
-        return const UFormatException('The provided phone number format is invalid. Please enter a valid number.');
+        return const UFormatException('El teléfono no es válido.');
       case 'invalid-date-format':
-        return const UFormatException('The date format is invalid. Please enter a valid date.');
+        return const UFormatException('La fecha no es válida.');
       case 'invalid-url-format':
-        return const UFormatException('The URL format is invalid. Please enter a valid URL.');
+        return const UFormatException('El enlace no es válido.');
       case 'invalid-credit-card-format':
-        return const UFormatException('The credit card format is invalid. Please enter a valid credit card number.');
+        return const UFormatException('La tarjeta no es válida.');
       case 'invalid-numeric-format':
-        return const UFormatException('The input should be a valid numeric format.');
+        return const UFormatException('Ingresa un número válido.');
     // Add more cases as needed...
       default:
         return const UFormatException();

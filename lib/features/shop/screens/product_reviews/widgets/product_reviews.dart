@@ -13,7 +13,7 @@ class ProductReviewsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       // AppBar
-      appBar: UAppBar(title: Text('Reviews & Ratings'), showBackArrow: true),
+      appBar: UAppBar(title: Text('Reseñas'), showBackArrow: true),
 
       // Body
       body: SingleChildScrollView(
@@ -23,7 +23,7 @@ class ProductReviewsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Rating and reviews are verified and are from people who use the same type of device that you use.',
+                'Opiniones de los clientes sobre este producto.',
               ),
               SizedBox(height: USizes.spaceBtwItems),
 

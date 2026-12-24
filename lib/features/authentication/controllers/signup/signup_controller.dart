@@ -90,7 +90,7 @@ class SignupController extends GetxController {
       //Remove Loader
       FullScreenLoader.stopLoading(); 
 
-      Loaders.errorSnackBar(title: 'Oh Snap' , message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema' , message: e.toString());
     }
   }
 }

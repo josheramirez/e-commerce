@@ -17,7 +17,7 @@ class ChangeNameScreen extends StatelessWidget {
     return Scaffold(
       appBar: UAppBar(
         showBackArrow: true,
-        title: Text('Change Name', style: Theme.of(context).textTheme.headlineSmall),
+        title: Text('Cambiar Nombre', style: Theme.of(context).textTheme.headlineSmall),
       ),
       body: Padding(
         padding: EdgeInsets.all(USizes.defaultSpace),
@@ -36,14 +36,14 @@ class ChangeNameScreen extends StatelessWidget {
                 children: [
                   TextFormField(
                     controller: controller.firstName,
-                    validator: (value) => Validator.validateEmptyText('First name', value),
+                    validator: (value) => Validator.required(value, 'Ingresa tu nombre'),
                     expands: false,
                     decoration: InputDecoration(labelText: UTexts.firstName, prefixIcon: Icon(Iconsax.user_copy)),
                   ),
                   SizedBox(height: USizes.spaceBtwInputFields),
                   TextFormField(
                     controller: controller.lastName,
-                    validator: (value) => Validator.validateEmptyText('Last name', value),
+                    validator: (value) => Validator.required(value, 'Ingresa tu apellido'),
                     expands: false,
                     decoration: InputDecoration(labelText: UTexts.lastName, prefixIcon: Icon(Iconsax.user_copy)),
                   )
@@ -54,7 +54,7 @@ class ChangeNameScreen extends StatelessWidget {
 
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(onPressed: () => controller.updateUserName(), child: Text('Save')),
+              child: ElevatedButton(onPressed: () => controller.updateUserName(), child: Text('Guardar')),
             ),
             
           ],

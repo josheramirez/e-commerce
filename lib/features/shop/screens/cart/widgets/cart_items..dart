@@ -55,6 +55,17 @@ class CartItems extends StatelessWidget {
                       ProductPriceText(price: (item.price * item.quantity).toStringAsFixed(0)),
                   ],
                 ),
+                if(!showAddRemoveButtons)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 85),
+                      child: Text('Cantidad: ${item.quantity}', style: Theme.of(context).textTheme.bodyMedium),
+                    ),
+                    ProductPriceText(price: (item.price * item.quantity).toStringAsFixed(0)),
+                  ],
+                ),
                 
               ],
             );

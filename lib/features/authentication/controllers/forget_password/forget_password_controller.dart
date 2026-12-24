@@ -16,7 +16,7 @@ class ForgetPasswordController extends GetxController{
   sendPasswordResetMail() async{
     try {
       // Start Loading
-      FullScreenLoader.openLoadingDialog("Processing your request...", Images.loadingAnimation);
+      FullScreenLoader.openLoadingDialog('Procesando...', Images.loadingAnimation);
       
       // Check Internet Connection
       final isConnected = await NetworkManager.instance.isConnected();
@@ -39,7 +39,7 @@ class ForgetPasswordController extends GetxController{
       FullScreenLoader.stopLoading();
 
       // Show Success Screen
-      Loaders.successSnackBar(title: "Email Sent", message: "Email Link Sent to Reset your Password".tr);
+      Loaders.successSnackBar(title: 'Correo enviado', message: 'Te enviamos un enlace para cambiar tu contraseña.');
 
       // Redirect
       Get.to(() => ResetPasswordScreen(email: email.text.trim()));
@@ -47,14 +47,14 @@ class ForgetPasswordController extends GetxController{
     } catch (e) {
       // Remove Loader
       FullScreenLoader.stopLoading();
-      Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
     }
   }
 
   resendPasswordResetEmail(String email) async{
       try {
         // Start Loading
-        FullScreenLoader.openLoadingDialog("Processing your request...", Images.loadingAnimation);
+        FullScreenLoader.openLoadingDialog('Procesando...', Images.loadingAnimation);
         
         // Check Internet Connection
         final isConnected = await NetworkManager.instance.isConnected();
@@ -70,13 +70,13 @@ class ForgetPasswordController extends GetxController{
         FullScreenLoader.stopLoading();
 
         // Show Success Screen
-        Loaders.successSnackBar(title: "Email Sent", message: "Email Link Sent to Reset your Password".tr);
+        Loaders.successSnackBar(title: 'Correo enviado', message: 'Te enviamos un enlace para cambiar tu contraseña.');
 
         
         } catch (e) {
           // Remove Loader
           FullScreenLoader.stopLoading();
-          Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
+          Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
       }
 
 

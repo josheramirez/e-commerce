@@ -32,7 +32,7 @@ class UpdateNameController extends GetxController {
   Future<void> updateUserName() async{
     try {
       // Start Loading
-      FullScreenLoader.openLoadingDialog("We are updating your information....", Images.loadingAnimation);
+      FullScreenLoader.openLoadingDialog('Actualizando tus datos...', Images.loadingAnimation);
       
       // Check Internet Connectivity
       final isConnected = await NetworkManager.instance.isConnected();
@@ -62,14 +62,14 @@ class UpdateNameController extends GetxController {
       FullScreenLoader.stopLoading();
 
       // Show Success Message
-      Loaders.successSnackBar(title: 'Congratulations', message: 'Your Name has been Updated.');
+      Loaders.successSnackBar(title: 'Listo', message: 'Tu nombre fue actualizado.');
 
       // Move to previous screen
       Get.off(() => ProfileScreen());
 
     } catch (e) {
       FullScreenLoader.stopLoading();
-      Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
     }
   }
   

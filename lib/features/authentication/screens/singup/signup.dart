@@ -60,7 +60,7 @@ class SignupForm extends StatelessWidget {
                 child: TextFormField(
                   controller: controller.firstName,
                   validator: (value) =>
-                      Validator.validateEmptyText('First name', value),
+                      Validator.required(value, 'Ingresa tu nombre'),
                   expands: false,
                   decoration: InputDecoration(
                     labelText: TextsSpanish.firstName,
@@ -73,7 +73,7 @@ class SignupForm extends StatelessWidget {
                 child: TextFormField(
                   controller: controller.lastName,
                   validator: (value) =>
-                      Validator.validateEmptyText('Last name', value),
+                      Validator.required(value, 'Ingresa tu apellido'),
                   expands: false,
                   decoration: InputDecoration(
                     labelText: TextsSpanish.lastName,
@@ -89,7 +89,7 @@ class SignupForm extends StatelessWidget {
           TextFormField(
             controller: controller.username,
             validator: (value) =>
-                Validator.validateEmptyText('Username', value),
+                Validator.required(value, 'Ingresa un nombre de usuario'),
             expands: false,
             decoration: InputDecoration(
               labelText: TextsSpanish.username,
@@ -104,7 +104,7 @@ class SignupForm extends StatelessWidget {
             validator: (value) => Validator.validateEmail(value),
             expands: false,
             decoration: InputDecoration(
-              labelText: "Email",
+              labelText: "Correo",
               prefixIcon: Icon(Iconsax.direct_copy),
             ),
           ),

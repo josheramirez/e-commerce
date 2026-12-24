@@ -29,6 +29,9 @@ class CachedCall<T> {
   Future<T>? _result;
   DateTime _time = DateTime(0);
 
+  /// The next call downloads it again
+  void clear() => _result = null;
+
   Future<T> call() {
     final now = DateTime.now();
     if (_result != null && now.difference(_time) < maxAge) return _result!;

@@ -111,7 +111,7 @@ class HomeScreen extends StatelessWidget {
                         if (controller.featuredProducts.isEmpty) {
                           return Center(
                             child: Text(
-                              'No Data Found',
+                              'No hay productos',
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           );
@@ -146,7 +146,7 @@ class PromoSlider extends StatelessWidget {
         return ShimmerEffect(width: double.infinity, height: 190);
 
       if (controller.banners.isEmpty) {
-        return Center(child: Text('No Data Found'));
+        return Center(child: Text('No hay productos'));
       } else {
         // The other banners are downloaded now, so they are ready when it is their turn
         for (final banner in controller.banners.skip(1)) {

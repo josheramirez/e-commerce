@@ -25,10 +25,10 @@ class OrdersListItems extends StatelessWidget {
         
         // Nothing Found Widget
         final empty = AnimationLoaderWidget(
-          text: 'Whops, No tienes Pedidos',
+          text: 'Aún no tienes pedidos',
           animation: Images.orderCompleteAnimation,
           showAction: true,
-          actionText: 'Haz un Pedido Aqui',
+          actionText: 'Haz tu primer pedido',
           onActionPressed: () => Get.off(() => const NavigationMenu()),
         );
 
@@ -99,7 +99,7 @@ class OrdersListItems extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Order',
+                                      Text('Pedido',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context).textTheme.labelMedium),

@@ -27,7 +27,7 @@ class  CategoryController extends GetxController {
         allCategories.where((category) => category.isFeatured && category.parentId.isEmpty && category.available),
       );
     } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
     } finally {
       isLoading.value = false;
     }
@@ -38,7 +38,7 @@ class  CategoryController extends GetxController {
     try {
       return await ProductRepository.instance.getProductsForCategory(categoryId: categoryId, limit: limit);
     } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
       return [];
     }
   }
@@ -47,7 +47,7 @@ class  CategoryController extends GetxController {
     try {
       return await _categoryRepository.getSubCategories(categoryId);
     } catch (e) {
-      Loaders.errorSnackBar(title: 'Oh Snap', message: e.toString());
+      Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
       return [];
     }
   }
