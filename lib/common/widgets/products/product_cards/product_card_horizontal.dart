@@ -89,7 +89,7 @@ class ProductCardHorizontal extends StatelessWidget {
                       ProductTitleText(title: product.title,smallSize: true),
                       SizedBox(height: USizes.spaceBtwItems / 2),
                       // Brand
-                      BrandTitleWithVerifedIcon(title: product.brand!.name),
+                      BrandTitleWithVerifedIcon(title: product.brand!.name, showIcon: false),
                       SizedBox(height: USizes.spaceBtwItems / 3),
 
                     ],

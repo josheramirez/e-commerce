@@ -17,24 +17,24 @@ class BrandProducts extends StatelessWidget {
 
     return Scaffold(
       appBar: UAppBar(title: Text(brand.name),showBackArrow: true),
-      body: SingleChildScrollView(
-        child: Padding(
+      body: CustomScrollView(
+        slivers: [SliverPadding(
           padding: const EdgeInsets.all(USizes.defaultSpace),
-          child: Column(
-            children: [
-              BrandCard(showBorder: true, brand: brand),
-              const SizedBox(height: USizes.spaceBtwItems),
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              SliverToBoxAdapter(child: BrandCard(showBorder: true, brand: brand)),
+              const SliverToBoxAdapter(child: SizedBox(height: USizes.spaceBtwItems)),
 
               FutureBuilder(
                 future: controller.getBrandProducts(brandId: brand.id),
                 builder: (context, snapshot) {
                   const loader = VerticalProductShimmer();
 
-                  if (snapshot.connectionState == ConnectionState.waiting) {return loader;}
+                  if (snapshot.connectionState == ConnectionState.waiting) {return const SliverToBoxAdapter(child: loader);}
                   if (!snapshot.hasData || snapshot.data == null || snapshot.data!.isEmpty) {
-                    return const Center(child: Text('No Hay Datos'));
+                    return const SliverToBoxAdapter(child: Center(child: Text('No Hay Datos')));
                   }
-                  if (snapshot.hasError) return const Center(child: Text('Hubo un error.'));
+                  if (snapshot.hasError) return const SliverToBoxAdapter(child: Center(child: Text('Hubo un error.')));
                   
                   // Records Found !
                   final brandProducts = snapshot.data!;
@@ -43,7 +43,7 @@ class BrandProducts extends StatelessWidget {
               )
             ],
           ),
-        ),
+        )],
       ),
     );
   }

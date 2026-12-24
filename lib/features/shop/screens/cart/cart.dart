@@ -1,3 +1,4 @@
+import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/loaders/animation_loader.dart';
 import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
@@ -70,7 +71,7 @@ class CartScreen extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: () => Get.to(() => CheckoutScreen()),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue, // Button background color
+                  backgroundColor: UColors.primary, // Button background color
                   foregroundColor: Colors.white, // Text and icon color
 
                   elevation: 5, // Shadow depth

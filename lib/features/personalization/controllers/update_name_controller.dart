@@ -57,8 +57,6 @@ class UpdateNameController extends GetxController {
       userController.user.value.firstName = firstName.text.trim();
       userController.user.value.lastName = lastName.text.trim();
 
-      print('new user name:');
-      print(userController);
 
       // Remove Loader
       FullScreenLoader.stopLoading();

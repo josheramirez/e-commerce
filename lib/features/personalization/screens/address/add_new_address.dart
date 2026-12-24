@@ -1,3 +1,4 @@
+import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/features/personalization/controllers/address_controller.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
@@ -101,7 +102,7 @@ class AddNewAddressScreen extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () {},
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue, // Button background color
+                      backgroundColor: UColors.primary, // Button background color
                       foregroundColor: Colors.white, // Text and icon color
                       elevation: 5, // Shadow depth
                       padding: const EdgeInsets.symmetric(horizontal: 32,vertical: 16), // Internal spacing

@@ -70,7 +70,6 @@ class OnboardingNextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = HelperFunctions.isDarkMode(context);
     return Positioned(
       right: USizes.defaultSpace,
 
@@ -79,7 +78,7 @@ class OnboardingNextButton extends StatelessWidget {
         onPressed: OnBoardingController.instance.nextPage,
         style: ElevatedButton.styleFrom(
           shape: CircleBorder(),
-          backgroundColor: dark ? UColors.primary : Colors.black,
+          backgroundColor: UColors.primary,
         ),
         child: Icon(Iconsax.arrow_right_3_copy),
       ),
@@ -102,7 +101,7 @@ class OnboardingDotNavigation extends StatelessWidget {
         onDotClicked: controller.dotNavigationClick,
         count: 3,
         effect: ExpandingDotsEffect(
-          activeDotColor: dark ? UColors.light : UColors.dark,
+          activeDotColor: dark ? UColors.secondary : UColors.primary,
           dotHeight: 6,
         ),
       ),

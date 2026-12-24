@@ -38,7 +38,8 @@ class SettingsScreen extends StatelessWidget {
                   ),
 
                   // User Profile Card
-                  ListTile( 
+                  ListTile(
+                    minTileHeight: USizes.headerContentHeight,
                     leading: 
                         Obx(() {
                           final networkImage = controller.user.value.profilePicture;

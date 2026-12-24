@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'dart:convert';
 
 import 'package:e_commerce/common/style/shadow.dart';
@@ -74,11 +75,14 @@ class ProductCardVertical extends StatelessWidget {
                     children: [
 
                       // [THUMBNAIL]
-                      RoundedImage(
-                        height: 170,
-                        imageUrl: product.thumbnail,
-                        applyImageRadius: true,
-                        isNetworkImage: GlobalConfig.instance.isNetworkImage,
+                      AspectRatio(
+                        aspectRatio: 1,
+                        child: RoundedImage(
+                          fit: BoxFit.contain, // Shows the whole product
+                          imageUrl: product.thumbnail,
+                          applyImageRadius: true,
+                          isNetworkImage: GlobalConfig.instance.isNetworkImage,
+                        ),
                       ),
 
                       // [SALE TAG]
@@ -107,7 +111,7 @@ class ProductCardVertical extends StatelessWidget {
                       Positioned(
                         top: 0,
                         right: 0,
-                        child: FavoriteIcon(productId: product.id),
+                        child: FavoriteIcon(productId: product.id, small: true),
                       ),
                     ],
                   ),
@@ -133,7 +137,7 @@ class ProductCardVertical extends StatelessWidget {
                     ProductTitleText(title: product.title, smallSize: false,maxLines: 2,),
                     // SizedBox(height: USizes.spaceBtwItems / 4),
                     // Brand
-                    BrandTitleWithVerifiedIcon(title: product.brand!.name, brandImage: product.brand!.image, iconColor: dark?Colors.white:Colors.black),
+                    BrandTitleWithLogo(title: product.brand!.name, brandImage: product.brand!.image),
                   ],
                 ),
               ),
@@ -254,21 +258,20 @@ class ProductCardVertical extends StatelessWidget {
   }
 }
 
-class BrandTitleWithVerifiedIcon extends StatelessWidget {
-  const BrandTitleWithVerifiedIcon({
+class BrandTitleWithLogo extends StatelessWidget {
+  const BrandTitleWithLogo({
     super.key,
     required this.title,
     this.brandImage = '',
     this.maxLines = 1,
     this.textColor,
-    this.iconColor = UColors.black,
     this.textAlign = TextAlign.center,
     this.brandTextSize = TextSizes.small,
   });
 
   final String title;
   final int maxLines;
-  final Color? textColor, iconColor;
+  final Color? textColor;
   final TextAlign? textAlign;
   final TextSizes brandTextSize;
   final String brandImage;
@@ -290,19 +293,18 @@ class BrandTitleWithVerifiedIcon extends StatelessWidget {
           child: SizedBox(
             width: 15,
             height: 15,
-            child: Image(image: AssetImage(brandImage)),
+            child: Image(image: sizedImage(context, AssetImage(brandImage), 16)),
           ),
         )
         :
         SizedBox(
             width: 15,
             height: 15,
-            child: Image(image: AssetImage(brandImage)),
+            child: Image(image: sizedImage(context, AssetImage(brandImage), 16)),
         ),
         if(brandImage != '')
         SizedBox(width: 5,),
         Flexible(child:  BrandTitleText(title: title)),
-        Icon(Iconsax.verify, color: UColors.primary, size: USizes.iconXs),
       ],
     );
   }

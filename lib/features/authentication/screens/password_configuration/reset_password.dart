@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/features/authentication/controllers/forget_password/forget_password_controller.dart';
 import 'package:e_commerce/features/authentication/screens/login/login.dart';
 import 'package:e_commerce/utils/constants/images.dart';
@@ -33,7 +34,7 @@ class ResetPasswordScreen extends StatelessWidget {
 
               // Image
               Image(
-                image: AssetImage(Images.mailSentImage),
+                image: sizedImage(context, AssetImage(Images.mailSentImage), HelperFunctions.screenWidth()),
                 width: HelperFunctions.screenWidth() * 0.6,
               ),
               const SizedBox(height: USizes.spaceBtwSections),

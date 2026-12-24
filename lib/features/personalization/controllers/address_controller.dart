@@ -96,7 +96,6 @@ class AddressController extends GetxController {
           allAddresses[postIndex] = newAddress;
         }
 
-        allAddresses.forEach((address) => print(address.toJson()));
 
         // // Assign selected Address
         newSelectedAddress.selectedAddress = true;

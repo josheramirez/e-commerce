@@ -95,7 +95,7 @@ class RatingProgressIndicator extends StatelessWidget {
               minHeight: 10,
               backgroundColor: UColors.grey,
               borderRadius: BorderRadius.circular(7),
-              valueColor: AlwaysStoppedAnimation(UColors.primary),
+              valueColor: AlwaysStoppedAnimation(UColors.secondary),
             ),
           ),
         ),

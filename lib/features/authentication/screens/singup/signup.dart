@@ -165,9 +165,9 @@ class SignupForm extends StatelessWidget {
                     TextSpan(
                       text: TextsSpanish.privacyPolicy,
                       style: Theme.of(context).textTheme.bodyMedium!.apply(
-                        color: dark ? UColors.white : UColors.primary,
+                        color: dark ? UColors.white : UColors.primaryDark,
                         decoration: TextDecoration.underline,
-                        decorationColor: dark ? UColors.white : UColors.primary,
+                        decorationColor: dark ? UColors.white : UColors.primaryDark,
                       ),
                     ),
                     TextSpan(
@@ -177,9 +177,9 @@ class SignupForm extends StatelessWidget {
                     TextSpan(
                       text: TextsSpanish.termsOfUse,
                       style: Theme.of(context).textTheme.bodyMedium!.apply(
-                        color: dark ? UColors.white : UColors.primary,
+                        color: dark ? UColors.white : UColors.primaryDark,
                         decoration: TextDecoration.underline,
-                        decorationColor: dark ? UColors.white : UColors.primary,
+                        decorationColor: dark ? UColors.white : UColors.primaryDark,
                       ),
                     ),
                   ],

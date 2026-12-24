@@ -91,7 +91,6 @@ class  CategoryController extends GetxController {
     // Fetch Local data or From Firebase
     if (localData) {
         final subCategories = DummyData.categories.where((category) => category.parentId == categoryId).toList();
-        await Future.delayed(const Duration(seconds: 2));
         return subCategories;
     }else{
       try {

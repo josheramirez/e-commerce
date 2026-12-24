@@ -7,7 +7,6 @@ import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/helpers/network_manager.dart';
 import 'package:e_commerce/utils/popups/full_screen_loader.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -72,7 +71,6 @@ class SignupController extends GetxController {
         profilePicture: ''
       );
 
-      print('newUser : ${newUser.toJson()}');
         
       final userRepository = Get.put(UserRepository());
       await userRepository.saveUserRecord(newUser);

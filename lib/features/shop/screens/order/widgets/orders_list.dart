@@ -69,7 +69,7 @@ class OrdersListItems extends StatelessWidget {
                             Text(
                               order.orderStatusText,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodyLarge!.apply(color: UColors.primary, fontWeightDelta: 1)),
+                              style: Theme.of(context).textTheme.bodyLarge!.apply(color: Theme.of(context).colorScheme.primary, fontWeightDelta: 1)),
                             Text(order.formattedOrderDate, style: Theme.of(context).textTheme.bodyLarge),
                           ],
                         ),

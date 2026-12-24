@@ -24,7 +24,6 @@ class NavigationMenu extends StatelessWidget {
         () => NavigationBar(
           elevation: 0,
           backgroundColor: dark? UColors.dark : UColors.light,
-          indicatorColor: dark? UColors.white.withValues(alpha: 0.1): UColors.black.withValues(alpha: 0.1),
           selectedIndex: controller.selectedIndex.value,
           onDestinationSelected: (index) {
             controller.selectedIndex.value = index;

@@ -262,6 +262,13 @@ class DummyData {
   ];
 
   /// List of all Banners
+  // News for the bar on the Inicio screen
+  static const List<String> news = [
+    'Nueva Tienda: busca y filtra por categoría, marca y ofertas',
+    'Ya puedes ver los nuevos productos al inicio de la app',
+    'Guarda tus productos preferidos en Favoritos',
+  ];
+
   static final List<BannerModel> banners = [
     // BannerModel(imageUrl: Images.homeBanner0, targetScreen: Routes.order, active: true),
     BannerModel(

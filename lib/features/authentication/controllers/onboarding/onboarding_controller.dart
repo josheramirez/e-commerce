@@ -1,6 +1,5 @@
 import 'package:e_commerce/features/authentication/screens/login/login.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -25,10 +24,6 @@ class OnBoardingController extends GetxController {
     if (currentPageIndex.value == 2) {
       final storage = GetStorage();
 
-      if (kDebugMode) {
-        print('=== GET STORAGE Next Button ===');
-        print(storage.read('isFirstTime'));
-      }
       storage.write('isFirstTime', false);
       Get.offAll(LoginScreen());
     } else {

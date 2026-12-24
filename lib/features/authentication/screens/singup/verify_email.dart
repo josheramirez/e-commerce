@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
 import 'package:e_commerce/features/authentication/controllers/signup/verify_email_controller.dart';
 import 'package:e_commerce/utils/constants/images.dart';
@@ -40,7 +41,7 @@ class VerifyEmailScreen extends StatelessWidget {
             children: [
               
               // Image
-              Image(image: AssetImage(Images.mailSentImage), width: HelperFunctions.screenWidth() * 0.6),
+              Image(image: sizedImage(context, AssetImage(Images.mailSentImage), HelperFunctions.screenWidth()), width: HelperFunctions.screenWidth() * 0.6),
               SizedBox(height: USizes.spaceBtwItems),
 
               // Title and subtitle

@@ -12,10 +12,50 @@ import 'package:flutter/material.dart';
 class AppTheme {
   AppTheme._();
 
+  // Neutral backgrounds, with the brand colors on top
+  static final _lightColors = ColorScheme.fromSeed(
+    seedColor: UColors.primary,
+    dynamicSchemeVariant: DynamicSchemeVariant.neutral,
+  ).copyWith(
+    primary: UColors.primaryDark,
+    onPrimary: UColors.white,
+    secondary: UColors.secondary,
+    onSecondary: UColors.black,
+    surface: UColors.white,
+    onSurface: UColors.dark,
+    surfaceTint: Colors.transparent,
+  );
+
+  // Amber is easier to read than orange on a dark background
+  static final _darkColors = ColorScheme.fromSeed(
+    seedColor: UColors.primary,
+    brightness: Brightness.dark,
+    dynamicSchemeVariant: DynamicSchemeVariant.neutral,
+  ).copyWith(
+    primary: UColors.secondary,
+    onPrimary: UColors.black,
+    secondary: UColors.secondary,
+    onSecondary: UColors.black,
+    surface: UColors.dark,
+    onSurface: UColors.white,
+    surfaceTint: Colors.transparent,
+  );
+
+  static final _navigationBarTheme = NavigationBarThemeData(
+    indicatorColor: UColors.primary,
+    iconTheme: WidgetStateProperty.resolveWith(
+      (states) => IconThemeData(
+        color: states.contains(WidgetState.selected) ? UColors.white : UColors.primary,
+      ),
+    ),
+  );
+
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     fontFamily: 'Nunito',
     brightness: Brightness.light,
+    colorScheme: _lightColors,
+    navigationBarTheme: _navigationBarTheme,
     primaryColor: UColors.primary,
     disabledColor: UColors.grey,
     textTheme: UTextTheme.lightTextTheme,
@@ -33,6 +73,8 @@ class AppTheme {
     useMaterial3: true,
     fontFamily: 'Nunito',
     brightness: Brightness.dark,
+    colorScheme: _darkColors,
+    navigationBarTheme: _navigationBarTheme,
     primaryColor: UColors.primary,
     disabledColor: UColors.grey,
     textTheme: UTextTheme.darkTextTheme,

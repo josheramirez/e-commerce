@@ -41,7 +41,7 @@ class CartItem extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Brand
-                  BrandTitleWithVerifedIcon(title: cartItem.brandName ?? ''),
+                  BrandTitleWithVerifedIcon(title: cartItem.brandName ?? '', showIcon: false),
 
                   // Name
                   Flexible(

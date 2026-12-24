@@ -34,7 +34,7 @@ class BrandTitleWithVerifedIcon extends StatelessWidget {
         Flexible(child: BrandTitleText(title: title)),
         // SizedBox(width: 10),
         if(showIcon)
-        Icon(Iconsax.verify, color: UColors.primary, size: USizes.iconXs),
+        Icon(Iconsax.verify, color: Theme.of(context).colorScheme.primary, size: USizes.iconXs),
 
       ],
     );

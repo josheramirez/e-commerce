@@ -16,10 +16,12 @@ class ProductController extends GetxController{
   final isLoading = false.obs;
   final productRepository = Get.put(ProductRepository());
   RxList<ProductModel> featuredProducts = <ProductModel>[].obs;
+  final latestProducts = <ProductModel>[].obs;
 
   @override
   void onInit(){
     fetchFeaturedProducts();
+    fetchLatestProducts();
     super.onInit();
   }
 
@@ -92,6 +94,20 @@ class ProductController extends GetxController{
       } finally {
           isLoading.value = false;
       }
+    }
+  }
+
+  // Latest products added to the store, newest first
+  Future<void> fetchLatestProducts({int limit = 10}) async {
+    if (localData) {
+      // The local products have no date: the last ones in the list are the newest
+      latestProducts.assignAll(DummyData.products.reversed.take(limit));
+      return;
+    }
+    try {
+      latestProducts.assignAll(await productRepository.getLatestProducts(limit: limit));
+    } catch (e) {
+      Loaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
     }
   }
 

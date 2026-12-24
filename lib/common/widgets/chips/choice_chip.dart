@@ -1,3 +1,4 @@
+import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/circular_container.dart';
 import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,7 @@ class UChoiceChip extends StatelessWidget {
         label: isColor ? SizedBox() : Text(text),
         selected: selected,
         onSelected: onSelected,
-        selectedColor: Colors.blue,
+        selectedColor: UColors.primary,
         backgroundColor: Colors.grey[200],
         labelStyle: TextStyle(color: selected ? Colors.white : Colors.black),
         checkmarkColor: Colors.white,

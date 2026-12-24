@@ -28,7 +28,6 @@ class BrandController extends GetxController{
         isLoading.value = true;
         allBrands.assignAll(DummyData.brands);
         featuredBrands.assignAll(allBrands.where((brand)=> brand.isFeatured ?? false).take(4));
-        await Future.delayed(const Duration(seconds: 2));
         isLoading.value = false;
     }else{
     try {

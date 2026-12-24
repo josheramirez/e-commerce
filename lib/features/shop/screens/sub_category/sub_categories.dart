@@ -20,7 +20,6 @@ class SubCategoriesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = CategoryController.instance;
     
-    print('category : ${category.toJson()}');
     return Scaffold(
       backgroundColor: Colors.white,
 

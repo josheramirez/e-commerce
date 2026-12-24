@@ -117,7 +117,7 @@ class CheckoutScreen extends StatelessWidget {
               //   ),
               // ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue, // Button background color
+                backgroundColor: UColors.primary, // Button background color
                 foregroundColor: Colors.white, // Text and icon color
 
                 elevation: 5, // Shadow depth
