@@ -1,3 +1,4 @@
+import 'package:e_commerce/features/authentication/screens/login/login.dart';
 import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/circular_image.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
@@ -24,6 +25,8 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(UserController());
+    final auth = AuthenticationRepository.instance;
+    final guest = auth.isGuest;
 
     return Scaffold(
       // backgroundColor: Colors.white,
@@ -41,6 +44,7 @@ class SettingsScreen extends StatelessWidget {
 
                   // User Profile Card
                   PagePadding(child: ListTile(
+                    onTap: guest ? () => Get.to(() => const LoginScreen()) : null,
                     minTileHeight: USizes.headerContentHeight,
                     leading: 
                         Obx(() {
@@ -48,11 +52,13 @@ class SettingsScreen extends StatelessWidget {
                           final image = networkImage.isNotEmpty ? networkImage : Images.user;
                           return CircularImage(image: image,  width: 50, height: 50, padding: 0, fit: BoxFit.cover);
                         }),
-                    title: Obx(() => Text(controller.user.value.fullName.toUpperCase(), style: Theme.of(context).textTheme.headlineSmall!.apply(color: UColors.white))),
-                    subtitle: Text(controller.user.value.email, style: Theme.of(context).textTheme.labelSmall!.apply(color: UColors.white)),
+                    title: guest
+                        ? Text('INICIA SESIÓN', style: Theme.of(context).textTheme.headlineSmall!.apply(color: UColors.white))
+                        : Obx(() => Text(controller.user.value.fullName.toUpperCase(), style: Theme.of(context).textTheme.headlineSmall!.apply(color: UColors.white))),
+                    subtitle: Text(guest ? 'Para comprar y ver tus pedidos' : controller.user.value.email, style: Theme.of(context).textTheme.labelSmall!.apply(color: UColors.white)),
                     trailing: IconButton(
-                      onPressed: () => Get.to(() => ProfileScreen()),
-                      icon: Icon(Iconsax.edit_copy, color: UColors.white),
+                      onPressed: () => guest ? Get.to(() => const LoginScreen()) : Get.to(() => ProfileScreen()),
+                      icon: Icon(guest ? Iconsax.login_copy : Iconsax.edit_copy, color: UColors.white),
                     ),
                   )),
                   SizedBox(height: USizes.spaceBtwSections),
@@ -77,7 +83,7 @@ class SettingsScreen extends StatelessWidget {
                     icon: Iconsax.safe_home_copy,
                     title: TextsSpanish.adressTitle,
                     subtitle: TextsSpanish.adressSubTitle,
-                    onTap: () => Get.to(() => UserAddressScreen()),
+                    onTap: () => auth.openWithLogin(() => UserAddressScreen()),
                   ),
 
                   // [CART]
@@ -93,7 +99,7 @@ class SettingsScreen extends StatelessWidget {
                     icon: Iconsax.bag_tick_copy,
                     title: TextsSpanish.ordersTitle,
                     subtitle: TextsSpanish.ordersSubTitle,
-                    onTap: () => Get.to(() => OrderScreen()),
+                    onTap: () => auth.openWithLogin(() => OrderScreen()),
                   ),
 
                   // // [BANK ACCOUNT]
@@ -156,13 +162,13 @@ class SettingsScreen extends StatelessWidget {
                     width: double.infinity,
                     height: 50,
                     child: OutlinedButton(
-                      onPressed: AuthenticationRepository.instance.logout,
+                      onPressed: guest ? () => Get.to(() => const LoginScreen()) : auth.logout,
                       style: OutlinedButton.styleFrom(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      child: Text(TextsSpanish.logout),
+                      child: Text(guest ? TextsSpanish.login : TextsSpanish.logout),
                     ),
                   ),
                   SizedBox(height: USizes.spaceBtwItems * 2.5),

@@ -2,7 +2,7 @@ class TextsSpanish {
 
   // Login Screen
   static const String loginTitle = 'La Copiachina';
-  static const String loginSubTitle = 'Inicia sesion para acceder a la tienda.';
+  static const String loginSubTitle = 'Inicia sesión para comprar y ver tus pedidos.';
   static const String email = 'Correo';
   static const String password = 'Contraseña';
   static const String rememberMe = 'Recordarme';
@@ -53,6 +53,7 @@ class TextsSpanish {
   static const String hdSubTitle = 'Mejorar Calidad de imagen';
 
   static const String logout = 'Cerrar Sesion';
+  static const String login = 'Iniciar Sesión';
 
 
   // Verify Email Screen

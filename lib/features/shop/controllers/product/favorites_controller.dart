@@ -22,6 +22,7 @@ class FavoritesController extends GetxController {
   // Method to initialize favorites by reading from storage
   void initFavorites() {
     final json = LocalStorage.instance().readData('favorites');
+    favorites.clear(); // It may have the ones of the previous user
     if (json != null) {
       final storedFavorites = jsonDecode(json) as Map<String, dynamic>;
       favorites.assignAll(storedFavorites.map((key, value) => MapEntry(key, value as bool)));

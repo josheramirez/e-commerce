@@ -1,6 +1,8 @@
+import 'package:e_commerce/features/shop/controllers/product/favorites_controller.dart';
+import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
+import 'package:e_commerce/features/personalization/controllers/user_controller.dart';
 import 'package:e_commerce/data/repositories/user/user_repository.dart';
 import 'package:e_commerce/features/authentication/screens/login/login.dart';
-import 'package:e_commerce/features/authentication/screens/onboarding/onboarding.dart';
 import 'package:e_commerce/features/authentication/screens/singup/verify_email.dart';
 import 'package:e_commerce/navigation_menu.dart';
 import 'package:e_commerce/utils/exceptions/firebase_auth_exceptions.dart';
@@ -9,7 +11,7 @@ import 'package:e_commerce/utils/exceptions/format_exceptions.dart';
 import 'package:e_commerce/utils/exceptions/platform_exceptions.dart';
 import 'package:e_commerce/utils/local_storage/storage_utility.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -42,29 +44,59 @@ class AuthenticationRepository extends GetxController {
     // Get.off(() => NavigationMenu());
   }
 
-  screenRedirect() async {
+  Future<void> screenRedirect() async {
     final user = _auth.currentUser;
 
-    if (user != null) {
-      if (user.emailVerified) {
-        // Initialize User Specific Storage
-        await LocalStorage.init(user.uid);
-
-        // offAll, because off() does nothing if the address is already /NavigationMenu
-        Get.offAll(() => NavigationMenu());
-      } else {
-        Get.offAll(() => VerifyEmailScreen(email: _auth.currentUser?.email));
-      }
-    } else {
-      // Local Storage
-      deviceStorage.writeIfNull('isFirstTime', true);
-
-      deviceStorage.read('isFirstTime') != true
-          ? Get.offAll(() => LoginScreen())
-          : Get.offAll(OnboardingScreen());
-
-      Get.offAll(() => LoginScreen());
+    if (user != null && !user.emailVerified) {
+      Get.offAll(() => VerifyEmailScreen(email: user.email));
+      return;
     }
+
+    // Visitors use the store too: the login is asked by openWithLogin()
+    await LocalStorage.initFor(user?.uid);
+    _loadSession();
+
+    final next = user == null ? null : _afterLogin;
+    _afterLogin = null;
+
+    // offAll, because off() does nothing if the address is already /NavigationMenu
+    Get.offAll(() => NavigationMenu());
+    if (next != null) Get.to(next);
+  }
+
+  /// Loads the cart, the favorites and the name of who is using the app now
+  void _loadSession() {
+    if (Get.isRegistered<CartController>()) {
+      CartController.instance.loadCartItems();
+    } else {
+      Get.put(CartController(), permanent: true);
+    }
+    if (Get.isRegistered<FavoritesController>()) {
+      FavoritesController.instance.initFavorites();
+    } else {
+      Get.put(FavoritesController(), permanent: true);
+    }
+    if (Get.isRegistered<UserController>()) {
+      UserController.instance.fetchUserRecord(); // The store is shown meanwhile
+    } else {
+      Get.put(UserController(), permanent: true);
+    }
+  }
+
+  /// Nobody has logged in
+  bool get isGuest => currentUser == null;
+
+  /// What the visitor was going to open when the login was asked
+  Widget Function()? _afterLogin;
+
+  /// Opens a screen that needs an account. Visitors log in first, and then it is opened.
+  void openWithLogin(Widget Function() screen) {
+    if (!isGuest) {
+      Get.to(screen);
+      return;
+    }
+    _afterLogin = screen;
+    Get.to(() => const LoginScreen())?.then((_) => _afterLogin = null); // Went back without logging in
   }
 
   // EmailAuthentication - LOGIN
@@ -212,7 +244,7 @@ class AuthenticationRepository extends GetxController {
     try {
       // await GoogleSignIn().signOut();
       await FirebaseAuth.instance.signOut();
-      Get.offAll(() => const LoginScreen());
+      await screenRedirect(); // Back to the store, as a visitor
     } on FirebaseAuthException catch (e) {
       throw UFirebaseAuthException(e.code).message;
     } on FirebaseException catch (e) {
@@ -232,8 +264,6 @@ class AuthenticationRepository extends GetxController {
       // await GoogleSignIn().signOut();
       await UserRepository.instance.removeUserRecord(_auth.currentUser!.uid);
       await _auth.currentUser?.delete();
-
-      Get.offAll(() => const LoginScreen());
     } on FirebaseAuthException catch (e) {
       throw UFirebaseAuthException(e.code).message;
     } on FirebaseException catch (e) {
