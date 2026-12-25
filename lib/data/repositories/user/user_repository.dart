@@ -36,7 +36,9 @@ class UserRepository extends GetxController {
   // Function to save user data to Firestore.
   Future<UserModel> fetchUserDetails() async{
     try{
-      final documentSnapshot = await _db.collection("Users").doc(AuthenticationRepository.instance.currentUser?.uid).get();
+      final userId = AuthenticationRepository.instance.currentUser?.uid;
+      if (userId == null) return UserModel.empty(); // Visitor
+      final documentSnapshot = await _db.collection("Users").doc(userId).get();
 
 
       if (documentSnapshot.exists) {
