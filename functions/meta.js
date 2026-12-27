@@ -49,6 +49,8 @@ const waVerifyToken = defineSecret('WA_VERIFY_TOKEN');
 // In functions/.env.<project>
 const transferInfo = defineString('TRANSFER_INFO', { default: '' });
 const contactPhone = defineString('CONTACT_PHONE', { default: '' });
+// Id in Meta of the only number that the bot answers. The other numbers of the app are answered by people.
+const botPhoneId = defineString('BOT_PHONE_ID', { default: '' });
 
 const REMEMBERED = 20;
 
@@ -115,7 +117,7 @@ export const whatsapp = onRequest({ secrets: [waToken, waAppSecret, waVerifyToke
     return;
   }
   let failed = false;
-  for (const message of readMessages(request.body)) {
+  for (const message of readMessages(request.body, botPhoneId.value().trim())) {
     try {
       const { chatRef, replies } = await processMessage(message);
       for (const reply of replies) await send(waToken.value().trim(), message, reply);

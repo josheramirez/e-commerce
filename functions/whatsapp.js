@@ -14,9 +14,9 @@ export function validMetaSignature(body, signature, secret) {
   return expected.length === received.length && timingSafeEqual(expected, received);
 }
 
-/** Messages of a notification. The phone is missing if the customer hides it with a username: then there is a userId. */
-export function readMessages(body) {
-  return (body?.entry ?? []).flatMap((entry) => entry.changes ?? []).filter((change) => change.field === 'messages')
+/** Messages of a notification sent to the number `botPhoneId`. The phone is missing if the customer hides it with a username: then there is a userId. */
+export function readMessages(body, botPhoneId) {
+  return (body?.entry ?? []).flatMap((entry) => entry.changes ?? []).filter((change) => change.field === 'messages' && botPhoneId && change.value?.metadata?.phone_number_id === botPhoneId)
     .flatMap(({ value }) => (value?.messages ?? []).filter((m) => m.id && (m.from || m.from_user_id)).map((m) => ({
       id: m.id,
       phone: m.from ?? '',

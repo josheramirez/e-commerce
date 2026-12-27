@@ -86,12 +86,13 @@ test('notifications of Meta', () => {
     { field: 'messages', value: { metadata: { display_phone_number: '+56 9 2222 2222', phone_number_id: '9' }, messages: [
       { id: 'a', from_user_id: 'CL.1', type: 'order', order: { product_items: [{ product_retailer_id: '7:a:b', quantity: 1 }] } }] } },
     { field: 'messages', value: { statuses: [{ id: 'b' }] } }] }] };
-  const [message, ...rest] = readMessages(body);
+  const [message, ...rest] = readMessages(body, '9');
   assert.equal(rest.length, 0);
   assert.deepEqual(message.items, [{ productId: '7', variationId: 'a:b', quantity: 1 }]);
   assert.equal(message.store.phone, '56922222222');
   assert.equal(customerId(message), 'wa-CL-1');
-  assert.deepEqual(readMessages({}), []);
+  for (const other of ['8', '', undefined]) assert.deepEqual(readMessages(body, other), []); // Number answered by people
+  assert.deepEqual(readMessages({}, '9'), []);
 
   const raw = Buffer.from('{"a":1}');
   const signature = `sha256=${createHmac('sha256', 's').update(raw).digest('hex')}`;
