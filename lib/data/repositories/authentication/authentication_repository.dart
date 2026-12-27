@@ -11,6 +11,7 @@ import 'package:e_commerce/utils/exceptions/format_exceptions.dart';
 import 'package:e_commerce/utils/exceptions/platform_exceptions.dart';
 import 'package:e_commerce/utils/local_storage/storage_utility.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -210,24 +211,36 @@ class AuthenticationRepository extends GetxController {
   }
 
   // GoogleAuthentication - GOOGLE
-  Future<UserCredential?> signInWithGoogle() async {
+  // In the web the address of the store must be in Firebase: Authentication > Settings > Authorized domains
+  // Null if the user cancels. With `reauthenticate` it only accepts the account that is already open.
+  Future<UserCredential?> signInWithGoogle({bool reauthenticate = false}) async {
     try {
+      if (kIsWeb) {
+        final provider = GoogleAuthProvider();
+        return await (reauthenticate ? _auth.currentUser!.reauthenticateWithPopup(provider) : _auth.signInWithPopup(provider));
+      }
+
       // Trigger the authentication flow
       final GoogleSignInAccount? userAccount = await GoogleSignIn().signIn();
 
+      if (userAccount == null) return null;
+
       // Obtain the auth details from the request
-      final GoogleSignInAuthentication? googleAuth =
-          await userAccount?.authentication;
+      final GoogleSignInAuthentication googleAuth = await userAccount.authentication;
 
       // Create new Credential
       final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth?.accessToken,
-        idToken: googleAuth?.idToken,
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
       );
 
       // Once signed in, return the UserCredential
-      return await _auth.signInWithCredential(credential);
+      return await (reauthenticate ? _auth.currentUser!.reauthenticateWithCredential(credential) : _auth.signInWithCredential(credential));
     } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-mismatch') throw 'Elige la misma cuenta de Google con la que iniciaste sesión.';
+      if (const ['popup-closed-by-user', 'cancelled-popup-request'].contains(e.code)) return null;
+      if (e.code == 'popup-blocked') throw 'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes e inténtalo de nuevo.';
+      if (e.code == 'unauthorized-domain') throw 'El inicio de sesión con Google no está disponible en esta dirección.';
       throw UFirebaseAuthException(e.code).message;
     } on FirebaseException catch (e) {
       throw UFirebaseException(e.code).message;

@@ -124,7 +124,11 @@ class UserController extends GetxController{
       if (provider.isNotEmpty) {
         // re verify Auth Email
         if (provider == 'google.com') {
-          await auth.signInWithGoogle();
+          // Without confirming it is their account, nothing is deleted
+          if (await auth.signInWithGoogle(reauthenticate: true) == null) {
+            FullScreenLoader.stopLoading();
+            return;
+          }
           await auth.deleteAccount();
           FullScreenLoader.stopLoading();
           auth.screenRedirect();

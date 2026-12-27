@@ -111,12 +111,14 @@ class CartScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: USizes.spaceBtwItems / 2),
-                  OutlinedButton.icon(
-                    onPressed: _orderByWhatsApp,
-                    icon: const Icon(Iconsax.message_copy),
-                    label: const Text('Pedir por WhatsApp'),
-                  ),
+                  if (WhatApputil.showOrders) ...[
+                    const SizedBox(height: USizes.spaceBtwItems / 2),
+                    OutlinedButton.icon(
+                      onPressed: _orderByWhatsApp,
+                      icon: const Icon(Iconsax.message_copy),
+                      label: const Text('Pedir por WhatsApp'),
+                    ),
+                  ],
                 ],
               ),
             ),

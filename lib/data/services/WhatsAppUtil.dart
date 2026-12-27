@@ -2,6 +2,9 @@ import 'package:e_commerce/features/shop/models/cart_item_model.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class WhatApputil {
+  /// Hidden until the bot answers in ordersPhone (SHARED_PHONE_ID, in functions/meta.js)
+  static const showOrders = false;
+
   /// Number that receives the orders. To try another one: --dart-define=WHATSAPP_PHONE=...
   static const ordersPhone = String.fromEnvironment('WHATSAPP_PHONE', defaultValue: '56964117545');
 

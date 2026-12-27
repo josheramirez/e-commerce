@@ -4,7 +4,6 @@ import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/helpers/network_manager.dart';
 import 'package:e_commerce/utils/popups/full_screen_loader.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -109,18 +108,6 @@ class LoginController extends GetxController {
     } catch (e) {
       Loaders.errorSnackBar(title: 'Ocurrió un problema', message: e.toString());
       FullScreenLoader.stopLoading();
-    }
-  }
-
-  Future<UserCredential?> signInWithGoogleWeb() async {
-    // GoogleAuthProvider is highly reliable for web targets
-    GoogleAuthProvider googleProvider = GoogleAuthProvider();
-
-    try {
-      return await FirebaseAuth.instance.signInWithPopup(googleProvider);
-    } catch (e) {
-      debugPrint("Sign-in failed: $e");
-      return null;
     }
   }
 }
