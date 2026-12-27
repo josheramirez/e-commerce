@@ -79,6 +79,20 @@
       "public": "build/web",
       "rewrites": [
         {
+          "source": "/catalog.csv",
+          "function": {
+            "functionId": "catalog",
+            "region": "southamerica-west1"
+          }
+        },
+        {
+          "source": "/photos/jpg/**",
+          "function": {
+            "functionId": "catalog",
+            "region": "southamerica-west1"
+          }
+        },
+        {
           "source": "/photos/**",
           "function": {
             "functionId": "photo",

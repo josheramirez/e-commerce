@@ -8,6 +8,7 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import nodemailer from 'nodemailer';
+import { catalogCsv, jpgSource } from './catalog.js';
 import { InvalidOrder, PAYMENT_METHODS, orderEmail, priceOrder, readLines } from './order.js';
 import { MERCADO_PAGO, attemptKey, cancelPayment, createPayment, getPayment, paymentRequest, paymentStatus, validSignature } from './payment.js';
 import { photoPath, storageUrl } from './photo.js';
@@ -316,5 +317,35 @@ export const photo = onRequest(async (request, response) => {
     }
     logger.error('Photo', path, e);
     response.set('Cache-Control', 'no-store').redirect(302, storageUrl(bucket.name, path)); // Slower, but it is shown
+  }
+});
+
+/**
+ * Products and photos for the catalog of WhatsApp. Meta reads them from Hosting:
+ * /catalog.csv has the products, and /photos/jpg/** the same photos of /photos/** as JPG.
+ */
+export const catalog = onRequest({ memory: '512MiB', concurrency: 10 }, async (request, response) => {
+  if (!['GET', 'HEAD'].includes(request.method)) {
+    response.status(404).end();
+    return;
+  }
+  try {
+    if (request.path === '/catalog.csv') {
+      const products = await db.collection('Products').get();
+      response.type('text/csv').send(catalogCsv(products.docs.map((product) => [product.id, product.data()])));
+      return;
+    }
+    const source = jpgSource(request.path);
+    const path = source && photoPath(source);
+    if (!path) {
+      response.status(404).end();
+      return;
+    }
+    const [content] = await getStorage().bucket().file(path).download();
+    const { toJpg } = await import('./jpg.js'); // Only here, so the other functions don't load it
+    response.set('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable').type('image/jpeg').send(await toJpg(content));
+  } catch (e) {
+    if (e.code !== 404) logger.error('Catalog', request.path, e);
+    response.set('Cache-Control', 'no-store').status(e.code === 404 ? 404 : 500).end();
   }
 });
