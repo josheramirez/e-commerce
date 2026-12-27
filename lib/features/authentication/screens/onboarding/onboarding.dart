@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/features/authentication/controllers/onboarding/onboarding_controller.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/images.dart';
@@ -127,6 +128,10 @@ class OnBoardingPage extends StatelessWidget {
         children: [
           Image(
             image: AssetImage(image),
+            frameBuilder: imageShimmer(
+              width: HelperFunctions.pictureWidth(0.7),
+              height: HelperFunctions.screenHeight() * 0.7,
+            ),
             height: HelperFunctions.screenHeight() * 0.7,
             width: HelperFunctions.pictureWidth(0.7),
           ),

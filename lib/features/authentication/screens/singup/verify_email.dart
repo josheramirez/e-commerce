@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
@@ -43,7 +44,7 @@ class VerifyEmailScreen extends StatelessWidget {
             children: [
               
               // Image
-              Image(image: sizedImage(context, AssetImage(Images.mailSentImage), HelperFunctions.screenWidth()), width: HelperFunctions.pictureWidth(0.6)),
+              Image(image: sizedImage(context, AssetImage(Images.mailSentImage), HelperFunctions.screenWidth()), width: HelperFunctions.pictureWidth(0.6), frameBuilder: imageShimmer(width: HelperFunctions.pictureWidth(0.6), height: HelperFunctions.pictureWidth(0.6))),
               SizedBox(height: USizes.spaceBtwItems),
 
               // Title and subtitle

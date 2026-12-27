@@ -1,3 +1,5 @@
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
+import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
 import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/common/widgets/login_signup/form_divider.dart';
@@ -26,11 +28,23 @@ class LoginScreen extends StatelessWidget {
     final controller = Get.put(LoginController());
 
     return Scaffold(
+      // Without entering, the visitor goes back to the store
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        automaticallyImplyLeading: false,
+        leading: IconButton(
+          tooltip: 'Volver a la tienda',
+          icon: const Icon(Iconsax.arrow_left_copy),
+          onPressed: () =>
+              Navigator.canPop(context) ? Get.back() : AuthenticationRepository.instance.screenRedirect(),
+        ),
+      ),
       body: SingleChildScrollView(
         child: PagePadding(
           maxWidth: USizes.formWidth,
           padding: EdgeInsets.only(
-            top: 35,
+            top: 0,
             left: USizes.defaultSpace,
             bottom: 10,
             right: USizes.defaultSpace,
@@ -48,6 +62,7 @@ class LoginScreen extends StatelessWidget {
                     Center(
                       child: Image(
                         height: 170,
+                        frameBuilder: imageShimmer(width: 170, height: 170, radius: 170),
                         image: sizedImage(
                           context,
                           AssetImage(dark ? Images.logoAppWhite : Images.logoAppBlack),

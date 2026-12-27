@@ -24,7 +24,6 @@ dependencies:
   flutter:
     sdk: flutter
 
-  flutter_dotenv: ^6.0.1
   # Utility
   url_launcher: ^6.1.12
   flutter_native_splash: ^2.4.0
@@ -38,9 +37,6 @@ dependencies:
   lottie: ^2.7.0
   shimmer: ^3.0.0
   image_picker: ^1.2.3
-  flutter_launcher_icons: "^0.14.4"
-
-
   # State Management
   get_storage: ^2.1.1
   get: ^4.7.2
@@ -57,17 +53,10 @@ dependencies:
   cloud_firestore: ^5.6.12
   google_sign_in: ^6.3.0
   firebase_storage: ^12.4.10
-  logger: ^2.7.0
   cached_network_image: ^3.4.1
   cached_network_image_platform_interface: ^4.1.1
   file_picker: ^8.1.4
-  fanci: ^1.2.1
   intl: ^0.20.3
-  path_provider: ^2.1.6
-  
-
-  webview_flutter: ^4.4.0 
-  mailer: ^7.2.0
   cloud_functions: ^5.6.2
 
 # --------PACKAGES END---------# 
@@ -82,6 +71,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -103,17 +93,20 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/icons/
-    - assets/icons/categories/
+    # Only what the app shows: whole folders would add the sample photos of dummy_data.dart (11 MB).
+    # The photos of the store come from Firebase. A new image has to be added here.
+    - assets/animations/cart_empty.json
+    - assets/animations/loading.webp
+    - assets/animations/login_animation.json
+    - assets/animations/mail_illustration.webp
+    - assets/animations/pencil_drawing.json
+    - assets/animations/success_mail.webp
+    - assets/icons/foreground_icon.webp
     - assets/icons/payment_methods/
-    - assets/banners/
-    - assets/products/
-    - assets/brands/
-    - assets/categories/
-    - assets/images/
-    - assets/animations/
-    - assets/logo/                                                          
-    - assets/product_market/
+    - assets/images/user.png
+    - assets/logo/copiachina_1200x1200_no_white.webp
+    - assets/logo/copiachina_no_background.webp
+    - assets/logo/google-icon.webp
     - assets/fonts/OFL.txt
 
   fonts:

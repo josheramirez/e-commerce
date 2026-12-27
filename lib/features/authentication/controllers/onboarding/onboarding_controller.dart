@@ -1,4 +1,4 @@
-import 'package:e_commerce/features/authentication/screens/login/login.dart';
+import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -25,7 +25,7 @@ class OnBoardingController extends GetxController {
       final storage = GetStorage();
 
       storage.write('isFirstTime', false);
-      Get.offAll(LoginScreen());
+      AuthenticationRepository.instance.screenRedirect();
     } else {
       int page = currentPageIndex.value + 1;
       pageController.jumpToPage(page);

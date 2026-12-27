@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/features/authentication/controllers/login/login_controller.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
@@ -25,6 +26,7 @@ class SocialButtons extends StatelessWidget {
           child: IconButton(
             onPressed: () => controller.googleSignIn(),
             icon: Image(
+              frameBuilder: imageShimmer(width: USizes.iconMd, height: USizes.iconMd, radius: USizes.iconMd),
               image: sizedImage(context, AssetImage(Images.googleIcon), USizes.iconMd),
               height: USizes.iconMd,
               width: USizes.iconMd,

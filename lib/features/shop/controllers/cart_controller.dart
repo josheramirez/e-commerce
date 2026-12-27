@@ -202,14 +202,13 @@ class CartController extends GetxController {
 
   void loadCartItems() {
     final cartItemString = LocalStorage.instance().readData<List<dynamic>>('cartItems');
-    if (cartItemString != null) {
-      cartItems.assignAll(
-        cartItemString.map(
-          (item) => CartItemModel.fromJson(item as Map<String, dynamic>),
-        ),
-      );
-      updateCartTotals();
-    }
+    // Without saved items it is emptied: it may have the ones of the previous user
+    cartItems.assignAll(
+      (cartItemString ?? []).map(
+        (item) => CartItemModel.fromJson(item as Map<String, dynamic>),
+      ),
+    );
+    updateCartTotals();
   }
 
   int getProductQuantityInCart(String productId) {

@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
@@ -9,6 +10,7 @@ import { setGlobalOptions } from 'firebase-functions/v2';
 import nodemailer from 'nodemailer';
 import { InvalidOrder, PAYMENT_METHODS, orderEmail, priceOrder, readLines } from './order.js';
 import { MERCADO_PAGO, attemptKey, cancelPayment, createPayment, getPayment, paymentRequest, paymentStatus, validSignature } from './payment.js';
+import { photoPath, storageUrl } from './photo.js';
 import { orderWeight, shippingCost } from './shipping.js';
 import { ROLES, STATUSES, restock, roleOf } from './staff.js';
 
@@ -286,3 +288,33 @@ export const notifyOrder = onDocumentCreated(
     logger.info('Order notified', { orderId: order.id });
   },
 );
+
+/**
+ * Photos of the store through Hosting, whose servers keep a copy: Storage takes about 2 seconds to answer.
+ * A photo is never overwritten (storage.rules), so the copies can be kept for a year.
+ */
+export const photo = onRequest(async (request, response) => {
+  response.set('Access-Control-Allow-Origin', '*'); // The same for everyone, so there is one copy of each photo
+  const path = photoPath(request.path);
+  if (!['GET', 'HEAD'].includes(request.method) || !path) {
+    response.status(404).end();
+    return;
+  }
+  const bucket = getStorage().bucket();
+  try {
+    const file = bucket.file(path);
+    const [[{ contentType }], [content]] = await Promise.all([file.getMetadata(), file.download()]);
+    if (!contentType?.startsWith('image/')) {
+      response.status(404).end();
+      return;
+    }
+    response.set('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable').type(contentType).send(content);
+  } catch (e) {
+    if (e.code === 404) {
+      response.set('Cache-Control', 'no-store').status(404).end();
+      return;
+    }
+    logger.error('Photo', path, e);
+    response.set('Cache-Control', 'no-store').redirect(302, storageUrl(bucket.name, path)); // Slower, but it is shown
+  }
+});

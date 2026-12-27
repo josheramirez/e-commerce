@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
 import 'package:e_commerce/data/repositories/user/user_repository.dart';
 import 'package:e_commerce/features/authentication/models/user_model.dart';
-import 'package:e_commerce/features/authentication/screens/login/login.dart';
 import 'package:e_commerce/features/personalization/screens/profile/re_authentificate_user_login_form.dart';
 import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
@@ -128,7 +127,7 @@ class UserController extends GetxController{
           await auth.signInWithGoogle();
           await auth.deleteAccount();
           FullScreenLoader.stopLoading();
-          Get.offAll(() => LoginScreen());
+          auth.screenRedirect();
         }else if(provider == 'password'){
           FullScreenLoader.stopLoading();
           Get.to(() => ReAuthentificateLoginForm());
@@ -163,7 +162,7 @@ class UserController extends GetxController{
       await AuthenticationRepository.instance.reAuthenticateWithEmailAndPassword(verifyEmail.text.trim(), verifyPassword.text.trim());
       await AuthenticationRepository.instance.deleteAccount();
       FullScreenLoader.stopLoading();
-      Get.offAll(() => LoginScreen());
+      AuthenticationRepository.instance.screenRedirect();
       
     } catch (e) {
         FullScreenLoader.stopLoading();

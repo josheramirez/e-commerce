@@ -34,6 +34,7 @@ class VerifyEmailController extends GetxController {
     Timer.periodic(Duration(seconds: 1), (timer) async {
       await FirebaseAuth.instance.currentUser?.reload();
       final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return timer.cancel(); // Logged out without verifying
       if(user?.emailVerified ?? false){
         timer.cancel();
         Get.off(

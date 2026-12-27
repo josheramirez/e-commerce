@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
 import 'package:e_commerce/common/widgets/shimmer/shimmer_effect.dart';
@@ -56,7 +57,7 @@ class BrandShowcase extends StatelessWidget {
         margin: const EdgeInsets.only(right: USizes.sm),
         padding: const EdgeInsets.all(5),
         // child: Image(image: AssetImage(image), fit: BoxFit.contain),
-        child: Image(image: sizedImage(context, appImage(image), 150), fit: BoxFit.contain),
+        child: Image(image: sizedImage(context, appImage(image), 150), fit: BoxFit.contain, frameBuilder: imageShimmer(), errorBuilder: imageError),
       ),
     );
   }

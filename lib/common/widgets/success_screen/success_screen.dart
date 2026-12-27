@@ -1,5 +1,6 @@
 // import 'dart:io';
 
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/common/style/spacing_styles.dart';
 // import 'package:e_commerce/data/services/MailUtil.dart';
 // import 'package:e_commerce/data/services/WhatsAppUtil.dart';
@@ -91,6 +92,10 @@ class SuccessScreen extends StatelessWidget {
                 /// Image
                 Image(
                   image: AssetImage(image),
+                  frameBuilder: imageShimmer(
+                    width: HelperFunctions.pictureWidth(0.5),
+                    height: HelperFunctions.pictureWidth(0.5),
+                  ),
                   width: HelperFunctions.pictureWidth(0.5),
                 ),
                 const SizedBox(height: 15),

@@ -144,6 +144,18 @@ class HomeScreen extends StatelessWidget {
 class PromoSlider extends StatelessWidget {
   const PromoSlider({super.key});
 
+  Future<void> _load(BuildContext context, String url) => precacheImage(
+    sizedImage(context, appImage(url), MediaQuery.sizeOf(context).width),
+    context,
+    onError: (_, _) {}, // The banner itself shows the error
+  );
+
+  /// After the last banner comes the first one again
+  void _loadNext(BuildContext context, BannerController controller, int index) {
+    final banners = controller.banners;
+    if (banners.isNotEmpty) _load(context, banners[index % banners.length].imageUrl);
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(BannerController());
@@ -154,17 +166,15 @@ class PromoSlider extends StatelessWidget {
       if (controller.banners.isEmpty) {
         return Center(child: Text('No hay productos'));
       } else {
-        // The other banners are downloaded now, so they are ready when it is their turn
-        for (final banner in controller.banners.skip(1)) {
-          precacheImage(
-            sizedImage(context, appImage(banner.imageUrl), MediaQuery.sizeOf(context).width),
-            context,
-            onError: (_, _) {}, // The banner itself shows the error
-          );
-        }
-
         // On computers, one banner would fill the whole window: two are shown side by side
         final sideBySide = isWideScreen(context);
+        final visible = sideBySide ? 2 : 1;
+
+        // Only the next banner is downloaded, once the visible ones are ready.
+        // All of them at the start would delay the photos of the products
+        _load(context, controller.banners[0].imageUrl).then((_) {
+          if (context.mounted) _loadNext(context, controller, visible);
+        });
 
         return Column(
           children: [
@@ -175,8 +185,10 @@ class PromoSlider extends StatelessWidget {
                 viewportFraction: sideBySide ? 0.5 : 1,
                 autoPlay: controller.banners.length > 1,
                 autoPlayInterval: const Duration(seconds: 5),
-                onPageChanged: (index, _) =>
-                    controller.updatePageIndicator(index),
+                onPageChanged: (index, _) {
+                  controller.updatePageIndicator(index);
+                  _loadNext(context, controller, index + visible);
+                },
               ),
               items: controller.banners
                   .map(

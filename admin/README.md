@@ -16,4 +16,4 @@ Panel: http://127.0.0.1:5050. Las cuentas se crean en http://127.0.0.1:4000/auth
 
 ## Publicar
 
-    firebase deploy --only hosting,functions,firestore,storage --project flutter-backend-808a3
+    firebase deploy --only hosting:lacopiachina-admin,functions,firestore,storage --project flutter-backend-808a3

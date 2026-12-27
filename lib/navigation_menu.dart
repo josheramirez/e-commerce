@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/utils/constants/images.dart';
@@ -39,6 +40,7 @@ class NavigationMenu extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: USizes.sm),
                   child: Image(
                     width: 64,
+                    frameBuilder: imageShimmer(width: 64, height: 64),
                     image: sizedImage(context, const AssetImage(Images.iconForeground), 64),
                   ),
                 ),
