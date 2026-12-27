@@ -39,14 +39,27 @@
   <!-- Data and photos of the store -->
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
-  <link rel="preload" href="main.dart.js" as="script">
+  <script>
+    // The browser keeps the code for a year (firebase.json): each build asks for it with a new number
+    const appVersion = {{flutter_service_worker_version}};
+    const appCode = document.createElement('link');
+    Object.assign(appCode, {rel: 'preload', as: 'script', href: 'main.dart.js?v=' + appVersion});
+    document.head.append(appCode);
+  </script>
   <link rel="preload" href="assets/FontManifest.json" as="fetch" crossorigin>
+  <link rel="preload" href="assets/AssetManifest.bin.json" as="fetch" crossorigin>
+  <link rel="preload" href="assets/fonts/MaterialIcons-Regular.otf" as="fetch" crossorigin>
+  <link rel="preload" href="assets/packages/iconsax_flutter/fonts/FlutterIconsax.ttf" as="fetch" crossorigin>
+  <link rel="preload" href="assets/packages/cupertino_icons/assets/CupertinoIcons.ttf" as="fetch" crossorigin>
+  <link rel="preload" href="assets/assets/fonts/VT323-Regular.ttf" as="fetch" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Same version that firebase_core uses (firebaseJsVersion). If it changes and this doesn't,
        the app still works, but these files are downloaded twice -->
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.9.1/firebase-storage.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.9.1/firebase-functions.js">
   
   
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
@@ -135,7 +148,15 @@
   
   
   
-  <script src="flutter_bootstrap.js" async=""></script>
+  <!-- flutter_bootstrap.js, written here so the browser doesn't have to ask for it first -->
+  <script>
+    {{flutter_js}}
+    {{flutter_build_config}}
+    for (const build of _flutter.buildConfig.builds) {
+      if (build.mainJsPath) build.mainJsPath += '?v=' + appVersion;
+    }
+    _flutter.loader.load();
+  </script>
 
 
 </body></html>

@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:intl/date_symbol_data_local.dart';
 
 
 Future<void> main() async {
@@ -19,8 +18,6 @@ Future<void> main() async {
 
   // These don't depend on each other, so they run at the same time
   await Future.wait([
-    // Inicializa el soporte para formatos locales
-    initializeDateFormatting('es_ES', null),
     // Init Local Storage
     GetStorage.init(),
     // Initialize Firebase
