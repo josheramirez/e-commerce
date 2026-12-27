@@ -54,6 +54,9 @@ const botPhoneId = defineString('BOT_PHONE_ID', { default: '' });
 
 const REMEMBERED = 20;
 
+// Id of a number that people answer too: there the bot only takes the orders of the web, and doesn't save the other messages
+const sharedPhoneId = defineString('SHARED_PHONE_ID', { default: '' });
+
 /**
  * Saves what a message changes, and returns the answers to send. Meta can send the same message more than once:
  * it is answered again only if the answers could not be sent.
@@ -75,6 +78,7 @@ async function processMessage(message) {
       transferInfo: transferInfo.value(),
       contactPhone: contactPhone.value().replace(/\D/g, ''),
     });
+    if (result.chat === chat && !result.replies.length) return { chatRef, replies: [] }; // Nothing to save
     const { order } = result;
     if (order) {
       for (const [id, change] of order.stockChanges) transaction.update(db.collection('Products').doc(id), change);
@@ -117,7 +121,7 @@ export const whatsapp = onRequest({ secrets: [waToken, waAppSecret, waVerifyToke
     return;
   }
   let failed = false;
-  for (const message of readMessages(request.body, botPhoneId.value().trim())) {
+  for (const message of readMessages(request.body, botPhoneId.value().trim(), sharedPhoneId.value().trim())) {
     try {
       const { chatRef, replies } = await processMessage(message);
       for (const reply of replies) await send(waToken.value().trim(), message, reply);

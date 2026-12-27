@@ -1,18 +1,37 @@
-
+import 'package:e_commerce/features/shop/models/cart_item_model.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class WhatApputil {
-  
-  static Future<void> openWhatsApp({
-       required String phoneNumber,
-    required String message,
-  }) async {
-    final Uri url = Uri.parse('https://wa.me/$phoneNumber?text=${Uri.encodeComponent(message)}');
+  /// Number that receives the orders. To try another one: --dart-define=WHATSAPP_PHONE=...
+  static const ordersPhone = String.fromEnvironment('WHATSAPP_PHONE', defaultValue: '56964117545');
 
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
-    } else {
-      throw Exception(' Could not launch WhatsApp');
-    }
+  static const _maxTitles = 20;
+
+  /// Message with the cart. The last line is the one that the bot reads (webItems, in functions/whatsapp.js);
+  /// the prices are not sent, because the server calculates them.
+  static String orderMessage(List<CartItemModel> items) {
+    final titles = items.take(_maxTitles).map((item) {
+      final options = (item.selectedVariation?.values ?? const []).join(', ');
+      final title = '${item.title}${options.isEmpty ? '' : ' ($options)'}'.replaceAll(RegExp(r'\s+'), ' ').trim();
+      return '• ${item.quantity} x ${title.length > 80 ? '${title.substring(0, 80)}…' : title}';
+    });
+    final code = items.map((item) {
+      final id = [item.productId, if (item.variationId.isNotEmpty) item.variationId].map(Uri.encodeComponent).join(':');
+      return '$id=${item.quantity}';
+    }).join(',');
+    return [
+      '¡Hola! Quiero hacer este pedido:',
+      '',
+      ...titles,
+      if (items.length > _maxTitles) '• y ${items.length - _maxTitles} productos más',
+      '',
+      'Código web: $code',
+    ].join('\n');
+  }
+
+  /// Opens the chat with the message written. Returns false if it could not be opened.
+  static Future<bool> openWhatsApp({required String phoneNumber, required String message}) {
+    final url = Uri.parse('https://wa.me/$phoneNumber?text=${Uri.encodeComponent(message)}');
+    return launchUrl(url, mode: LaunchMode.externalApplication).catchError((_) => false);
   }
 }

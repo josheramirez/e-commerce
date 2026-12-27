@@ -76,6 +76,35 @@ test('the help is sent once per hour', () => {
   assert.equal(answer(first.chat, text('hola'), { ...context, now: 1e12 + 4e6 }).replies.length, 1);
 });
 
+test('number that people answer too', () => {
+  const shared = (message) => ({ ...message, shared: true });
+  const chat = {};
+  const ignored = answer(chat, shared(text('hola')), context);
+  assert.equal(ignored.chat, chat); // So nothing is saved
+  assert.equal(ignored.replies.length, 0);
+  const asked = talk(upToConfirm.map(shared));
+  assert.match(words(asked), /24 horas/);
+  const later = { ...context, now: 1e12 + 3 * 3600e3 };
+  assert.equal(answer(asked.chat, shared(text('¿tienen llaveros?')), later).replies.length, 0);
+  const other = { ...text('hola'), shared: true, store: { id: '8', phone: '1' } }; // Order started in another number
+  assert.equal(answer(asked.chat, other, context).replies.length, 0);
+  const done = answer(asked.chat, shared(button('confirm:WA-1')), later); // The buttons say which order they are of
+  assert.equal(done.order.total, 20000);
+  assert.match(words(done), /24 horas[\s\S]*comprobante en este chat/);
+});
+
+test('orders of the web', () => {
+  const read = (body) => readMessages({ entry: [{ changes: [{ field: 'messages', value: { metadata: { phone_number_id: '8' }, messages: [{ id: 'a', from: '569', type: 'text', text: { body } }] } }] }] }, '9', '8')[0];
+  // The same text that test/whatsapp_order_test.dart expects from the web
+  const message = read('¡Hola! Quiero hacer este pedido:\n\n• 2 x Gato\n• 1 x Llavero (Rojo)\n\nCódigo web: 1=2,7:a%3Ab=1');
+  assert.equal(message.type, 'order');
+  assert.equal(message.shared, true);
+  assert.deepEqual(message.items, [cat, { productId: '7', variationId: 'a:b', quantity: 1 }]);
+  assert.match(words(answer({}, { ...message, orderId: 'WA-1' }, context)), /2 x Gato: \$16\.000\n• 1 x Llavero \(Rojo\)[\s\S]*comuna/);
+  for (const bad of ['1', '1=x', '%=1', '1=-2']) assert.match(words(answer({}, read(`Código web: ${bad}`), context)), /no es válido/);
+  assert.equal(read('hola, ¿qué es el código web: ?').type, 'text');
+});
+
 test('communes', () => {
   assert.equal(findCommune('Ñuñoa, Metropolitana').found.commune, 'Ñuñoa');
   assert.equal(findCommune('constructor').found, undefined);

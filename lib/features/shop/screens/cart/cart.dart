@@ -3,14 +3,17 @@ import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/loaders/animation_loader.dart';
+import 'package:e_commerce/data/services/WhatsAppUtil.dart';
 import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
 import 'package:e_commerce/features/shop/screens/cart/widgets/cart_items..dart';
 import 'package:e_commerce/features/shop/screens/checkout/checkout.dart';
 import 'package:e_commerce/navigation_menu.dart';
 import 'package:e_commerce/utils/constants/images.dart';
+import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 
 class CartScreen extends StatelessWidget {
@@ -20,6 +23,14 @@ class CartScreen extends StatelessWidget {
     RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
     (Match m) => '${m[1]}.',
   );
+
+  /// Without an account: the bot asks for the address. The cart is kept, in case the message is not sent.
+  Future<void> _orderByWhatsApp() async {
+    final items = CartController.instance.cartItems;
+    if (items.isEmpty) return;
+    final opened = await WhatApputil.openWhatsApp(phoneNumber: WhatApputil.ordersPhone, message: WhatApputil.orderMessage(items));
+    if (!opened) Loaders.errorSnackBar(title: 'WhatsApp', message: 'No se pudo abrir WhatsApp. Inténtalo de nuevo.');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,31 +81,43 @@ class CartScreen extends StatelessWidget {
                 right: USizes.defaultSpace,
                 bottom: USizes.defaultSpace,
               ),
-              child: ElevatedButton(
-                onPressed: () => AuthenticationRepository.instance.openWithLogin(() => const CheckoutScreen()),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: UColors.primary, // Button background color
-                  foregroundColor: Colors.white, // Text and icon color
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ElevatedButton(
+                    onPressed: () => AuthenticationRepository.instance.openWithLogin(() => const CheckoutScreen()),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: UColors.primary, // Button background color
+                      foregroundColor: Colors.white, // Text and icon color
 
-                  elevation: 5, // Shadow depth
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 16,
-                  ), // Internal spacing
-                  minimumSize: const Size(150, 50), // Minimum width and height
-                  textStyle: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                      elevation: 5, // Shadow depth
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32,
+                        vertical: 16,
+                      ), // Internal spacing
+                      minimumSize: const Size(150, 50), // Minimum width and height
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12), // Rounded corners
+                      ),
+                    ),
+                    child: Obx(
+                      () => Text(
+                        'Checkout  \$${(toThousandString(controller.totalCartPrice.value.toInt().toString()))}',
+                      ),
+                    ),
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12), // Rounded corners
+                  const SizedBox(height: USizes.spaceBtwItems / 2),
+                  OutlinedButton.icon(
+                    onPressed: _orderByWhatsApp,
+                    icon: const Icon(Iconsax.message_copy),
+                    label: const Text('Pedir por WhatsApp'),
                   ),
-                ),
-                child: Obx(
-                  () => Text(
-                    'Checkout  \$${(toThousandString(controller.totalCartPrice.value.toInt().toString()))}',
-                  ),
-                ),
+                ],
               ),
             ),
     );
