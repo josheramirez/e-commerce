@@ -78,7 +78,7 @@ export function priceOrder(lines, products, shippingFor = () => DEFAULT_SHIPPING
   return { items, current, stockChanges, enoughStock, subtotal, shippingCost, total: subtotal + shippingCost };
 }
 
-const pesos = (value) => `$${String(Math.round(value)).replace(/\B(?=(\d{3})+$)/g, '.')}`;
+export const pesos = (value) => `$${String(Math.round(value)).replace(/\B(?=(\d{3})+$)/g, '.')}`;
 
 /** Text of the email for the store */
 export function orderEmail(order, customer) {
