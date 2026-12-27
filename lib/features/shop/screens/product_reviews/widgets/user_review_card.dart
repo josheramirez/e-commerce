@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
 import 'package:e_commerce/common/widgets/products/ratings/rating_indicator.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
@@ -18,7 +19,15 @@ class UserReviewCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(backgroundImage: AssetImage(Images.user)),
+                ClipOval(
+                  child: Image(
+                    image: const AssetImage(Images.user),
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                    frameBuilder: imageShimmer(width: 40, height: 40),
+                  ),
+                ),
                 SizedBox(width: USizes.spaceBtwItems),
                 Text('Jhon Doe', style: Theme.of(context).textTheme.titleMedium),
               ],

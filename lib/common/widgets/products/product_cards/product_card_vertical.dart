@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'dart:convert';
 
@@ -291,14 +292,14 @@ class BrandTitleWithLogo extends StatelessWidget {
           child: SizedBox(
             width: 15,
             height: 15,
-            child: Image(image: sizedImage(context, appImage(brandImage), 16)),
+            child: Image(image: sizedImage(context, appImage(brandImage), 16), frameBuilder: imageShimmer(), errorBuilder: imageError),
           ),
         )
         :
         SizedBox(
             width: 15,
             height: 15,
-            child: Image(image: sizedImage(context, appImage(brandImage), 16)),
+            child: Image(image: sizedImage(context, appImage(brandImage), 16), frameBuilder: imageShimmer(), errorBuilder: imageError),
         ),
         if(brandImage != '')
         SizedBox(width: 5,),

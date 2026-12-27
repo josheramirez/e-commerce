@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/features/authentication/controllers/forget_password/forget_password_controller.dart';
@@ -38,6 +39,7 @@ class ResetPasswordScreen extends StatelessWidget {
               Image(
                 image: sizedImage(context, AssetImage(Images.mailSentImage), HelperFunctions.screenWidth()),
                 width: HelperFunctions.pictureWidth(0.6),
+                frameBuilder: imageShimmer(width: HelperFunctions.pictureWidth(0.6), height: HelperFunctions.pictureWidth(0.6)),
               ),
               const SizedBox(height: USizes.spaceBtwSections),
 

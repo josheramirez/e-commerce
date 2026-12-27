@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
 import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
@@ -61,6 +62,7 @@ class LoginScreen extends StatelessWidget {
                     Center(
                       child: Image(
                         height: 170,
+                        frameBuilder: imageShimmer(width: 170, height: 170, radius: 170),
                         image: sizedImage(
                           context,
                           AssetImage(dark ? Images.logoAppWhite : Images.logoAppBlack),

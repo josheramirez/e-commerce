@@ -1,3 +1,4 @@
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
@@ -49,7 +50,7 @@ class ImagesController  extends GetxController{
             Padding(
               padding: EdgeInsets.symmetric(vertical: USizes.defaultSpace*2, horizontal: USizes.defaultSpace),
               child: 
-              Image(image: appImage(image))
+              Image(image: appImage(image), frameBuilder: imageShimmer(height: 300), errorBuilder: imageError)
             ),
             SizedBox(height: USizes.spaceBtwSections),
             Align(

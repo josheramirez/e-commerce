@@ -30,11 +30,13 @@ class AuthenticationRepository extends GetxController {
   // Called from main.dart an app launch
   @override
   void onReady() async {
-    // Remove the native splah screen
-    FlutterNativeSplash.remove();
-
-    // Redirect to the appropiate screen
-    screenRedirect();
+    try {
+      // Redirect to the appropiate screen
+      await screenRedirect();
+    } finally {
+      // The native splash covers LoadingScreen until then, so nothing waits for its logo
+      FlutterNativeSplash.remove();
+    }
 
     // delete this for real login
 

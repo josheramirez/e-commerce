@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
@@ -65,11 +66,8 @@ class RoundedImage extends StatelessWidget {
               _decodeSide(context),
             ),
             fit: fit,
-            // Soft background while the photo is downloaded
-            frameBuilder: (_, child, frame, loadedNow) => loadedNow || frame != null
-                ? child
-                : const SizedBox.expand(child: ColoredBox(color: Color(0x11888888))),
-            errorBuilder: (_, _, _) => const Center(child: Icon(Icons.image_not_supported_outlined, color: Colors.grey)),
+            frameBuilder: imageShimmer(radius: 0), // The corners are cut by ClipRRect
+            errorBuilder: imageError,
           ),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:e_commerce/common/widgets/shimmer/image_shimmer.dart';
 import 'package:e_commerce/common/images/sized_image.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/helpers/helper_functions.dart';
@@ -48,8 +49,9 @@ class CircularImage extends StatelessWidget {
             child: 
               Image(
                 fit: fit,
+                frameBuilder: imageShimmer(),
                 image: sizedImage(context, appImage(image), max(width, height) * 1.5),
-                errorBuilder: (_, _, _) => const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
+                errorBuilder: imageError,
                 color: overlayColor,
               ),
           )
