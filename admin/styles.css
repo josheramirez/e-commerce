@@ -55,7 +55,8 @@ nav a:hover { background: var(--hover); } nav a[aria-current] { background: var(
 .page-head { justify-content: space-between; margin-bottom: 18px; min-height: 40px; } .page-head select { width: auto; }
 .filters { margin-bottom: 12px; } .filters input { flex: 1 1 260px; width: auto; } .filters select { flex: 0 1 200px; width: auto; }
 .inline { align-items: flex-end; margin: 12px 0; } .inline .field { flex: 0 1 280px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips button { border-radius: 20px; min-height: 36px; padding: 5px 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips button, .chips a { border-radius: 20px; min-height: 36px; padding: 5px 13px; }
+.chips a { display: inline-flex; align-items: center; border: 1px solid var(--line); background: var(--surface); color: inherit; font-weight: 400; text-decoration: none; } .chips a:hover { background: var(--hover); }
 .chips [aria-pressed=true] { background: var(--red-soft); border-color: var(--red-text); color: var(--red-text); }
 
 .inline .field { align-self: flex-start; flex-basis: 230px; } .inline > button { align-self: flex-start; margin-top: 26px; }

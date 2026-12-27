@@ -1,6 +1,7 @@
 import { callServer } from '../firebase.js';
 import { Badge, Dialog, Empty, Field, Page, Select, Thumb, confirmDialog, formatDate, html, matches, money, pending, useAction, useState } from '../ui.js';
-import { PAYMENT, STATUS, paymentOf, statusOf, useOrders } from '../data.js';
+import { PAYMENT, STATUS, paymentOf, statusOf, useOrders, useStaffSettings } from '../data.js';
+import { orderMessages, whatsapp } from '../messages.js';
 
 const PERIODS = [['30', 'Últimos 30 días'], ['90', 'Últimos 90 días'], ['365', 'Último año'], ['3650', 'Todos']];
 
@@ -32,13 +33,6 @@ export function Orders() {
   <//>`;
 }
 
-/** Chilean numbers are saved without the country code */
-function whatsapp(phone) {
-  const digits = String(phone ?? '').replace(/\D/g, '');
-  if (digits.length < 9) return null;
-  return `https://wa.me/${digits.length === 9 ? `56${digits}` : digits}`;
-}
-
 const dateInput = (date) => (date ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10) : '');
 
 export function OrderDialog({ order, onClose }) {
@@ -51,6 +45,8 @@ export function OrderDialog({ order, onClose }) {
   const address = order.address ?? {};
   const phone = address.PhoneNumber ?? address.PhoneNumbe;
   const link = whatsapp(phone);
+  const transfer = useStaffSettings();
+  const transferInfo = transfer.data?.find((s) => s.id === 'transfer')?.info ?? '';
 
   const save = async (e) => {
     e.preventDefault();
@@ -75,6 +71,9 @@ export function OrderDialog({ order, onClose }) {
         ${[address.Street, address.City ?? address.city, address.State, address.PostalCode, address.Country].filter(Boolean).join(', ')}<br />
         ${phone}${link && html` · <a href=${link} target="_blank" rel="noreferrer">WhatsApp</a>`}
         ${order.customerEmail && html`<br /><a href=${`mailto:${order.customerEmail}`}>${order.customerEmail}</a>`}</p></section>
+      ${link && !cancelled && html`<section class="no-print"><h3>Avisar por WhatsApp</h3>
+        <div class="chips">${orderMessages(order, transferInfo).map(([label, text]) => html`<a key=${label} href=${whatsapp(phone, text)} target="_blank" rel="noreferrer" title=${text}>${label}</a>`)}</div>
+        <p class="muted">Abre el chat con el mensaje escrito; solo falta enviarlo.${(transfer.data || transfer.error) && !transferInfo && order.paymentMethod === 'Transferencia' && ' Faltan los datos de transferencia: el dueño los agrega en Ajustes.'}</p></section>`}
       ${cancelled ? html`<p><${Badge} type="cancelled">Cancelado<//> Los productos volvieron al stock.${paymentOf(order) === 'paid' && ' El cliente ya pagó: devuelve el dinero desde tu cuenta de Mercado Pago.'}</p>` : html`<div class="grid no-print">
         <${Field} label="Estado"><${Select} value=${status} onChange=${setStatus} options=${Object.entries(STATUS)} /><//>
         <${Field} label="Fecha de entrega" hint="El cliente la ve en Mis Pedidos"><input type="date" value=${date} onInput=${(e) => setDate(e.target.value)} /><//></div>`}
