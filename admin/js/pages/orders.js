@@ -3,6 +3,9 @@ import { Badge, Dialog, Empty, Field, Page, Select, Thumb, confirmDialog, format
 import { PAYMENT, STATUS, paymentOf, statusOf, useOrders, useStaffSettings } from '../data.js';
 import { orderMessages, whatsapp } from '../messages.js';
 
+// Until notifyOrder and notifyStatus are published (functions/index.js)
+const SENDS_EMAILS = false;
+
 const PERIODS = [['30', 'Últimos 30 días'], ['90', 'Últimos 90 días'], ['365', 'Último año'], ['3650', 'Todos']];
 
 export const OrderTable = ({ orders, onOpen }) => html`<div class="table"><table>
@@ -76,7 +79,7 @@ export function OrderDialog({ order, onClose }) {
         <p class="muted">Abre el chat con el mensaje escrito; solo falta enviarlo.${(transfer.data || transfer.error) && !transferInfo && order.paymentMethod === 'Transferencia' && ' Faltan los datos de transferencia: el dueño los agrega en Ajustes.'}</p></section>`}
       ${saved.status === 'pending' && order.payBefore && html`<p class="muted no-print">Plazo para pagar: ${formatDate(order.payBefore.toDate(), true)}. Si recibiste el pago, cámbialo a “En preparación”: si sigue pendiente, se cancela solo un día después del plazo.</p>`}
       ${cancelled ? html`<p><${Badge} type="cancelled">Cancelado<//> ${order.cancelReason === 'unpaid' && 'No se recibió el pago a tiempo. '}Los productos volvieron al stock.${paymentOf(order) === 'paid' && ' El cliente ya pagó: devuelve el dinero desde tu cuenta de Mercado Pago.'}</p>` : html`<div class="grid no-print">
-        <${Field} label="Estado" hint=${order.customerEmail ? 'El cliente recibe un correo cuando cambia' : undefined}><${Select} value=${status} onChange=${setStatus} options=${Object.entries(STATUS)} /><//>
+        <${Field} label="Estado" hint=${SENDS_EMAILS && order.customerEmail ? 'El cliente recibe un correo cuando cambia' : undefined}><${Select} value=${status} onChange=${setStatus} options=${Object.entries(STATUS)} /><//>
         <${Field} label="Fecha de entrega" hint="El cliente la ve en Mis Pedidos"><input type="date" value=${date} onInput=${(e) => setDate(e.target.value)} /><//></div>`}
       ${order.updatedBy && html`<p class="muted no-print">Último cambio: ${order.updatedBy}, ${formatDate(order.updatedAt?.toDate(), true)}</p>`}
     </div><footer class="no-print"><button type="button" onClick=${() => print()}>Imprimir</button>

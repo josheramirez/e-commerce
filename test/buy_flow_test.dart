@@ -35,6 +35,16 @@ class FakeAuth extends AuthenticationRepository {
 
   @override
   User? get currentUser => null; // Visitor
+
+  static bool guestsAllowed = true;
+
+  @override
+  Future<void> startGuestSession() async => guestsAllowed ? null : throw AuthenticationRepository.guestsNotAllowed;
+
+  static bool loginAsked = false;
+
+  @override
+  void openWithLogin(Widget Function() screen) => loginAsked = true;
 }
 
 class FakeOrders extends OrderRepository {
@@ -132,6 +142,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('if Firebase does not allow visitors, the checkout asks for the login', (tester) async {
+    FakeAuth.guestsAllowed = false;
+    addTearDown(() => FakeAuth.guestsAllowed = true);
+    await open(tester, const CartScreen());
+    await tester.tap(find.text('Continuar compra'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(FakeAuth.loginAsked, isTrue);
+    expect(find.byType(CheckoutScreen), findsNothing);
+  });
+
   testWidgets('the checkout asks for the email and the address before ordering', (tester) async {
     await open(tester, const CheckoutScreen());
     expect(find.text('Usar'), findsNothing); // Coupon
@@ -156,12 +176,24 @@ void main() {
     await open(tester, const OrderCreatedScreen(orderId: '77', total: 29000, email: 'ana@example.com', guest: true));
     expect(find.text('Banco X\nCuenta 123'), findsOneWidget);
     expect(find.textContaining('24 horas'), findsOneWidget);
-    expect(find.text('Guardar este pedido en una cuenta'), findsOneWidget);
     await tester.tap(find.text('Copiar monto'));
     expect(copied, '29000');
     await tester.tap(find.text('Copiar datos'));
     expect(copied, 'Banco X\nCuenta 123');
     await tester.pumpAndSettle(const Duration(seconds: 4));
+  });
+
+  testWidgets('only who bought without an account is invited to create one', (tester) async {
+    FakeAuth.loginAsked = false;
+    await open(tester, const OrderCreatedScreen(orderId: '77', total: 29000, guest: true));
+    final button = find.text('Crear cuenta o iniciar sesión');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    expect(FakeAuth.loginAsked, isTrue);
+    expect(tester.takeException(), isNull);
+
+    await open(tester, OrderCreatedScreen(key: UniqueKey(), orderId: '77', total: 29000));
+    expect(button, findsNothing);
   });
 
   OrderModel order(OrderStatus status, {DateTime? payBefore}) => OrderModel(

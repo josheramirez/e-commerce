@@ -94,6 +94,19 @@ class AuthenticationRepository extends GetxController {
   /// There are orders to show: the ones of an account, or of a visitor who bought without one
   bool get hasSession => currentUser != null;
 
+  static const guestsNotAllowed = 'No se pudo continuar sin cuenta. Inicia sesión para comprar.';
+
+  /// Opens the checkout. Visitors don't need an account or, if Firebase doesn't let them in without one, log in first.
+  Future<void> openCheckout(Widget Function() screen) async {
+    try {
+      await startGuestSession();
+    } catch (e) {
+      if (e == guestsNotAllowed) return openWithLogin(screen);
+      // Without internet: it is tried again when the address is saved
+    }
+    Get.to(screen);
+  }
+
   /// Lets a visitor save an address and buy without an account.
   /// Needs the anonymous access of Firebase: Authentication > Sign-in method
   Future<void> startGuestSession() async {
@@ -102,7 +115,7 @@ class AuthenticationRepository extends GetxController {
       await _auth.signInAnonymously();
     } on FirebaseAuthException catch (e) {
       debugPrint('Guest session: ${e.code}');
-      throw e.code == 'network-request-failed' ? 'No hay conexión a internet.' : 'No se pudo continuar sin cuenta. Inicia sesión para comprar.';
+      throw e.code == 'network-request-failed' ? 'No hay conexión a internet.' : guestsNotAllowed;
     }
   }
 

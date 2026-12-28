@@ -55,7 +55,7 @@ function Transfer({ saved }) {
     run(() => setDoc(doc(db, 'StaffSettings', 'transfer'), { info: info.trim() }), 'Datos de transferencia guardados');
   };
   return html`<form onSubmit=${save}><section class="panel"><h2>Datos para transferencia</h2>
-    <${Field} label="Banco, tipo y número de cuenta, nombre, RUT y correo" hint="El cliente los ve al terminar su pedido, en su correo y en el aviso de WhatsApp. El bot usa otra copia de estos datos.">
+    <${Field} label="Banco, tipo y número de cuenta, nombre, RUT y correo" hint="El cliente los ve al terminar su pedido y en el aviso de WhatsApp. El bot usa otra copia de estos datos.">
       <textarea rows="6" maxlength="500" value=${info} onInput=${(e) => setInfo(e.target.value)}></textarea><//>
     <div class="actions"><button class="primary" disabled=${busy || info.trim() === saved}>${busy ? 'Guardando…' : 'Guardar datos'}</button></div></section></form>`;
 }

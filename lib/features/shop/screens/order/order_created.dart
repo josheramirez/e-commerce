@@ -1,5 +1,7 @@
+import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
 import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
+import 'package:e_commerce/data/repositories/order/order_repository.dart';
 import 'package:e_commerce/features/shop/screens/order/order.dart';
 import 'package:e_commerce/features/shop/screens/order/widgets/transfer_card.dart';
 import 'package:e_commerce/navigation_menu.dart';
@@ -36,13 +38,14 @@ class OrderCreatedScreen extends StatelessWidget {
                 Text('Pedido $orderId', style: theme.labelLarge, textAlign: TextAlign.center),
                 const SizedBox(height: USizes.spaceBtwItems / 2),
                 Text(
-                  'Solo falta el pago para que lo preparemos.${email.isEmpty ? '' : ' Te enviamos estos datos a $email.'}',
+                  'Solo falta el pago para que lo preparemos.${email.isEmpty || !OrderRepository.sendsEmails ? '' : ' Te enviamos estos datos a $email.'}',
                   style: theme.bodyMedium,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: USizes.spaceBtwItems),
                 TransferCard(orderId: orderId, total: total, justMade: true),
                 const SizedBox(height: USizes.spaceBtwItems),
+                if (guest) ...[const _AccountInvitation(), const SizedBox(height: USizes.spaceBtwItems)],
                 OutlinedButton(
                   onPressed: () {
                     Get.offAll(() => const NavigationMenu());
@@ -51,15 +54,41 @@ class OrderCreatedScreen extends StatelessWidget {
                   child: const Text('Ver mis pedidos'),
                 ),
                 TextButton(onPressed: () => Get.offAll(() => const NavigationMenu()), child: const Text('Seguir comprando')),
-                if (guest)
-                  TextButton(
-                    onPressed: () => AuthenticationRepository.instance.openWithLogin(() => const OrderScreen()),
-                    child: const Text('Guardar este pedido en una cuenta'),
-                  ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Invites who bought without an account to keep the order in one. The login moves it there.
+class _AccountInvitation extends StatelessWidget {
+  const _AccountInvitation();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    return URoundedContainer(
+      showBorder: true,
+      backgroundColor: Colors.transparent,
+      padding: const EdgeInsets.all(USizes.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Guarda este pedido en tu cuenta', style: theme.titleMedium),
+          const SizedBox(height: USizes.spaceBtwItems / 2),
+          Text(
+            'Podrás seguirlo desde cualquier dispositivo. Sin una cuenta, solo lo verás en este.',
+            style: theme.bodyMedium,
+          ),
+          const SizedBox(height: USizes.spaceBtwItems),
+          OutlinedButton(
+            onPressed: () => AuthenticationRepository.instance.openWithLogin(() => const OrderScreen()),
+            child: const Text('Crear cuenta o iniciar sesión'),
+          ),
+        ],
       ),
     );
   }

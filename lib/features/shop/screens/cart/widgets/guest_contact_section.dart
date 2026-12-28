@@ -1,4 +1,5 @@
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
+import 'package:e_commerce/data/repositories/order/order_repository.dart';
 import 'package:e_commerce/features/shop/controllers/product/checkout_controller.dart';
 import 'package:e_commerce/features/shop/screens/checkout/checkout.dart';
 import 'package:e_commerce/features/shop/screens/home/home.dart';
@@ -33,7 +34,7 @@ class GuestContactSection extends StatelessWidget {
             decoration: const InputDecoration(
               prefixIcon: Icon(Iconsax.direct_right_copy),
               labelText: 'Correo',
-              helperText: 'Te enviaremos el pedido y los datos para pagar',
+              helperText: OrderRepository.sendsEmails ? 'Te enviaremos el pedido y los datos para pagar' : 'Para contactarte por tu pedido',
               helperMaxLines: 2,
             ),
           ),

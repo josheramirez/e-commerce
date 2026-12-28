@@ -22,6 +22,10 @@ class CartChanged implements Exception {
 class OrderRepository extends GetxController {
   static OrderRepository get instance => Get.find();
 
+  /// False until the server can send emails (notifyOrder and notifyStatus, which need GMAIL_USER and GMAIL_APP_PASSWORD).
+  /// When they are published, change it and the one of admin/js/pages/orders.js
+  static const sendsEmails = false;
+
   /// The shipping prices set in the panel
   Future<ShippingRates> fetchShippingRates() async {
     final settings = await FirebaseFirestore.instance.doc('Settings/store').get();

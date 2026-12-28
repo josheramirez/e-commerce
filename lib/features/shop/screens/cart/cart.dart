@@ -1,3 +1,4 @@
+import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
 import 'package:e_commerce/common/layout/page_padding.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
@@ -94,7 +95,7 @@ class CartScreen extends StatelessWidget {
               ),
               const SizedBox(height: USizes.spaceBtwItems / 2),
               ElevatedButton(
-                onPressed: () => Get.to(() => const CheckoutScreen()),
+                onPressed: () => AuthenticationRepository.instance.openCheckout(() => const CheckoutScreen()),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: UColors.primary, // Button background color
                   foregroundColor: Colors.white, // Text and icon color

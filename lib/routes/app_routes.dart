@@ -24,7 +24,7 @@ class AppRoutes {
     GetPage(name: Routes.wishlist, page: () => const WishlistScreen(), middlewares: [StartupMiddleware()]),
     GetPage(name: Routes.profile, page: () => const ProfileScreen(), middlewares: [LoginMiddleware()]),
     GetPage(name: Routes.order, page: () => const OrderScreen(), middlewares: [SessionMiddleware()]),
-    GetPage(name: Routes.checkout, page: () => const CheckoutScreen(), middlewares: [StartupMiddleware()]),
+    GetPage(name: Routes.checkout, page: () => const CheckoutScreen(), middlewares: [SessionMiddleware()]),
     GetPage(name: Routes.cart, page: () => const CartScreen(), middlewares: [StartupMiddleware()]),
     GetPage(name: Routes.editProfile, page: () => const ProfileScreen(), middlewares: [LoginMiddleware()]),
     GetPage(name: Routes.userAddress, page: () => const UserAddressScreen(), middlewares: [LoginMiddleware()]),
