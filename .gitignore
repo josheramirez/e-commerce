@@ -56,3 +56,4 @@ functions/.secret.local
 
 # Firebase cache
 .firebase/
+firepit-log.txt
