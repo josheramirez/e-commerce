@@ -3,7 +3,11 @@ import 'package:e_commerce/common/images/circular_image.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
 import 'package:e_commerce/common/widgets/products/product_cards/product_card_vertical.dart';
 import 'package:e_commerce/common/widgets/products/product_cards/product_title_text.dart';
+import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
 import 'package:e_commerce/features/shop/controllers/product/product_controller.dart';
+import 'package:e_commerce/features/shop/controllers/product/variation_controller.dart';
+import 'package:e_commerce/features/shop/models/cart_item_model.dart';
+import 'package:e_commerce/features/shop/screens/cart/widgets/shipping_estimate.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
 import 'package:e_commerce/features/shop/screens/cart/cart.dart';
 import 'package:e_commerce/features/shop/screens/home/home.dart';
@@ -118,10 +122,10 @@ class ProductDetailScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   // mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const ProductTitleText(title: "Estado: "),
+                    const ProductTitleText(title: "Stock disponible: "),
                     const SizedBox(width: 5),
                     Text(
-                      controller.getProductStockStatus(product.stock),
+                      ProductModel.stockLabel(product.totalStock),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -162,6 +166,22 @@ class ProductDetailScreen extends StatelessWidget {
               ProductsAttributes(product: product),
             if (product.productType == ProductType.variable.toString())
               SizedBox(height: USizes.spaceBtwSections),
+
+            // Shipping cost of the chosen quantity
+            ShippingEstimate(items: () {
+              final variation = VariationController.instance.selectedVariation.value;
+              final chosen = product.productType == ProductType.variable.toString() && variation.id.isNotEmpty;
+              final (price, sale) = chosen ? (variation.price, variation.salePrice) : (product.price, product.salePrice);
+              return [
+                CartItemModel(
+                  productId: product.id,
+                  quantity: CartController.instance.productQuantityInCart.value,
+                  price: (sale > 0 ? sale : price).toDouble(),
+                  weight: product.weight,
+                ),
+              ];
+            }),
+            SizedBox(height: USizes.spaceBtwItems / 2),
 
             // [CHECKOUT]
             SizedBox(

@@ -1,5 +1,6 @@
 import 'package:e_commerce/features/shop/screens/payment/payment.dart';
-import 'package:e_commerce/common/widgets/success_screen/success_screen.dart';
+import 'package:e_commerce/features/shop/controllers/shipping_controller.dart';
+import 'package:e_commerce/features/shop/screens/order/order_created.dart';
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
 import 'package:e_commerce/data/repositories/order/order_repository.dart';
 import 'package:e_commerce/data/repositories/products/product_repository.dart';
@@ -7,8 +8,6 @@ import 'package:e_commerce/features/personalization/controllers/address_controll
 import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
 import 'package:e_commerce/features/shop/controllers/product/checkout_controller.dart';
 import 'package:e_commerce/features/shop/models/order_model.dart';
-import 'package:e_commerce/navigation_menu.dart';
-import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/helpers/pricing_calculator.dart';
 import 'package:e_commerce/utils/popups/full_screen_loader.dart';
@@ -30,15 +29,7 @@ class OrderController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _loadShippingRates();
-  }
-
-  Future<void> _loadShippingRates() async {
-    try {
-      PricingCalculator.shippingRates.value = await orderRepository.fetchShippingRates();
-    } catch (e) {
-      debugPrint('Shipping rates: $e'); // The server rejects a wrong total, and they are downloaded again
-    }
+    ShippingController.instance.loadRates();
   }
 
   Future<List<OrderModel>> fetchUserOrders() async {
@@ -54,15 +45,14 @@ class OrderController extends GetxController {
   String? _orderId;
 
   Future<void> processOrder(double totalAmount) async {
-    final userId = AuthenticationRepository.instance.currentUser?.uid ?? '';
-    if (userId.isEmpty) {
-      Loaders.warningSnackBar(title: 'Inicia sesión', message: 'Debes iniciar sesión para hacer un pedido.');
-      return;
-    }
+    final guest = AuthenticationRepository.instance.isGuest;
+    // The error is shown under the field
+    if (guest && !(checkoutController.emailFormKey.currentState?.validate() ?? false)) return;
+    final email = guest ? checkoutController.email.text.trim() : null;
     final address = addressController.selectedAddress.value;
     final addressId = address.id;
     if (addressId.isEmpty) {
-      Loaders.warningSnackBar(title: 'Falta la dirección', message: 'Selecciona una dirección de envío para continuar.');
+      Loaders.warningSnackBar(title: 'Falta la dirección', message: 'Agrega una dirección de entrega para continuar.');
       return;
     }
 
@@ -75,7 +65,7 @@ class OrderController extends GetxController {
 
     final orderId = _orderId ??= '${DateTime.now().millisecondsSinceEpoch}';
     final paymentMethod = checkoutController.selectedPaymentMethod.value.name;
-    FullScreenLoader.openLoadingDialog('Procesando tu pedido', Images.pencilAnimation);
+    FullScreenLoader.openLoadingDialog('Procesando tu pedido');
     try {
       await orderRepository.placeOrder(
         orderId: orderId,
@@ -83,9 +73,10 @@ class OrderController extends GetxController {
         paymentMethod: paymentMethod,
         expectedTotal: totalAmount,
         items: cartController.cartItems.toList(),
+        email: email,
       );
     } on CartChanged catch (change) {
-      await _loadShippingRates();
+      await ShippingController.instance.loadRates();
       FullScreenLoader.stopLoading();
       _orderId = null;
       cartController.applyCurrentItems(change.items);
@@ -108,11 +99,11 @@ class OrderController extends GetxController {
       Get.off(() => PaymentScreen(orderId: orderId, total: totalAmount));
       return;
     }
-    Get.off(() => SuccessScreen(
-      image: Images.orderCreatedIcon,
-      title: 'Pedido Realizado',
-      subtitle: 'Envía tu comprobante de pago por WhatsApp o correo para que despachemos tu pedido.',
-      onPress: () => Get.offAll(() => NavigationMenu()),
+    Get.off(() => OrderCreatedScreen(
+      orderId: orderId,
+      total: totalAmount,
+      email: email ?? AuthenticationRepository.instance.currentUser?.email ?? '',
+      guest: guest,
     ));
   }
 }

@@ -11,6 +11,8 @@ service cloud.firestore {
     match /BrandCategory/{id} { allow read: if true; allow write: if isStaff(); }
 
     match /Settings/{id} { allow read: if true; allow write: if role() == 'owner'; }
+    // Data for the panel that the customers can't see, like the bank account
+    match /StaffSettings/{id} { allow read: if isStaff(); allow write: if role() == 'owner'; }
     // Who can use the panel. The access itself is given by the server (functions/index.js)
     match /Staff/{id} { allow read: if role() == 'owner'; }
 

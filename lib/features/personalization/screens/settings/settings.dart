@@ -55,7 +55,7 @@ class SettingsScreen extends StatelessWidget {
                     title: guest
                         ? Text('INICIA SESIÓN', style: Theme.of(context).textTheme.headlineSmall!.apply(color: UColors.white))
                         : Obx(() => Text(controller.user.value.fullName.toUpperCase(), style: Theme.of(context).textTheme.headlineSmall!.apply(color: UColors.white))),
-                    subtitle: Text(guest ? 'Para comprar y ver tus pedidos' : controller.user.value.email, style: Theme.of(context).textTheme.labelSmall!.apply(color: UColors.white)),
+                    subtitle: Text(guest ? 'Para guardar tus direcciones y pedidos' : controller.user.value.email, style: Theme.of(context).textTheme.labelSmall!.apply(color: UColors.white)),
                     trailing: IconButton(
                       onPressed: () => guest ? Get.to(() => const LoginScreen()) : Get.to(() => ProfileScreen()),
                       icon: Icon(guest ? Iconsax.login_copy : Iconsax.edit_copy, color: UColors.white),
@@ -99,7 +99,7 @@ class SettingsScreen extends StatelessWidget {
                     icon: Iconsax.bag_tick_copy,
                     title: TextsSpanish.ordersTitle,
                     subtitle: TextsSpanish.ordersSubTitle,
-                    onTap: () => auth.openWithLogin(() => OrderScreen()),
+                    onTap: () => auth.hasSession ? Get.to(() => OrderScreen()) : auth.openWithLogin(() => OrderScreen()),
                   ),
 
                   // // [BANK ACCOUNT]
@@ -109,12 +109,6 @@ class SettingsScreen extends StatelessWidget {
                   //   subtitle: 'Withdraw balance to registered bank account',
                   // ),
 
-                  // [COUPONS]
-                  SettingsMenuTile(
-                    icon: Iconsax.discount_shape_copy,
-                    title: TextsSpanish.cuponTitle,
-                    subtitle: TextsSpanish.cuponSubTitle,
-                  ),
                   SettingsMenuTile(
                     icon: Iconsax.notification_copy,
                     title: TextsSpanish.notificationTitle,

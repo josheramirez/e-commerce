@@ -1,7 +1,6 @@
 import 'package:e_commerce/data/repositories/user/user_repository.dart';
 import 'package:e_commerce/features/personalization/controllers/user_controller.dart';
 import 'package:e_commerce/features/personalization/screens/profile/profile.dart';
-import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/helpers/network_manager.dart';
 import 'package:e_commerce/utils/popups/full_screen_loader.dart';
@@ -32,7 +31,7 @@ class UpdateNameController extends GetxController {
   Future<void> updateUserName() async{
     try {
       // Start Loading
-      FullScreenLoader.openLoadingDialog('Actualizando tus datos...', Images.loadingAnimation);
+      FullScreenLoader.openLoadingDialog('Actualizando tus datos...');
       
       // Check Internet Connectivity
       final isConnected = await NetworkManager.instance.isConnected();

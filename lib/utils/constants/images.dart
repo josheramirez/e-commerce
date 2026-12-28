@@ -9,18 +9,15 @@ class Images {
   static const String iconForeground = 'assets/icons/foreground_icon.webp';
 
   // onboarding animations
-  static const String login_animation = 'assets/animations/login_animation.json';
-  static const String loadingAnimation = 'assets/animations/loading.webp';
-
   static const String onboardingAnimationGif = 'assets/animations/loading.webp';
   static const String onboarding1Animation = 'assets/animations/welcome.json';
   static const String onboarding2Animation = 'assets/animations/cart.json';
   static const String onboarding3Animation = 'assets/animations/delivery.json';
 
   // animations
-  static const String pencilAnimation = 'assets/animations/pencil_drawing.json';
-  static const String cartEmptyAnimation = 'assets/animations/cart_empty.json';
-  static const String orderCompleteAnimation = 'assets/animations/cart_empty.json';
+  static const String logoAnimation = 'assets/animations/logo.json';
+  static const String cartEmptyAnimation = 'assets/animations/cart_empty_cat.json';
+  static const String orderCompleteAnimation = 'assets/animations/order_complete.json';
 
   // logos
   static const String facebookIcon = 'assets/logo/facebook-icon.webp';

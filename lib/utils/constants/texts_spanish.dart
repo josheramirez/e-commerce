@@ -34,8 +34,6 @@ class TextsSpanish {
   static const String ordersSubTitle = 'Pedidos en progreso y completados';
   static const String bankTitle = 'Cuenta de Banco';
   static const String bankSubTitle = 'REGISTRAR CUENTA BANCARIA';
-  static const String cuponTitle = 'Mis Cupones';
-  static const String cuponSubTitle = 'Lista de cupones utilizados';
   static const String notificationTitle = 'Notificaciones';
   static const String notificationSubTitle = 'Configura los mensajes de las notificaciones';
   static const String privacyTitle = 'Privacidad';

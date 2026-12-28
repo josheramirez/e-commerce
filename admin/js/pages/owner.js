@@ -4,7 +4,7 @@ import { doc, setDoc } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-
 import { auth, callServer, db } from '../firebase.js';
 import { Amount, Field, Page, Select, Text, confirmDialog, html, pending, toast, useAction, useState } from '../ui.js';
 import { CHILE } from '../chile.js';
-import { useSettings, useStaff } from '../data.js';
+import { useSettings, useStaff, useStaffSettings } from '../data.js';
 
 const ROLES = [['worker', 'Trabajador'], ['owner', 'Dueño']];
 
@@ -41,7 +41,23 @@ export function Staff() {
 
 export function Settings() {
   const settings = useSettings();
-  return html`<${Page} title="Ajustes">${pending(settings) ?? html`<${Shipping} saved=${settings.data.find((s) => s.id === 'store') ?? {}} />`}<//>`;
+  const staffSettings = useStaffSettings();
+  return html`<${Page} title="Ajustes">${pending(staffSettings) ?? html`<${Transfer} saved=${staffSettings.data.find((s) => s.id === 'transfer')?.info ?? ''} />`}
+    ${pending(settings) ?? html`<${Shipping} saved=${settings.data.find((s) => s.id === 'store') ?? {}} />`}<//>`;
+}
+
+/** Only the staff can read it: the prices of Settings are public */
+function Transfer({ saved }) {
+  const [info, setInfo] = useState(saved);
+  const [busy, run] = useAction();
+  const save = (e) => {
+    e.preventDefault();
+    run(() => setDoc(doc(db, 'StaffSettings', 'transfer'), { info: info.trim() }), 'Datos de transferencia guardados');
+  };
+  return html`<form onSubmit=${save}><section class="panel"><h2>Datos para transferencia</h2>
+    <${Field} label="Banco, tipo y número de cuenta, nombre, RUT y correo" hint="El cliente los ve al terminar su pedido y en el aviso de WhatsApp. El bot usa otra copia de estos datos.">
+      <textarea rows="6" maxlength="500" value=${info} onInput=${(e) => setInfo(e.target.value)}></textarea><//>
+    <div class="actions"><button class="primary" disabled=${busy || info.trim() === saved}>${busy ? 'Guardando…' : 'Guardar datos'}</button></div></section></form>`;
 }
 
 /** Price that can be empty, to use the general one */

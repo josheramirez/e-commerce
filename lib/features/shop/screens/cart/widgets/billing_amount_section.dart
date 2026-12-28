@@ -1,4 +1,4 @@
-import 'package:e_commerce/features/personalization/controllers/address_controller.dart';
+import 'package:e_commerce/features/shop/controllers/shipping_controller.dart';
 import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/helpers/pricing_calculator.dart';
@@ -22,7 +22,7 @@ final chileanPesoFormat = NumberFormat.currency(
 
     return Obx(() {
       final subTotal = controller.totalCartPrice.value;
-      final address = AddressController.instance.selectedAddress.value;
+      final address = ShippingController.instance.destination;
       final shipping = PricingCalculator.shippingCost(controller.cartItems, address);
       final weight = PricingCalculator.shippingRates.value.weightOf(controller.cartItems);
       return Column(
@@ -42,7 +42,7 @@ final chileanPesoFormat = NumberFormat.currency(
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Costo de Envío (${NumberFormat('0.##', 'es_CL').format(weight / 1000)} kg)', style: Theme.of(context).textTheme.bodyMedium),
+            Expanded(child: Text('Costo de Envío (${NumberFormat('0.##', 'es_CL').format(weight / 1000)} kg)', style: Theme.of(context).textTheme.bodyMedium)),
             Text(
               switch (shipping) {
                 null => 'Falta la comuna',
@@ -55,16 +55,6 @@ final chileanPesoFormat = NumberFormat.currency(
         ),
         SizedBox(height: USizes.spaceBtwItems/2),
         
-        // Tax Fee
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Impuestos Adicionales', style: Theme.of(context).textTheme.bodyMedium),
-             Text('\$${chileanPesoFormat.format(PricingCalculator.tax(subTotal))}', style: Theme.of(context).textTheme.bodyMedium),
-          ],
-        ),
-        SizedBox(height: USizes.spaceBtwItems/2),
-
         // Order Total
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

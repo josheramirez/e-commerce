@@ -49,13 +49,11 @@ class VariationController extends GetxController {
       ImagesController.instance.selectedProductImage.value = selectedVariation.image;
     }
 
-    // Show selected Variation quantity already in the cart
-    if (selectedVariation.id.isNotEmpty) {
-      final cartController = CartController.instance;
-      cartController.productQuantityInCart.value = cartController.getVariationQuantityInCart(product.id, selectedVariation.id);
-    }
     // Assign Selected Variation
     this.selectedVariation.value = selectedVariation;
+
+    // Show selected Variation quantity already in the cart
+    if (selectedVariation.id.isNotEmpty) CartController.instance.updateAlreadyAddedProductCount(product);
 
 
     // disable anuavailable button
@@ -111,7 +109,7 @@ class VariationController extends GetxController {
 
   // Check Product Variation Stock Status
   void getProductVariationStockStatus(){
-    variationStockStatus.value = selectedVariation.value.stock > 0 ? "En Stock" : "Sin Stock";
+    variationStockStatus.value = ProductModel.stockLabel(selectedVariation.value.stock);
   } 
 
   // Reset Selected Attributes when switching products

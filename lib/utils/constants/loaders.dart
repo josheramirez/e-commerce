@@ -7,7 +7,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 class Loaders {
   
   static customToast({required message}){
-    ScaffoldMessenger.of(Get.context!).showSnackBar(
+    // The new message replaces the one shown, so many taps don't leave a queue
+    (ScaffoldMessenger.of(Get.context!)..clearSnackBars()).showSnackBar(
         SnackBar(
           elevation: 0,
           duration: const Duration(seconds: 3),

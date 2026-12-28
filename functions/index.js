@@ -1,26 +1,25 @@
-import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { FieldValue } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
 import { defineSecret, defineString } from 'firebase-functions/params';
-import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
-import { setGlobalOptions } from 'firebase-functions/v2';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 import nodemailer from 'nodemailer';
-import { InvalidOrder, PAYMENT_METHODS, orderEmail, priceOrder, readLines } from './order.js';
+import { db, transferInfo } from './setup.js';
+import { GRACE, InvalidOrder, PAYMENT_METHODS, TRANSFER, orderEmail, payBefore, priceOrder, readEmail, readLines, receivedEmail, statusEmail } from './order.js';
 import { MERCADO_PAGO, attemptKey, cancelPayment, createPayment, getPayment, paymentRequest, paymentStatus, validSignature } from './payment.js';
 import { photoPath, storageUrl } from './photo.js';
 import { orderWeight, shippingCost } from './shipping.js';
 import { ROLES, STATUSES, restock, roleOf } from './staff.js';
 
-initializeApp();
-const db = getFirestore();
-
-// Same region as the database. The low limit of instances avoids surprises in the bill.
-setGlobalOptions({ region: 'southamerica-west1', maxInstances: 5 });
+// Catalog and orders of WhatsApp
+export * from './meta.js';
 
 const isId = (value) => typeof value === 'string' && /^[\w-]{1,128}$/.test(value);
+
+const isGuest = (token) => token?.firebase?.sign_in_provider === 'anonymous';
 
 /**
  * Creates an order with the prices and stock of the database, and discounts the stock.
@@ -31,6 +30,9 @@ export const placeOrder = onCall(async ({ auth, data }) => {
   const { orderId, addressId, paymentMethod, expectedTotal } = data ?? {};
   if (!isId(orderId) || !isId(addressId)) throw new HttpsError('invalid-argument', 'El pedido no es válido.');
   if (!PAYMENT_METHODS.includes(paymentMethod)) throw new HttpsError('invalid-argument', 'Elige un método de pago.');
+  // Visitors buy with an anonymous session, which has no email
+  const customerEmail = auth.token.email ?? (isGuest(auth.token) ? readEmail(data.email) : '');
+  if (customerEmail === null) throw new HttpsError('invalid-argument', 'Escribe un correo válido.');
 
   let lines;
   try {
@@ -70,12 +72,56 @@ export const placeOrder = onCall(async ({ auth, data }) => {
       totalAmount: order.total,
       paymentMethod,
       address: { ...address.data(), Id: address.id },
-      customerEmail: auth.token.email ?? '',
+      payBefore: payBefore(paymentMethod),
+      customerEmail,
       orderDate: FieldValue.serverTimestamp(),
       deliveryDate: null,
     });
     return { orderId, totalAmount: order.total };
   });
+});
+
+/** Bank account from the panel, or the one of the server if the owner hasn't written it */
+const readTransferInfo = async () => String((await db.doc('StaffSettings/transfer').get()).get('info') || transferInfo.value()).trim();
+
+/** Bank account to pay an order. Only who made it can see the account. */
+export const transferDetails = onCall(async ({ auth, data }) => {
+  if (!auth) throw new HttpsError('unauthenticated', 'Debes iniciar sesión para pagar.');
+  if (!isId(data?.orderId)) throw new HttpsError('invalid-argument', 'El pedido no es válido.');
+  const order = (await db.doc(`Users/${auth.uid}/Orders/${data.orderId}`).get()).data();
+  if (order?.paymentMethod !== TRANSFER || order.status !== 'OrderStatus.pending') {
+    throw new HttpsError('invalid-argument', 'Este pedido no tiene una transferencia pendiente.');
+  }
+  return { info: await readTransferInfo() };
+});
+
+/**
+ * Gives the orders and addresses that a visitor made without account to the account where they logged in.
+ * `guestToken` is the one of the anonymous session, so nobody can take the orders of another person.
+ */
+export const claimGuestOrders = onCall(async ({ auth, data }) => {
+  if (!auth || isGuest(auth.token)) throw new HttpsError('unauthenticated', 'Debes iniciar sesión.');
+  const guest = await getAuth().verifyIdToken(String(data?.guestToken ?? '')).catch(() => null);
+  if (!guest || !isGuest(guest)) throw new HttpsError('invalid-argument', 'La sesión no es válida.');
+  const from = db.collection('Users').doc(guest.uid);
+  const to = db.collection('Users').doc(auth.uid);
+  const moved = await db.runTransaction(async (transaction) => {
+    const [orders, addresses, own] = await Promise.all([
+      transaction.get(from.collection('Orders').limit(100)), transaction.get(from.collection('Addresses').limit(50)), transaction.get(to.collection('Addresses').limit(1))]);
+    const payments = await Promise.all(orders.docs.filter((o) => o.get('payment')).map((o) => transaction.get(db.collection('Payments').where('order', '==', o.ref.path))));
+    for (const order of orders.docs) {
+      transaction.create(to.collection('Orders').doc(order.id), { ...order.data(), userId: auth.uid, movedFrom: guest.uid });
+      transaction.delete(order.ref);
+    }
+    for (const payment of payments.flatMap((p) => p.docs)) transaction.update(payment.ref, { order: `${to.path}/Orders/${payment.get('order').split('/').pop()}` });
+    for (const address of addresses.docs) {
+      transaction.set(to.collection('Addresses').doc(address.id), { ...address.data(), SelectedAddress: own.empty && address.get('SelectedAddress') === true });
+      transaction.delete(address.ref);
+    }
+    return orders.size;
+  });
+  await getAuth().deleteUser(guest.uid).catch((error) => logger.warn('Guest not deleted', { message: error.message }));
+  return { moved };
 });
 
 // ---------- Mercado Pago
@@ -232,6 +278,37 @@ export const manageUser = onCall(async ({ auth, data }) => {
   return { exists: true, disabled: user.disabled, emailVerified: user.emailVerified, lastSignIn: user.metadata.lastSignInTime ?? null };
 });
 
+/** Cancels an order and returns its products to the stock. `order` was read in the same transaction. */
+async function cancelOrder(transaction, order, fields) {
+  const ids = [...new Set((order.get('items') ?? []).map((item) => item.productId))];
+  const products = ids.length ? await transaction.getAll(...ids.map((id) => db.collection('Products').doc(id))) : [];
+  const changes = restock(order.get('items'), new Map(products.filter((p) => p.exists).map((p) => [p.id, p.data()])));
+  for (const [id, change] of changes) transaction.update(db.collection('Products').doc(id), change);
+  transaction.update(order.ref, { status: 'OrderStatus.cancelled', payBefore: null, updatedAt: FieldValue.serverTimestamp(), ...fields });
+}
+
+/**
+ * Cancels the orders whose transfer never arrived, so their products can be sold again. The store keeps an order
+ * by changing its state. Cloud Scheduler isn't available in the region of the others. The orders from before this existed don't have payBefore, and aren't touched.
+ */
+export const cancelUnpaidOrders = onSchedule({ schedule: 'every 60 minutes', region: 'southamerica-east1' }, async () => {
+  const limit = new Date(Date.now() - GRACE);
+  const expired = await db.collectionGroup('Orders').where('payBefore', '<=', limit).limit(200).get();
+  for (const { ref } of expired.docs) {
+    try {
+      await db.runTransaction(async (transaction) => {
+        const order = await transaction.get(ref);
+        const last = order.get('payBefore')?.toDate();
+        if (order.get('status') !== 'OrderStatus.pending' || !last || last > limit) return; // It changed meanwhile
+        await cancelOrder(transaction, order, { cancelReason: 'unpaid', updatedBy: 'Cancelación automática' });
+      });
+      logger.info('Unpaid order cancelled', { orderId: ref.id });
+    } catch (error) {
+      logger.error('Unpaid order not cancelled', { orderId: ref.id, message: error.message });
+    }
+  }
+});
+
 /** Changes the state of an order. Cancelling returns the stock, and can't be undone. */
 export const updateOrder = onCall({ secrets: [mpToken] }, async ({ auth, data }) => {
   requireRole(auth, 'owner', 'worker');
@@ -245,18 +322,16 @@ export const updateOrder = onCall({ secrets: [mpToken] }, async ({ auth, data })
     const order = await transaction.get(ref);
     if (!order.exists) throw new HttpsError('not-found', 'El pedido ya no existe.');
     if (order.get('status') === 'OrderStatus.cancelled') throw new HttpsError('failed-precondition', 'El pedido está cancelado.');
-    if (status === 'cancelled') {
-      const ids = [...new Set((order.get('items') ?? []).map((item) => item.productId))];
-      const products = ids.length ? await transaction.getAll(...ids.map((id) => db.collection('Products').doc(id))) : [];
-      const changes = restock(order.get('items'), new Map(products.filter((p) => p.exists).map((p) => [p.id, p.data()])));
-      for (const [id, change] of changes) transaction.update(db.collection('Products').doc(id), change);
+    const fields = { deliveryDate: date, updatedBy: auth.token.email ?? auth.uid };
+    if (status === 'cancelled') await cancelOrder(transaction, order, fields);
+    else {
+      transaction.update(ref, {
+        ...fields,
+        status: `OrderStatus.${status}`,
+        ...(status !== 'pending' && { payBefore: null }), // It was paid: it isn't cancelled alone any more
+        updatedAt: FieldValue.serverTimestamp(),
+      });
     }
-    transaction.update(ref, {
-      status: `OrderStatus.${status}`,
-      deliveryDate: date,
-      updatedBy: auth.token.email ?? auth.uid,
-      updatedAt: FieldValue.serverTimestamp(),
-    });
     return order.get('payment');
   });
   if (status === 'cancelled' && payment?.status === 'waiting') {
@@ -274,20 +349,33 @@ export const updateOrder = onCall({ secrets: [mpToken] }, async ({ auth, data })
 const gmailUser = defineSecret('GMAIL_USER');
 const gmailPassword = defineSecret('GMAIL_APP_PASSWORD');
 
-/** Sends each new order to the email of the store. */
-export const notifyOrder = onDocumentCreated(
-  { document: 'Users/{userId}/Orders/{orderId}', secrets: [gmailUser, gmailPassword] },
-  async (event) => {
-    const order = event.data?.data();
-    if (!order) return;
-    const store = gmailUser.value().trim();
-    const { subject, text } = orderEmail(order, order.customerEmail);
-    await nodemailer
-      .createTransport({ service: 'gmail', auth: { user: store, pass: gmailPassword.value().replace(/\s/g, '') } })
-      .sendMail({ from: store, to: store, replyTo: order.customerEmail || undefined, subject, text });
-    logger.info('Order notified', { orderId: order.id });
-  },
-);
+const sendEmail = (message) => {
+  const store = gmailUser.value().trim();
+  return nodemailer
+    .createTransport({ service: 'gmail', auth: { user: store, pass: gmailPassword.value().replace(/\s/g, '') } })
+    .sendMail({ from: { name: 'La Copiachina', address: store }, to: store, ...message });
+};
+const emailOptions = { document: 'Users/{userId}/Orders/{orderId}', secrets: [gmailUser, gmailPassword] };
+
+/** Sends each new order to the email of the store, and the confirmation to the customer. */
+export const notifyOrder = onDocumentCreated(emailOptions, async (event) => {
+  const order = event.data?.data();
+  if (!order || order.movedFrom) return; // Moved to an account: it was already notified
+  const customer = order.customerEmail;
+  const results = await Promise.allSettled([
+    sendEmail({ replyTo: customer || undefined, ...orderEmail(order, customer) }),
+    customer && readTransferInfo().then((info) => sendEmail({ to: customer, ...receivedEmail(order, info) })),
+  ]);
+  for (const { reason } of results) if (reason) logger.error('Email of the order not sent', { orderId: order.id, message: reason.message });
+  if (results.every((r) => r.status === 'fulfilled')) logger.info('Order notified', { orderId: order.id });
+});
+
+/** Tells the customer by email that their order was confirmed, sent, delivered or cancelled. */
+export const notifyStatus = onDocumentUpdated(emailOptions, async (event) => {
+  const order = event.data?.after.data();
+  const message = order?.customerEmail && statusEmail(order, event.data.before.data());
+  if (message) await sendEmail({ to: order.customerEmail, ...message });
+});
 
 /**
  * Photos of the store through Hosting, whose servers keep a copy: Storage takes about 2 seconds to answer.

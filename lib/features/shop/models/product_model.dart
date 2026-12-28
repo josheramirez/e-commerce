@@ -48,6 +48,13 @@ class ProductModel {
       this.weight = 0,
     });
 
+  /// Units of the product, or of all its variations
+  int get totalStock => productType == ProductType.variable.toString()
+      ? (productVariations ?? []).fold(0, (total, variation) => total + variation.stock)
+      : stock;
+
+  static String stockLabel(int stock) => stock < 1 ? 'Sin stock' : stock == 1 ? '1 unidad' : '$stock unidades';
+
   static ProductModel empty() => ProductModel(id: '', title: '', stock: 0, price: 0, thumbnail: '', productType: '');
 
   Map<String, dynamic> toJson() {

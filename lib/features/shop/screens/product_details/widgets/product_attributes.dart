@@ -34,7 +34,7 @@ class ProductsAttributes extends StatelessWidget {
           // [VARIATION DETAIL] 
           // Selected Attribute Pricing & Description
           // Display variation price and stock when variatiion is selected.
-          if(controller.selectedVariation.value.id.isNotEmpty)
+          if((product.productVariations ?? []).contains(controller.selectedVariation.value))
           URoundedContainer(
             padding: const EdgeInsets.all(USizes.md),
             backgroundColor: dark ? UColors.darkerGrey : UColors.grey,

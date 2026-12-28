@@ -13,6 +13,7 @@ export const useProductCategories = () => useCollection('ProductCategory');
 export const useBrandCategories = () => useCollection('BrandCategory');
 export const useStaff = () => useCollection('Staff');
 export const useSettings = () => useCollection('Settings');
+export const useStaffSettings = () => useCollection('StaffSettings');
 
 /** The orders of all the customers of the last days, the newest first */
 export function useOrders(days = 90) {

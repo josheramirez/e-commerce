@@ -4,8 +4,8 @@ import 'package:e_commerce/data/repositories/adress/address_repository.dart';
 import 'package:e_commerce/features/personalization/models/address_model.dart';
 import 'package:e_commerce/features/personalization/screens/address/add_new_address.dart';
 import 'package:e_commerce/features/personalization/screens/address/widgets/single_address.dart';
+import 'package:e_commerce/features/shop/controllers/shipping_controller.dart';
 import 'package:e_commerce/features/shop/screens/home/home.dart';
-import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/helpers/network_manager.dart';
@@ -54,10 +54,14 @@ class AddressController extends GetxController {
     refreshData.toggle();
   }
 
+  int _lastRequest = 0;
+
   // Fetch All user Addresses
   Future<List<AddressModel>> getAllUserAddresses() async {
+    final request = ++_lastRequest;
     try {
       final addresses = await addressRepository.fetchUserAddress();
+      if (request != _lastRequest) return addresses; // An older answer doesn't replace a newer one
       selectedAddress.value = addresses.firstWhere(
         (address) => address.selectedAddress,
         orElse: () => AddressModel.empty(),
@@ -95,6 +99,11 @@ class AddressController extends GetxController {
       city.text = address.city;
       state.text = address.state;
       postalCode.text = address.postalCode;
+    } else if (Get.isRegistered<ShippingController>()) {
+      // The commune where the shipping was calculated
+      final place = ShippingController.instance.place.value;
+      state.text = place.state;
+      city.text = place.city;
     }
     Get.to(() => const AddNewAddressScreen());
   }
@@ -130,7 +139,7 @@ class AddressController extends GetxController {
     if (!addressFormKey.currentState!.validate()) return;
     Get.focusScope?.unfocus();
 
-    FullScreenLoader.openLoadingDialog('Guardando Dirección', Images.loadingAnimation);
+    FullScreenLoader.openLoadingDialog('Guardando Dirección');
     try {
       if (!await NetworkManager.instance.isConnected()) throw 'No hay conexión a internet.';
 
