@@ -3,10 +3,10 @@ import 'package:e_commerce/features/shop/controllers/shipping_controller.dart';
 import 'package:e_commerce/features/shop/screens/order/order_created.dart';
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
 import 'package:e_commerce/data/repositories/order/order_repository.dart';
-import 'package:e_commerce/data/repositories/products/product_repository.dart';
 import 'package:e_commerce/features/personalization/controllers/address_controller.dart';
 import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
 import 'package:e_commerce/features/shop/controllers/product/checkout_controller.dart';
+import 'package:e_commerce/features/shop/controllers/product/product_controller.dart';
 import 'package:e_commerce/features/shop/models/order_model.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/helpers/pricing_calculator.dart';
@@ -92,7 +92,7 @@ class OrderController extends GetxController {
     }
 
     _orderId = null;
-    ProductRepository.instance.refreshCatalog(); // The stock changed
+    ProductController.intance.refreshProducts(); // The stock changed
     FullScreenLoader.stopLoading();
     cartController.clearCart();
     if (paymentMethod == 'Mercado Pago') {

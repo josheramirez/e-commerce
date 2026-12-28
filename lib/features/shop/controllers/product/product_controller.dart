@@ -25,6 +25,13 @@ class ProductController extends GetxController{
     super.onInit();
   }
 
+  /// Downloads the products again, because their stock changed
+  void refreshProducts() {
+    productRepository.refreshCatalog();
+    fetchFeaturedProducts();
+    fetchLatestProducts();
+  }
+
   Future<List<ProductModel>> getAllProducts() async {
     try {
       return await productRepository.getAllProducts();

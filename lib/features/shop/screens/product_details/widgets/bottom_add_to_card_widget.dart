@@ -16,7 +16,6 @@ class BottomAddToCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = CartController.instance;
-    controller.updateAlreadyAddedProductCount(product);
     final dark = HelperFunctions.isDarkMode(context);
 
     return Container(

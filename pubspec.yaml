@@ -95,7 +95,7 @@ flutter:
   assets:
     # Only what the app shows: whole folders would add the sample photos of dummy_data.dart (11 MB).
     # The photos of the store come from Firebase. A new image has to be added here.
-    - assets/animations/cart_empty_cat.json
+    - assets/animations/cart_empty.json
     - assets/animations/loading.webp
     - assets/animations/logo.json
     - assets/animations/mail_illustration.webp

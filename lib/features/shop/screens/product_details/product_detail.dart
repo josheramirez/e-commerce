@@ -40,6 +40,8 @@ class ProductDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = ProductController.intance;
+    // Before the widgets that show the quantity are built
+    CartController.instance.updateAlreadyAddedProductCount(product);
     final salePercentage = controller.calculateSalePercentage(
       product.price,
       product.salePrice,
