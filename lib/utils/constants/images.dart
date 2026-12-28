@@ -16,7 +16,7 @@ class Images {
 
   // animations
   static const String logoAnimation = 'assets/animations/logo.json';
-  static const String cartEmptyAnimation = 'assets/animations/cart_empty_cat.json';
+  static const String cartEmptyAnimation = 'assets/animations/cart_empty.json';
   static const String orderCompleteAnimation = 'assets/animations/order_complete.json';
 
   // logos
