@@ -37,7 +37,9 @@ class BottomAddToCard extends StatelessWidget {
         )
       ),
       child: Obx(
-        () => Row(
+        () {
+          final canAddMore = controller.productQuantityInCart.value < controller.availableStock(product);
+          return Row(
           mainAxisAlignment:  MainAxisAlignment.spaceBetween,
           children: [
             Row(
@@ -64,11 +66,11 @@ class BottomAddToCard extends StatelessWidget {
                 SizedBox(width: USizes.spaceBtwItems),
                 UCircularIcon(
                   icon: Iconsax.add_copy,
-                  backgroundColor: UColors.primary,
+                  backgroundColor: canAddMore ? UColors.primary : Colors.grey.shade400,
                   width: 40,
                   height: 40,
                   color: UColors.white,
-                  onPressed: () => controller.productQuantityInCart.value += 1,
+                  onPressed: canAddMore ? () => controller.productQuantityInCart.value += 1 : null,
                 )
               ],
             ),
@@ -97,7 +99,8 @@ class BottomAddToCard extends StatelessWidget {
               child: Text(controller.cartItems.isNotEmpty && controller.isInCart(product) ? 'Actualizar carro' : 'Agregar al carro'),
             )
           ],
-        ),
+        );
+        },
       ),
     );
   }

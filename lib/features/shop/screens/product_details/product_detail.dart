@@ -122,10 +122,10 @@ class ProductDetailScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   // mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const ProductTitleText(title: "Estado: "),
+                    const ProductTitleText(title: "Stock disponible: "),
                     const SizedBox(width: 5),
                     Text(
-                      controller.getProductStockStatus(product.stock),
+                      ProductModel.stockLabel(product.totalStock),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,

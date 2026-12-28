@@ -3,14 +3,14 @@ import 'dart:math';
 import 'package:e_commerce/features/shop/controllers/product/variation_controller.dart';
 import 'package:e_commerce/features/shop/screens/cart/widgets/added_to_cart_sheet.dart';
 import 'package:e_commerce/data/repositories/order/order_repository.dart';
+import 'package:e_commerce/data/repositories/products/product_repository.dart';
 import 'package:e_commerce/features/shop/models/cart_item_model.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
+import 'package:e_commerce/features/shop/models/product_variation_model.dart';
 import 'package:e_commerce/utils/constants/enums.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/local_storage/storage_utility.dart';
-import 'package:get/get_instance/get_instance.dart';
-import 'package:get/route_manager.dart';
-import 'package:get/state_manager.dart';
+import 'package:get/get.dart';
 
 class CartController extends GetxController {
   static CartController get instance => Get.find();
@@ -35,7 +35,7 @@ class CartController extends GetxController {
     }
 
     // Variation Selected?
-    if (product.productType == ProductType.variable.toString() && variationController.selectedVariation.value.id.isEmpty) {
+    if (product.productType == ProductType.variable.toString() && _chosenVariation(product) == null) {
       Loaders.customToast(message: 'Selecciona una variante');
       return;
     }
@@ -53,11 +53,9 @@ class CartController extends GetxController {
       }
     }
 
-    final stock = product.productType == ProductType.variable.toString()
-        ? variationController.selectedVariation.value.stock
-        : product.stock;
+    final stock = availableStock(product);
     if (productQuantityInCart.value > stock) {
-      Loaders.warningSnackBar(title: 'Stock insuficiente', message: 'Solo quedan $stock unidades.');
+      Loaders.warningSnackBar(title: 'Stock insuficiente', message: 'Stock disponible: ${ProductModel.stockLabel(stock)}.');
       return;
     }
 
@@ -79,15 +77,34 @@ class CartController extends GetxController {
     Get.bottomSheet(AddedToCartSheet(item: selectedCartItem));
   }
 
-  void addOneToCart(CartItemModel item) {
+  /// Adds one unit, if there is stock for it
+  Future<void> addOneToCart(CartItemModel item) async {
+    final stock = await currentStock(item);
     int index = cartItems.indexWhere((cartItem) => cartItem.productId == item.productId && cartItem.variationId == item.variationId);
     
+    if (stock != null && (index >= 0 ? cartItems[index].quantity : 0) >= stock) {
+      Loaders.customToast(message: stock < 1 ? 'Sin stock' : 'Stock disponible: ${ProductModel.stockLabel(stock)}');
+      return;
+    }
+
     if(index >= 0){
       cartItems[index].quantity += 1;
     }else{
       cartItems.add(item);
     }
     updateCart();
+  }
+
+  /// Stock of an item in the catalog. Null if it is not known: the server checks it when ordering.
+  Future<int?> currentStock(CartItemModel item) async {
+    try {
+      final products = await ProductRepository.instance.getAllProducts();
+      final product = products.firstWhereOrNull((product) => product.id == item.productId);
+      if (item.variationId.isEmpty) return product?.stock;
+      return product?.productVariations?.firstWhereOrNull((variation) => variation.id == item.variationId)?.stock;
+    } catch (_) {
+      return null;
+    }
   }
 
   void removeOneFromCart(CartItemModel item) {
@@ -118,12 +135,22 @@ class CartController extends GetxController {
     );
   }
 
-  // Quantity shown in the product: the one in the cart, or 1 to add it for the first time
-  void updateAlreadyAddedProductCount(ProductModel product) => productQuantityInCart.value = max(1, _quantityInCart(product));
+  // Quantity shown in the product: the one in the cart (if there is still stock), or 1 to add it for the first time
+  void updateAlreadyAddedProductCount(ProductModel product) =>
+      productQuantityInCart.value = max(1, min(_quantityInCart(product), availableStock(product)));
+
+  /// Null until one is chosen. The selected one may still be of the product that was seen before.
+  ProductVariationModel? _chosenVariation(ProductModel product) {
+    final selected = variationController.selectedVariation.value;
+    return (product.productVariations ?? []).contains(selected) ? selected : null;
+  }
+
+  /// Units that can be bought: the ones of the chosen variation, or of all of them until one is chosen
+  int availableStock(ProductModel product) => _chosenVariation(product)?.stock ?? product.totalStock;
 
   int _quantityInCart(ProductModel product) => product.productType == ProductType.single.toString()
       ? getProductQuantityInCart(product.id)
-      : getVariationQuantityInCart(product.id, variationController.selectedVariation.value.id);
+      : getVariationQuantityInCart(product.id, _chosenVariation(product)?.id ?? '');
 
   /// To say that the button changes the quantity instead of adding
   bool isInCart(ProductModel product) => _quantityInCart(product) > 0;

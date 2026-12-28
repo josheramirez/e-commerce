@@ -111,8 +111,4 @@ class ProductController extends GetxController{
     double percentage = ((originalPrice - salePrice) / originalPrice) *100;
     return percentage.toStringAsFixed(0);
   }
-
-  String getProductStockStatus(int stock){
-    return stock > 0 ? 'En Stock' : 'Sin Stock';
-  }
 }
