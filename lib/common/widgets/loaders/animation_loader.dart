@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:e_commerce/utils/constants/colors.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +23,7 @@ class AnimationLoaderWidget extends StatelessWidget {
   final String text;
   final String animation;
 
-  /// 80% of the width of the screen by default
+  /// By default it fits in the screen, also in wide ones
   final double? side;
   final bool showAction;
   final String? actionText;
@@ -30,28 +32,30 @@ class AnimationLoaderWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _Animation(asset: animation, side: side ?? MediaQuery.of(context).size.width * 0.8),
-          SizedBox(height: USizes.defaultSpace),
-          Text(text, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
-          SizedBox(height: USizes.defaultSpace),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AppAnimation(asset: animation, side: side ?? min(320, MediaQuery.sizeOf(context).shortestSide * 0.7)),
+            SizedBox(height: USizes.defaultSpace),
+            Text(text, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
+            SizedBox(height: USizes.defaultSpace),
           
-          showAction
-            ? SizedBox(
-              width: 250, 
-              child: OutlinedButton(
-                  onPressed: onActionPressed,
-                  style: OutlinedButton.styleFrom(backgroundColor: UColors.dark),
-                  child: Text(
-                    actionText!,
-                    style: Theme.of(context).textTheme.bodyMedium!.apply(color: UColors.light),
+            showAction
+              ? SizedBox(
+                width: 250, 
+                child: OutlinedButton(
+                    onPressed: onActionPressed,
+                    style: OutlinedButton.styleFrom(backgroundColor: UColors.dark),
+                    child: Text(
+                      actionText!,
+                      style: Theme.of(context).textTheme.bodyMedium!.apply(color: UColors.light),
+                    ),
                   ),
-                ),
-              )
-            : SizedBox(),
-        ],
+                )
+              : SizedBox(),
+          ],
+        ),
       ),
     );
   }
@@ -59,17 +63,20 @@ class AnimationLoaderWidget extends StatelessWidget {
 
 /// Lottie (.json) or animated image. On the web, the Lottie library is only downloaded
 /// the first time it is needed, so it doesn't delay the start of the app.
-class _Animation extends StatefulWidget {
-  const _Animation({required this.asset, required this.side});
+class AppAnimation extends StatefulWidget {
+  const AppAnimation({super.key, required this.asset, required this.side, this.repeat = true});
 
   final String asset;
   final double side;
 
+  /// A Lottie that doesn't repeat stays in its last frame
+  final bool repeat;
+
   @override
-  State<_Animation> createState() => _AnimationState();
+  State<AppAnimation> createState() => _AnimationState();
 }
 
-class _AnimationState extends State<_Animation> {
+class _AnimationState extends State<AppAnimation> {
   late final bool isLottie = widget.asset.endsWith('.json');
   late final Future<void>? library = isLottie ? lottie.loadLibrary() : null;
 
@@ -80,7 +87,7 @@ class _AnimationState extends State<_Animation> {
     return FutureBuilder(
       future: library,
       builder: (_, snapshot) => snapshot.connectionState == ConnectionState.done && !snapshot.hasError
-          ? lottie.Lottie.asset(widget.asset, width: widget.side)
+          ? lottie.Lottie.asset(widget.asset, width: widget.side, repeat: widget.repeat)
           : SizedBox.square(dimension: widget.side),
     );
   }

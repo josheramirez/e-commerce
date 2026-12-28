@@ -28,7 +28,7 @@ class OrdersListItems extends StatelessWidget {
         // Nothing Found Widget
         final empty = AnimationLoaderWidget(
           text: 'Aún no tienes pedidos',
-          animation: Images.orderCompleteAnimation,
+          animation: Images.cartEmptyAnimation,
           showAction: true,
           actionText: 'Haz tu primer pedido',
           onActionPressed: () => Get.off(() => const NavigationMenu()),

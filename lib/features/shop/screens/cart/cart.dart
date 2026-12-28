@@ -44,7 +44,7 @@ class CartScreen extends StatelessWidget {
 
       body: Obx(() {
         final emptyWidget = AnimationLoaderWidget(
-          text: 'Whop! El carro esta Vacio.',
+          text: '¡Ups! Tu carro está vacío',
           animation: Images.cartEmptyAnimation,
           showAction: true,
           actionText: 'Vamos a llenarlo',

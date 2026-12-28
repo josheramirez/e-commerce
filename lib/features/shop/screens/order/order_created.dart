@@ -1,14 +1,15 @@
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
 import 'package:e_commerce/common/layout/page_padding.dart';
+import 'package:e_commerce/common/widgets/loaders/animation_loader.dart';
 import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
 import 'package:e_commerce/data/repositories/order/order_repository.dart';
 import 'package:e_commerce/features/shop/screens/order/order.dart';
 import 'package:e_commerce/features/shop/screens/order/widgets/transfer_card.dart';
 import 'package:e_commerce/navigation_menu.dart';
+import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 /// The order was made: shows how to pay it
 class OrderCreatedScreen extends StatelessWidget {
@@ -32,7 +33,13 @@ class OrderCreatedScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Iconsax.tick_circle_copy, size: 64, color: Colors.green),
+                // The space is kept while the file loads, so the text doesn't jump
+                const Center(
+                  child: SizedBox.square(
+                    dimension: 200,
+                    child: AppAnimation(asset: Images.orderCompleteAnimation, side: 200, repeat: false),
+                  ),
+                ),
                 const SizedBox(height: USizes.spaceBtwItems / 2),
                 Text('¡Recibimos tu pedido!', style: theme.headlineSmall, textAlign: TextAlign.center),
                 Text('Pedido $orderId', style: theme.labelLarge, textAlign: TextAlign.center),
