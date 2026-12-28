@@ -88,7 +88,7 @@ class CheckoutScreen extends StatelessWidget {
               return ElevatedButton(
               onPressed: subTotal > 0
               ? () => orderController.processOrder(totalAmount)
-              : () => Loaders.warningSnackBar(title: 'El Carro esta Vacio', message: 'Agrega algunos articulos para continuar.'),
+              : () => Loaders.warningSnackBar(title: 'Tu carro está vacío', message: 'Agrega algunos artículos para continuar.'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: UColors.primary, // Button background color
                 foregroundColor: Colors.white, // Text and icon color
