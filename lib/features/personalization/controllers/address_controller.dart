@@ -6,7 +6,6 @@ import 'package:e_commerce/features/personalization/screens/address/add_new_addr
 import 'package:e_commerce/features/personalization/screens/address/widgets/single_address.dart';
 import 'package:e_commerce/features/shop/controllers/shipping_controller.dart';
 import 'package:e_commerce/features/shop/screens/home/home.dart';
-import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/helpers/network_manager.dart';
@@ -140,7 +139,7 @@ class AddressController extends GetxController {
     if (!addressFormKey.currentState!.validate()) return;
     Get.focusScope?.unfocus();
 
-    FullScreenLoader.openLoadingDialog('Guardando Dirección', Images.loadingAnimation);
+    FullScreenLoader.openLoadingDialog('Guardando Dirección');
     try {
       if (!await NetworkManager.instance.isConnected()) throw 'No hay conexión a internet.';
 

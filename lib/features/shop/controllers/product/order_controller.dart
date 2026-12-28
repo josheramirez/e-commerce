@@ -8,7 +8,6 @@ import 'package:e_commerce/features/personalization/controllers/address_controll
 import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
 import 'package:e_commerce/features/shop/controllers/product/checkout_controller.dart';
 import 'package:e_commerce/features/shop/models/order_model.dart';
-import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/helpers/pricing_calculator.dart';
 import 'package:e_commerce/utils/popups/full_screen_loader.dart';
@@ -66,7 +65,7 @@ class OrderController extends GetxController {
 
     final orderId = _orderId ??= '${DateTime.now().millisecondsSinceEpoch}';
     final paymentMethod = checkoutController.selectedPaymentMethod.value.name;
-    FullScreenLoader.openLoadingDialog('Procesando tu pedido', Images.pencilAnimation);
+    FullScreenLoader.openLoadingDialog('Procesando tu pedido');
     try {
       await orderRepository.placeOrder(
         orderId: orderId,

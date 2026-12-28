@@ -12,6 +12,7 @@ class AnimationLoaderWidget extends StatelessWidget {
     super.key,
     required this.text,
     required this.animation,
+    this.side,
     this.showAction = false,
     this.actionText,
     this.onActionPressed,
@@ -19,6 +20,9 @@ class AnimationLoaderWidget extends StatelessWidget {
 
   final String text;
   final String animation;
+
+  /// 80% of the width of the screen by default
+  final double? side;
   final bool showAction;
   final String? actionText;
   final VoidCallback? onActionPressed;
@@ -29,7 +33,7 @@ class AnimationLoaderWidget extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _Animation(asset: animation, side: MediaQuery.of(context).size.width * 0.8),
+          _Animation(asset: animation, side: side ?? MediaQuery.of(context).size.width * 0.8),
           SizedBox(height: USizes.defaultSpace),
           Text(text, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
           SizedBox(height: USizes.defaultSpace),

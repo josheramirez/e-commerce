@@ -4,7 +4,6 @@ import 'package:e_commerce/data/repositories/authentication/authentication_repos
 import 'package:e_commerce/data/repositories/user/user_repository.dart';
 import 'package:e_commerce/features/authentication/models/user_model.dart';
 import 'package:e_commerce/features/personalization/screens/profile/re_authentificate_user_login_form.dart';
-import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/helpers/network_manager.dart';
@@ -116,7 +115,7 @@ class UserController extends GetxController{
   // Delete User Account
   void deleteUserAccount() async {
     try {
-      FullScreenLoader.openLoadingDialog('Procesando', Images.loadingAnimation);
+      FullScreenLoader.openLoadingDialog('Procesando');
 
       // First re-authenticate user
       final auth = AuthenticationRepository.instance;
@@ -146,7 +145,7 @@ class UserController extends GetxController{
   // RE-AUTHENTICATE before deleting
   Future<void> reAuthenticateEmailAndPasswordUser() async{
     try {
-      FullScreenLoader.openLoadingDialog('Procesando', Images.loadingAnimation);
+      FullScreenLoader.openLoadingDialog('Procesando');
 
       // Check Internet Connectivity
       final isConnected = await NetworkManager.instance.isConnected();

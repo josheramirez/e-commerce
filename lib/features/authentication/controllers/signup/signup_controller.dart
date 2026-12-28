@@ -3,7 +3,6 @@ import 'package:e_commerce/data/repositories/authentication/authentication_repos
 import 'package:e_commerce/data/repositories/user/user_repository.dart';
 import 'package:e_commerce/features/authentication/models/user_model.dart';
 import 'package:e_commerce/features/authentication/screens/singup/verify_email.dart';
-import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/helpers/network_manager.dart';
 import 'package:e_commerce/utils/popups/full_screen_loader.dart';
@@ -29,7 +28,7 @@ class SignupController extends GetxController {
   Future<void> signup() async {
     try {
       // Start Loading
-      FullScreenLoader.openLoadingDialog("Estamos procesando...", Images.login_animation);
+      FullScreenLoader.openLoadingDialog("Estamos procesando...");
       
       // Check Internet Connectivity
       final isConnected = await NetworkManager.instance.isConnected();

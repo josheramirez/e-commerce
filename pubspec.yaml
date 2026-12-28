@@ -97,9 +97,8 @@ flutter:
     # The photos of the store come from Firebase. A new image has to be added here.
     - assets/animations/cart_empty.json
     - assets/animations/loading.webp
-    - assets/animations/login_animation.json
+    - assets/animations/logo.json
     - assets/animations/mail_illustration.webp
-    - assets/animations/pencil_drawing.json
     - assets/animations/success_mail.webp
     - assets/icons/foreground_icon.webp
     - assets/icons/payment_methods/
