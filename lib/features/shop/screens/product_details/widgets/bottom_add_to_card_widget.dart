@@ -48,7 +48,7 @@ class BottomAddToCard extends StatelessWidget {
                   width: 40,
                   height: 40,
                   color: Colors.white,
-                  onPressed: () => controller.productQuantityInCart.value < 1
+                  onPressed: () => controller.productQuantityInCart.value <= 1
                       ? null
                       : controller.productQuantityInCart.value -= 1,
                 ),
@@ -94,7 +94,7 @@ class BottomAddToCard extends StatelessWidget {
                 ),
                 fixedSize: const Size.fromHeight(50),
               ), 
-              child: Text('Agregar al Carro'),
+              child: Text(controller.cartItems.isNotEmpty && controller.isInCart(product) ? 'Actualizar carro' : 'Agregar al carro'),
             )
           ],
         ),

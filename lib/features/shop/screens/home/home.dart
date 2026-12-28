@@ -249,11 +249,13 @@ class SectionHeading extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
 
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium!.apply(color: textColor),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        Flexible(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium!.apply(color: textColor),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         if (showActionButton)
           Container( 

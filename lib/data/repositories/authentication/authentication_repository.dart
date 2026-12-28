@@ -1,6 +1,8 @@
 import 'package:e_commerce/features/shop/controllers/product/favorites_controller.dart';
 import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
+import 'package:e_commerce/features/personalization/controllers/address_controller.dart';
 import 'package:e_commerce/features/personalization/controllers/user_controller.dart';
+import 'package:e_commerce/data/repositories/order/order_repository.dart';
 import 'package:e_commerce/data/repositories/user/user_repository.dart';
 import 'package:e_commerce/features/authentication/screens/login/login.dart';
 import 'package:e_commerce/features/authentication/screens/singup/verify_email.dart';
@@ -50,16 +52,16 @@ class AuthenticationRepository extends GetxController {
   Future<void> screenRedirect() async {
     final user = _auth.currentUser;
 
-    if (user != null && !user.emailVerified) {
+    if (user != null && !user.isAnonymous && !user.emailVerified) {
       Get.offAll(() => VerifyEmailScreen(email: user.email));
       return;
     }
 
     // Visitors use the store too: the login is asked by openWithLogin()
-    await LocalStorage.initFor(user?.uid);
+    await LocalStorage.initFor(isGuest ? null : user?.uid);
     _loadSession();
 
-    final next = user == null ? null : _afterLogin;
+    final next = isGuest ? null : _afterLogin;
     _afterLogin = null;
 
     // offAll, because off() does nothing if the address is already /NavigationMenu
@@ -86,8 +88,43 @@ class AuthenticationRepository extends GetxController {
     }
   }
 
-  /// Nobody has logged in
-  bool get isGuest => currentUser == null;
+  /// Nobody has logged in. A visitor who is buying has an anonymous session.
+  bool get isGuest => currentUser?.isAnonymous ?? true;
+
+  /// There are orders to show: the ones of an account, or of a visitor who bought without one
+  bool get hasSession => currentUser != null;
+
+  /// Lets a visitor save an address and buy without an account.
+  /// Needs the anonymous access of Firebase: Authentication > Sign-in method
+  Future<void> startGuestSession() async {
+    if (hasSession) return;
+    try {
+      await _auth.signInAnonymously();
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Guest session: ${e.code}');
+      throw e.code == 'network-request-failed' ? 'No hay conexión a internet.' : 'No se pudo continuar sin cuenta. Inicia sesión para comprar.';
+    }
+  }
+
+  /// Logs in and, if the visitor had bought without an account, moves those orders to it
+  Future<UserCredential> _keepingGuestOrders(Future<UserCredential> Function() signIn) async {
+    String? guestToken;
+    try {
+      if (hasSession && isGuest) guestToken = await currentUser!.getIdToken();
+    } catch (e) {
+      debugPrint('Guest token: $e');
+    }
+    final credential = await signIn();
+    if (guestToken != null) {
+      try {
+        await Get.put(OrderRepository()).claimGuestOrders(guestToken);
+        if (Get.isRegistered<AddressController>()) AddressController.instance.reloadAddresses();
+      } catch (e) {
+        debugPrint('Guest orders: $e'); // They have the email of the order, and the login goes on
+      }
+    }
+    return credential;
+  }
 
   /// What the visitor was going to open when the login was asked
   Widget Function()? _afterLogin;
@@ -108,10 +145,10 @@ class AuthenticationRepository extends GetxController {
     String password,
   ) async {
     try {
-      return await _auth.signInWithEmailAndPassword(
+      return await _keepingGuestOrders(() => _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
-      );
+      ));
     } on FirebaseAuthException catch (e) {
       throw UFirebaseAuthException(e.code).message;
     } on FirebaseException catch (e) {
@@ -131,10 +168,10 @@ class AuthenticationRepository extends GetxController {
     String password,
   ) async {
     try {
-      return await _auth.createUserWithEmailAndPassword(
+      return await _keepingGuestOrders(() => _auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
-      );
+      ));
     } on FirebaseAuthException catch (e) {
       throw UFirebaseAuthException(e.code).message;
     } on FirebaseException catch (e) {
@@ -217,7 +254,7 @@ class AuthenticationRepository extends GetxController {
     try {
       if (kIsWeb) {
         final provider = GoogleAuthProvider();
-        return await (reauthenticate ? _auth.currentUser!.reauthenticateWithPopup(provider) : _auth.signInWithPopup(provider));
+        return await (reauthenticate ? _auth.currentUser!.reauthenticateWithPopup(provider) : _keepingGuestOrders(() => _auth.signInWithPopup(provider)));
       }
 
       // Trigger the authentication flow
@@ -235,7 +272,7 @@ class AuthenticationRepository extends GetxController {
       );
 
       // Once signed in, return the UserCredential
-      return await (reauthenticate ? _auth.currentUser!.reauthenticateWithCredential(credential) : _auth.signInWithCredential(credential));
+      return await (reauthenticate ? _auth.currentUser!.reauthenticateWithCredential(credential) : _keepingGuestOrders(() => _auth.signInWithCredential(credential)));
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-mismatch') throw 'Elige la misma cuenta de Google con la que iniciaste sesión.';
       if (const ['popup-closed-by-user', 'cancelled-popup-request'].contains(e.code)) return null;

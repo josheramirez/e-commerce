@@ -1,6 +1,7 @@
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
 import 'package:e_commerce/common/widgets/loaders/animation_loader.dart';
 import 'package:e_commerce/features/shop/controllers/product/order_controller.dart';
+import 'package:e_commerce/features/shop/screens/order/order_detail.dart';
 import 'package:e_commerce/features/shop/screens/payment/payment.dart';
 import 'package:e_commerce/navigation_menu.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
@@ -51,7 +52,9 @@ class OrdersListItems extends StatelessWidget {
           itemBuilder: (_, index){
             final order = orders[index];
 
-            return URoundedContainer(
+            return GestureDetector(
+              onTap: () => Get.to(() => OrderDetailScreen(order: order)),
+              child: URoundedContainer(
               showBorder: true,
               padding: EdgeInsets.all(USizes.md),
               backgroundColor: dark ? UColors.dark : UColors.light,
@@ -87,7 +90,11 @@ class OrdersListItems extends StatelessWidget {
                           child: const Text('Pagar'),
                         )
                       else
-                        IconButton(onPressed: (){}, icon: Icon(Iconsax.arrow_right_3_copy, size: USizes.iconSm)),
+                        IconButton(
+                          tooltip: 'Ver pedido',
+                          onPressed: () => Get.to(() => OrderDetailScreen(order: order)),
+                          icon: Icon(Iconsax.arrow_right_3_copy, size: USizes.iconSm),
+                        ),
                     ],
                   ),
                   SizedBox(height: USizes.spaceBtwItems),
@@ -153,7 +160,7 @@ class OrdersListItems extends StatelessWidget {
                   ),
                 ],
               ),
-            );
+            ));
           }
         );
       }

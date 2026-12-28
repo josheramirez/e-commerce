@@ -1,25 +1,24 @@
 import 'package:e_commerce/common/layout/page_padding.dart';
-import 'package:e_commerce/features/personalization/controllers/address_controller.dart';
+import 'package:e_commerce/features/shop/controllers/shipping_controller.dart';
 import 'package:e_commerce/common/widgets/appBar/appbar.dart';
 import 'package:e_commerce/common/widgets/commmo_shapes/containers/rounded_container.dart';
-import 'package:e_commerce/common/widgets/success_screen/success_screen.dart';
 import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
 import 'package:e_commerce/features/shop/controllers/product/order_controller.dart';
 import 'package:e_commerce/features/shop/screens/cart/widgets/billing_address_section.dart';
 import 'package:e_commerce/features/shop/screens/cart/widgets/billing_amount_section.dart';
 import 'package:e_commerce/features/shop/screens/cart/widgets/billing_payment_section.dart';
 import 'package:e_commerce/features/shop/screens/cart/widgets/cart_items..dart';
-import 'package:e_commerce/features/shop/screens/cart/widgets/cupon_code.dart';
-import 'package:e_commerce/navigation_menu.dart';
+import 'package:e_commerce/features/shop/screens/cart/widgets/guest_contact_section.dart';
+import 'package:e_commerce/data/repositories/authentication/authentication_repository.dart';
+import 'package:e_commerce/features/shop/controllers/product/checkout_controller.dart';
 import 'package:e_commerce/utils/constants/colors.dart';
-import 'package:e_commerce/utils/constants/images.dart';
 import 'package:e_commerce/utils/constants/loaders.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
 import 'package:e_commerce/utils/helpers/helper_functions.dart';
 import 'package:e_commerce/utils/helpers/pricing_calculator.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
+import 'package:e_commerce/utils/helpers/formatter.dart';
 
 class CheckoutScreen extends StatelessWidget {
   const CheckoutScreen({super.key});
@@ -32,17 +31,9 @@ class CheckoutScreen extends StatelessWidget {
     final orderController = Get.put(OrderController());
 
 
-    // 2. Create the CLP formatter
-    final clpCurrency = NumberFormat.currency(
-      locale: 'es_CL',
-      symbol: '',
-      decimalDigits: 0, // CLP does not use cents/decimals
-    );
-
-
     return Scaffold(
 
-      appBar: UAppBar(showBackArrow: true, title: Text('Pedido', style: Theme.of(context).textTheme.headlineSmall)),
+      appBar: UAppBar(showBackArrow: true, title: Text('Finalizar compra', style: Theme.of(context).textTheme.headlineSmall)),
       
       body: SingleChildScrollView(
         child: PagePadding(
@@ -56,40 +47,28 @@ class CheckoutScreen extends StatelessWidget {
           child: Column(
             children: [
 
-              // Items in Cart
-              CartItems(showAddRemoveButtons: false),
-              SizedBox(height: USizes.spaceBtwSections),
-
-              // Coupon TextField
-              CuponCode(),
-              SizedBox(height: USizes.spaceBtwSections),
-
-              // Billing Section
               URoundedContainer(
                 showBorder: true,
                 padding: EdgeInsets.all(USizes.md),
                 backgroundColor: dark ? UColors.black : UColors.grey,
                 child: Column(
                   children: [
-
-                    // Pricing
-                    BillingAmountSection(),
-                    SizedBox(height: USizes.spaceBtwItems),
-                    
-                    // Payment Methods
-                    BillingPaymentSection(),
-                    SizedBox(height: USizes.spaceBtwItems),
-
-                    // Divider
-                    Divider(),
-                    SizedBox(height: USizes.spaceBtwItems),
-
-                    // Addresses
+                    if (AuthenticationRepository.instance.isGuest) ...[
+                      GuestContactSection(),
+                      SizedBox(height: USizes.spaceBtwItems),
+                    ],
                     BillingAddressSection(),
                     SizedBox(height: USizes.spaceBtwItems),
+                    BillingPaymentSection(),
+                    Divider(height: USizes.spaceBtwSections),
+                    BillingAmountSection(),
                   ],
                 ),
               ),
+              SizedBox(height: USizes.spaceBtwSections),
+
+              // Items in Cart
+              CartItems(showAddRemoveButtons: false),
             ],
           ),
         ),
@@ -103,22 +82,13 @@ class CheckoutScreen extends StatelessWidget {
                 bottom: USizes.defaultSpace,
               ),
         child:
-            //  ElevatedButton(onPressed: (){}, child: Text('Checkout \$ 235')),
             Obx(() {
               final subTotal = cartController.totalCartPrice.value;
-              final totalAmount = PricingCalculator.total(cartController.cartItems, AddressController.instance.selectedAddress.value);
+              final totalAmount = PricingCalculator.total(cartController.cartItems, ShippingController.instance.destination);
               return ElevatedButton(
               onPressed: subTotal > 0
               ? () => orderController.processOrder(totalAmount)
               : () => Loaders.warningSnackBar(title: 'El Carro esta Vacio', message: 'Agrega algunos articulos para continuar.'),
-              // () => Get.to(
-              //   () => SuccessScreen(
-              //     image: Images.successfulPaymentIcon,
-              //     title: 'Pago Exitoso',
-              //     subtitle: 'Tu Pedido sera enviado pronto.',
-              //     onPress: () => Get.offAll(() => NavigationMenu()),
-              //   ),
-              // ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: UColors.primary, // Button background color
                 foregroundColor: Colors.white, // Text and icon color
@@ -137,8 +107,10 @@ class CheckoutScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12), // Rounded corners
                 ),
               ),
-              // child: Text('Checkout \$$totalAmount'),
-              child: Text('Pagar  \$${clpCurrency.format(totalAmount)}'),
+              child: Text(
+                // A transfer is paid later, from the bank
+                '${CheckoutController.instance.selectedPaymentMethod.value.name == 'Mercado Pago' ? 'Pagar' : 'Confirmar pedido'}  ${Formatter.clp(totalAmount)}',
+              ),
             );
             }),
       ),

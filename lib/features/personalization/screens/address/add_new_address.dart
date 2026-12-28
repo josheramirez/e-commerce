@@ -74,7 +74,7 @@ class AddNewAddressScreen extends StatelessWidget {
                   valueListenable: controller.state,
                   builder: (_, region, _) => Column(
                     children: [
-                      _PlaceField(
+                      PlaceField(
                         label: 'Región',
                         icon: Iconsax.activity_copy,
                         options: chileRegions.keys.toList(),
@@ -86,7 +86,7 @@ class AddNewAddressScreen extends StatelessWidget {
                         },
                       ),
                       SizedBox(height: USizes.spaceBtwInputFields),
-                      _PlaceField(
+                      PlaceField(
                         key: ValueKey(region.text), // Another region starts without commune
                         label: 'Comuna',
                         icon: Iconsax.building_4_copy,
@@ -127,8 +127,9 @@ class AddNewAddressScreen extends StatelessWidget {
   }
 }
 
-class _PlaceField extends StatelessWidget {
-  const _PlaceField({
+/// List of regions or communes
+class PlaceField extends StatelessWidget {
+  const PlaceField({
     super.key,
     required this.label,
     required this.icon,

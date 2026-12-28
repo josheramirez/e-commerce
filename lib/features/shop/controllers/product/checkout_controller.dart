@@ -14,6 +14,10 @@ class CheckoutController extends GetxController {
   /// because the orders couldn't be paid. The orders already made keep their button to pay.
   static const showMercadoPago = false;
 
+  /// Of a visitor without an account
+  final email = TextEditingController();
+  final emailFormKey = GlobalKey<FormState>();
+
   final Rx<PaymentMethodModel> selectedPaymentMethod = PaymentMethodModel.empty().obs;
   
   @override
@@ -33,18 +37,10 @@ class CheckoutController extends GetxController {
             children: [
               const SectionHeading(title: 'Selecciona Metodo de Pago', showActionButton: false),
               const SizedBox(height: USizes.spaceBtwSections),
-              PaymentTitle(paymentMethod: PaymentMethodModel(name: 'Paypal', image: Images.paypal)),
-              const SizedBox(height: USizes.spaceBtwItems/2),
-              PaymentTitle(paymentMethod: PaymentMethodModel(name: 'Tarjeta Credito', image: Images.creditCard)),
-              const SizedBox(height: USizes.spaceBtwItems/2),
-              PaymentTitle(paymentMethod: PaymentMethodModel(name: 'Webpay', image: Images.webpay)),
-              const SizedBox(height: USizes.spaceBtwItems/2),
               if (showMercadoPago) ...[
                 PaymentTitle(paymentMethod: PaymentMethodModel(name: 'Mercado Pago', image: Images.mercadoPago)),
                 const SizedBox(height: USizes.spaceBtwItems/2),
               ],
-              PaymentTitle(paymentMethod: PaymentMethodModel(name: 'BitCoins', image: Images.bitcoin)),
-              const SizedBox(height: USizes.spaceBtwItems/2),
               PaymentTitle(paymentMethod: PaymentMethodModel(name: 'Transferencia', image: Images.transferencia)),
               const SizedBox(height: USizes.spaceBtwSections),
             ],

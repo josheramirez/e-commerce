@@ -32,6 +32,9 @@ class WhatApputil {
     ].join('\n');
   }
 
+  /// Message to send the receipt of a transfer
+  static String receiptMessage(String orderId, String total) => 'Hola, envío el comprobante de mi pedido $orderId por $total.';
+
   /// Opens the chat with the message written. Returns false if it could not be opened.
   static Future<bool> openWhatsApp({required String phoneNumber, required String message}) {
     final url = Uri.parse('https://wa.me/$phoneNumber?text=${Uri.encodeComponent(message)}');

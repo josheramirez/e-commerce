@@ -23,11 +23,17 @@ class OrderModel{
   final String userId;
   final OrderStatus status;
   final double totalAmount;
+
+  /// Null in the old orders
+  final double? shippingCost;
   final DateTime orderDate;
   final String paymentMethod;
   final AddressModel? address;
   final DateTime? deliveryDate;
   final List<CartItemModel> items;
+
+  /// Limit to transfer the money. Null in the old orders, and when it was already paid.
+  final DateTime? payBefore;
 
   /// Null if the order is not paid with Mercado Pago
   final PaymentStatus? payment;
@@ -42,6 +48,8 @@ class OrderModel{
     this.paymentMethod = 'Paypal',
     this.address,
     this.deliveryDate,
+    this.shippingCost,
+    this.payBefore,
     this.payment,
   });
 
@@ -57,8 +65,11 @@ class OrderModel{
     OrderStatus.cancelled => 'Cancelado',
   };
 
+  /// Waiting for the transfer of the customer
+  bool get awaitsTransfer => status == OrderStatus.pending && paymentMethod == 'Transferencia';
+
   String? get paymentText => switch (payment) {
-    null => null,
+    null => awaitsTransfer ? 'Esperando tu transferencia' : null,
     PaymentStatus.waiting || PaymentStatus.expired => 'Sin pagar',
     PaymentStatus.pending => 'Pago en revisión',
     PaymentStatus.paid => 'Pagado',
@@ -96,6 +107,8 @@ class OrderModel{
         ),
         totalAmount: (data['totalAmount'] as num? ?? 0).toDouble(),
         orderDate: (data['orderDate'] as Timestamp?)?.toDate() ?? DateTime.now(),
+        shippingCost: (data['shippingCost'] as num?)?.toDouble(),
+        payBefore: (data['payBefore'] as Timestamp?)?.toDate(),
         paymentMethod: data['paymentMethod'] ?? '',
         address: data['address'] == null ? null : AddressModel.fromMap(data['address']),
         deliveryDate: (data['deliveryDate'] as Timestamp?)?.toDate(),

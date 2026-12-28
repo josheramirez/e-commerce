@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:e_commerce/features/shop/controllers/product/variation_controller.dart';
+import 'package:e_commerce/features/shop/screens/cart/widgets/added_to_cart_sheet.dart';
 import 'package:e_commerce/data/repositories/order/order_repository.dart';
 import 'package:e_commerce/features/shop/models/cart_item_model.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
@@ -14,7 +17,7 @@ class CartController extends GetxController {
 
   RxInt numberOfCartItems = 0.obs;
   RxDouble totalCartPrice = 0.0.obs;
-  RxInt productQuantityInCart = 0.obs;
+  RxInt productQuantityInCart = 1.obs;
   RxList<CartItemModel> cartItems = <CartItemModel>[].obs;
 
   final variationController = VariationController.instance;
@@ -73,7 +76,7 @@ class CartController extends GetxController {
     }
   
     updateCart();
-    Loaders.customToast(message: 'Tu producto ha sido agregado al carro.');
+    Get.bottomSheet(AddedToCartSheet(item: selectedCartItem));
   }
 
   void addOneToCart(CartItemModel item) {
@@ -115,22 +118,15 @@ class CartController extends GetxController {
     );
   }
 
-  // Initialize already added Item's Count in the cart
-  void updateAlreadyAddedProductCount(ProductModel product){
-    // If product has no variation then calkculate cartEntries and display total number.
-    // Else make default entries to 0 and show cartEntries when variation is selected
-    if(product.productType == ProductType.single.toString()){
-      productQuantityInCart.value = getProductQuantityInCart(product.id);
-    }else{
-      // Get selected Variation if any...
-      final variationId = variationController.selectedVariation.value.id;
-      if(variationId.isNotEmpty){
-        productQuantityInCart.value = getVariationQuantityInCart(product.id, variationId);
-      }else{
-        productQuantityInCart.value = 0;
-      }
-    }
-  }
+  // Quantity shown in the product: the one in the cart, or 1 to add it for the first time
+  void updateAlreadyAddedProductCount(ProductModel product) => productQuantityInCart.value = max(1, _quantityInCart(product));
+
+  int _quantityInCart(ProductModel product) => product.productType == ProductType.single.toString()
+      ? getProductQuantityInCart(product.id)
+      : getVariationQuantityInCart(product.id, variationController.selectedVariation.value.id);
+
+  /// To say that the button changes the quantity instead of adding
+  bool isInCart(ProductModel product) => _quantityInCart(product) > 0;
 
   // This function convert a ProductModel to a CartItemModel
   CartItemModel convertToCartItem(ProductModel product, int quantity){
@@ -228,7 +224,7 @@ class CartController extends GetxController {
   }
 
   void clearCart() {
-    productQuantityInCart.value = 0;
+    productQuantityInCart.value = 1;
     cartItems.clear();
     updateCart();
   }

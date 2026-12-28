@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
 import 'package:e_commerce/features/shop/controllers/product/images_controller.dart';
 import 'package:e_commerce/features/shop/models/product_model.dart';
@@ -52,7 +54,7 @@ class VariationController extends GetxController {
     // Show selected Variation quantity already in the cart
     if (selectedVariation.id.isNotEmpty) {
       final cartController = CartController.instance;
-      cartController.productQuantityInCart.value = cartController.getVariationQuantityInCart(product.id, selectedVariation.id);
+      cartController.productQuantityInCart.value = max(1, cartController.getVariationQuantityInCart(product.id, selectedVariation.id));
     }
     // Assign Selected Variation
     this.selectedVariation.value = selectedVariation;

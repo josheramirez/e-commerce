@@ -16,10 +16,7 @@ class PricingCalculator {
     return rates.costFor(address, subtotal(items), rates.weightOf(items));
   }
 
-  static double tax(double subtotal) => 0; // The prices already include it
-
-  static double total(Iterable<CartItemModel> items, AddressModel address) {
-    final products = subtotal(items);
-    return products + tax(products) + (shippingCost(items, address) ?? 0);
-  }
+  /// The prices already include the taxes
+  static double total(Iterable<CartItemModel> items, AddressModel address) =>
+      subtotal(items) + (shippingCost(items, address) ?? 0);
 }

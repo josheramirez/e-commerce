@@ -1,4 +1,9 @@
+import 'package:intl/intl.dart';
+
 class Formatter {
+
+  /// Chilean pesos: $12.990
+  static String clp(num value) => '\$${NumberFormat.decimalPattern('es_CL').format(value.round())}';
 
   static String formatPhoneNumber(String phoneNumber){
     if (phoneNumber.length == 10) {

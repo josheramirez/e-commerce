@@ -12,8 +12,8 @@ class AddressRepository extends GetxController {
 
   Future<List<AddressModel>> fetchUserAddress() async{
     try {
-      final userId = AuthenticationRepository.instance.currentUser!.uid;
-      if(userId.isEmpty) throw 'Inicia sesión para ver tus direcciones.';
+      final userId = AuthenticationRepository.instance.currentUser?.uid;
+      if (userId == null) return []; // Visitor
 
       final result = await _db.collection('Users').doc(userId).collection('Addresses').get();
       return result.docs.map((documentSnapshot) => AddressModel.fromDocumentSnapshot(documentSnapshot)).toList();
@@ -40,6 +40,7 @@ class AddressRepository extends GetxController {
   /// Saves a new address as the selected one, and returns its id. Everything is saved
   /// together, so there are never two selected addresses.
   Future<String> addAddress(AddressModel address) async{
+    await AuthenticationRepository.instance.startGuestSession(); // Visitors can buy too
     try {
       final addresses = _userAddresses();
       final document = addresses.doc();

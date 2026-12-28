@@ -3,6 +3,7 @@ import 'package:e_commerce/common/widgets/products/cart/cart_item.dart';
 import 'package:e_commerce/features/shop/controllers/cart_controller.dart';
 import 'package:e_commerce/features/shop/screens/product_details/widgets/product_price_text.dart';
 import 'package:e_commerce/utils/constants/sizes.dart';
+import 'package:e_commerce/utils/helpers/formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 
@@ -52,18 +53,18 @@ class CartItems extends StatelessWidget {
                           ),
                         ], 
                       ),
-                      ProductPriceText(price: (item.price * item.quantity).toStringAsFixed(0)),
+                      ProductPriceText(currencySign: '', price: Formatter.clp(item.price * item.quantity)),
                   ],
                 ),
                 if(!showAddRemoveButtons)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Padding(
+                    Expanded(child: Padding(
                       padding: const EdgeInsets.only(left: 85),
                       child: Text('Cantidad: ${item.quantity}', style: Theme.of(context).textTheme.bodyMedium),
-                    ),
-                    ProductPriceText(price: (item.price * item.quantity).toStringAsFixed(0)),
+                    )),
+                    ProductPriceText(currencySign: '', price: Formatter.clp(item.price * item.quantity)),
                   ],
                 ),
                 

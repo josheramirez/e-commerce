@@ -4,9 +4,10 @@ import { getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
-import { db } from './setup.js';
+import { db, transferInfo } from './setup.js';
 import { catalogCsv, jpgSource } from './catalog.js';
 import { photoPath } from './photo.js';
+import { payBefore } from './order.js';
 import { orderWeight } from './shipping.js';
 import { answer, customerId, readMessages, send, validMetaSignature } from './whatsapp.js';
 
@@ -47,7 +48,6 @@ const waToken = defineSecret('WA_TOKEN');
 const waAppSecret = defineSecret('WA_APP_SECRET');
 const waVerifyToken = defineSecret('WA_VERIFY_TOKEN');
 // In functions/.env.<project>
-const transferInfo = defineString('TRANSFER_INFO', { default: '' });
 const contactPhone = defineString('CONTACT_PHONE', { default: '' });
 // Id in Meta of the only number that the bot answers. The other numbers of the app are answered by people.
 const botPhoneId = defineString('BOT_PHONE_ID', { default: '' });
@@ -93,6 +93,7 @@ async function processMessage(message) {
         weight: orderWeight(settings.data(), order.current),
         totalAmount: order.total,
         paymentMethod: 'Transferencia',
+        payBefore: payBefore('Transferencia'),
         address: { ...order.address, Id: 'whatsapp' },
         customerEmail: '',
         orderDate: FieldValue.serverTimestamp(),

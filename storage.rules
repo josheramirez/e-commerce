@@ -7,10 +7,11 @@ service firebase.storage {
     match /Brands/{file=**} { allow get: if true; allow create: if isStaffPhoto(); }
     match /Banners/{file=**} { allow get: if true; allow create: if isStaffPhoto(); }
 
-    // Profile photos: signed in users can upload images of up to 5 MB
+    // Profile photos: users with an account can upload images of up to 5 MB
     match /User/Images/Profile/{file} {
       allow get: if true;
       allow create, update: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
         && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
     }
